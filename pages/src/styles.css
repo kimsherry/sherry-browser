@@ -543,9 +543,11 @@ input {
 }
 
 .fav-tile.add {
-  border-style: dashed;
+  border-style: solid;
+  border-color: var(--mono-border);
   color: var(--mono-text-secondary);
-  background: transparent;
+  background: var(--mono-glass);
+  box-shadow: var(--mono-pill-shadow);
 }
 
 .fav-label {
