@@ -28,13 +28,15 @@ jobs:
         include:
           - os_name: macos
             runner: macos-15
-            artifact_pattern: ".engine/firefox/obj-sherry-macos/dist/sherry-*.dmg"
+            artifact_pattern: ".engine/firefox/obj-sherry-macos/dist/*.dmg"
           - os_name: linux
             runner: ubuntu-24.04
-            artifact_pattern: ".engine/firefox/obj-sherry-linux/dist/sherry-*.tar.xz"
+            artifact_pattern: ".engine/firefox/obj-sherry-linux/dist/*.tar.xz"
           - os_name: windows
             runner: windows-2022
-            artifact_pattern: ".engine/firefox/obj-sherry-win64/dist/install/sea/*.exe"
+            artifact_pattern: |
+              .engine/firefox/obj-sherry-win64/dist/install/sea/*.exe
+              .engine/firefox/obj-sherry-win64/dist/*.zip
 
     steps:
       - name: Checkout sherry-browser
@@ -56,7 +58,8 @@ jobs:
       - name: Checkout Firefox 162.0.2 Release
         shell: bash
         run: |
-          git clone --depth 1 --branch FIREFOX_162_0_2_RELEASE \
+          git config --global core.longpaths true
+          git clone -c core.longpaths=true -c core.symlinks=false --depth 1 --branch FIREFOX_162_0_2_RELEASE \
             https://github.com/mozilla-firefox/firefox.git .engine/firefox
 
       - name: Apply Sherry overlay & patches
