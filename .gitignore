@@ -1,0 +1,20 @@
+# Sherry Browser Build Output & Upstream Checkout
+.engine/
+obj-*/
+dist/
+*.dmg
+*.exe
+*.tar.xz
+*.AppImage
+
+# Node / Bun / Vite
+node_modules/
+pages/**/dist/
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

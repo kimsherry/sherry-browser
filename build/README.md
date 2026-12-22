@@ -1,0 +1,33 @@
+# Build Guide (Cross-Platform)
+
+Sherry Browser는 Firefox **Release** 소스를 저장소 내부에 직접 커밋하지 않고, `.engine/` 디렉터리(Git 무시)에 체크아웃한 뒤 `mozconfig`와 패치·오버레이를 적용해 빌드합니다.
+
+## 1. 사전 준비
+
+- **공통**: Git, Python 3.10+, 디스크 여유 공간 60~100GB
+- **macOS**: Xcode Command Line Tools (`xcode-select --install`), Homebrew
+- **Windows**: MozillaBuild, Visual Studio Build Tools (C++ workload)
+- **Linux**: `python3`, `git`, GTK3/Wayland 개발 라이브러리
+
+> UI/CSS/JS 작업이 중심인 동안에는 `mozconfig.base`의 `--enable-artifact-builds` 옵션을 유지하세요. Rust/C++ 전체 컴파일 없이 수십 초~1분 내에 빌드됩니다.
+
+## 2. 체크아웃 및 Artifact Build (예시)
+
+```bash
+# 1) Firefox Release 소스 체크아웃 (별도 위치 또는 .engine/)
+git clone --depth 1 https://github.com/mozilla-firefox/firefox.git .engine/firefox
+
+# 2) OS에 맞는 mozconfig 연결 (macOS / Windows / Linux)
+cp build/mozconfig.base .engine/firefox/mozconfig.base
+cp build/mozconfig.macos .engine/firefox/mozconfig   # macOS 기준
+
+# 3) 부트스트랩 및 빌드
+cd .engine/firefox
+./mach bootstrap --application-choice="Firefox for Desktop Artifact Mode"
+./mach build
+./mach run
+```
+
+## 3. 빠른 CSS 프리뷰 (전체 빌드 전)
+
+빌드 환경이 준비되기 전에도 Firefox 프로필의 `chrome/userChrome.css`에 `@import`로 `chrome/sherry-chrome.css`를 연결해 UIKit 스타일과 상단/수직 탭 전환을 바로 검증할 수 있습니다.

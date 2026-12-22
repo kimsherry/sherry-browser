@@ -1,0 +1,78 @@
+/**
+ * Floating Pill URL Bar
+ */
+
+:root {
+  --urlbar-height: var(--sherry-pill-height) !important;
+  --urlbar-padding-block: 0px !important;
+  --urlbar-border-radius: var(--sherry-radius-pill) !important;
+  --urlbarview-border-radius: var(--sherry-radius-popover) !important;
+  /* Must stay below #nav-bar's block padding or the open view is cut off by the window edge */
+  --urlbar-background-overhang-open: var(--sherry-gap-xs) !important;
+
+  --toolbar-field-background-color: var(--mono-glass) !important;
+  --toolbar-field-background-color-focus: var(--mono-glass-strong) !important;
+  --toolbar-field-border-color: var(--mono-border) !important;
+  --toolbar-field-border-color-focus: var(--mono-border-strong) !important;
+  --toolbar-field-text-color: var(--mono-text) !important;
+  --toolbar-field-text-color-focus: var(--mono-text) !important;
+
+  --urlbar-box-background-color: var(--mono-glass) !important;
+  --urlbar-box-background-color-hover: var(--mono-glass-hover) !important;
+  --urlbar-box-background-color-active: var(--mono-glass-active) !important;
+
+  --urlbarview-background-color-hover: var(--mono-glass-hover) !important;
+  --urlbarview-background-color-selected: var(--mono-glass-active) !important;
+  --urlbarview-separator-color: var(--mono-border) !important;
+  --urlbarview-text-color-action: var(--mono-text-secondary) !important;
+  --urlbarview-text-color-secondary: var(--mono-text-secondary) !important;
+  --urlbarview-text-color-selected: var(--mono-text) !important;
+}
+
+#urlbar-container {
+  max-width: var(--sherry-urlbar-max-width);
+}
+
+/* Let the flexible spaces absorb what the capped URL bar gives up, so it stays centered */
+#nav-bar toolbarspring {
+  max-width: none !important;
+}
+
+#urlbar {
+  --urlbar-background-border-focused: var(--sherry-border-width-regular) solid var(--mono-border-strong) !important;
+  --urlbar-background-border-open: var(--sherry-border-width-regular) solid var(--mono-border-strong) !important;
+  --urlbar-input-container-outline-open: var(--sherry-border-width-regular) solid var(--mono-border) !important;
+  --urlbar-input-container-outline-open-focused: var(--sherry-border-width-regular) solid var(--mono-border-strong) !important;
+  --urlbar-input-container-outline-offset-open: calc(-1 * var(--sherry-border-width-regular)) !important;
+  --chrome-box-shadow: rgba(0, 0, 0, 0.35) !important;
+}
+
+#urlbar > .urlbar-background {
+  transition: var(--transition-paint) !important;
+}
+
+#urlbar:not([open]) > .urlbar-background {
+  border-radius: var(--sherry-radius-pill) !important;
+  box-shadow: var(--mono-pill-shadow) !important;
+  backdrop-filter: var(--sherry-backdrop-blur);
+}
+
+#urlbar:not([focused], [open]):hover > .urlbar-background {
+  border-color: var(--mono-border-strong) !important;
+}
+
+/* The results view covers web content, so it needs an opaque surface */
+#urlbar[open] {
+  --urlbar-background-color-focus: var(--mono-popover) !important;
+}
+
+.urlbar-input {
+  font-family: var(--font-sans-serif) !important;
+  font-size: 14px !important;
+  letter-spacing: -0.01em;
+}
+
+.urlbar-input::placeholder {
+  color: var(--mono-text-muted) !important;
+  opacity: 1 !important;
+}

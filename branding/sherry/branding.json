@@ -1,0 +1,17 @@
+{
+  "appName": "sherry-browser",
+  "displayName": "Sherry Browser",
+  "vendor": "Sherry",
+  "channel": "release",
+  "engine": "gecko",
+  "upstream": "firefox-release",
+  "designSystem": {
+    "source": "TheTechclip/UIKit (@musecat/uikit v0.3.3, MIT)",
+    "mode": "extracted-independent"
+  },
+  "defaultPrefs": {
+    "theme": "dark",
+    "tabLayout": "vertical",
+    "blurEnabled": true
+  }
+}

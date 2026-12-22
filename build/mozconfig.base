@@ -1,0 +1,18 @@
+# Shared Firefox Release mozconfig for Sherry Browser
+# Upstream target: Firefox Release channel
+
+ac_add_options --with-app-name=sherry-browser
+ac_add_options --with-app-basename="Sherry Browser"
+ac_add_options --with-branding=browser/branding/sherry
+ac_add_options --enable-application=browser
+
+# Fast iteration mode for Chrome CSS/JS & UI development.
+# Comment out when modifying C++/Rust engine code or producing release builds.
+ac_add_options --enable-artifact-builds
+
+# Disable Mozilla telemetry / crash reporting defaults for downstream fork
+export MOZ_TELEMETRY_REPORTING=0
+export MOZ_DATA_REPORTING=0
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-tests

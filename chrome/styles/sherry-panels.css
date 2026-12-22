@@ -1,0 +1,39 @@
+/**
+ * Panels, Popovers & Menus
+ *
+ * Popups are separate OS windows with nothing of ours behind them to blur, so
+ * they use the opaque --mono-popover surface instead of backdrop-filter.
+ */
+
+menupopup,
+panel[type="arrow"] {
+  --panel-background-color: var(--mono-popover) !important;
+  --panel-text-color: var(--mono-text) !important;
+  --panel-border-color: var(--mono-border-strong) !important;
+  --panel-border-radius: var(--sherry-radius-popover) !important;
+  --panel-separator-color: var(--mono-border) !important;
+  --panel-menuitem-border-radius: var(--sherry-radius-regular) !important;
+  --menuitem-border-radius: var(--sherry-radius-regular) !important;
+}
+
+/* Drop the native menu backing, which would show through the rounded corners */
+menupopup {
+  --panel-padding: var(--sherry-gap-sm) !important;
+  appearance: none !important;
+  background-color: transparent !important;
+}
+
+.subviewbutton {
+  font-family: var(--font-sans-serif);
+  transition: var(--transition-paint);
+}
+
+.subviewbutton:not([disabled]):hover,
+:is(menu, menuitem):not([disabled])[_moz-menuactive] {
+  background-color: var(--mono-glass-hover) !important;
+  color: var(--mono-text) !important;
+}
+
+.subviewbutton:not([disabled]):hover:active {
+  background-color: var(--mono-glass-active) !important;
+}
