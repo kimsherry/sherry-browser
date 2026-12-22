@@ -73,10 +73,10 @@ The glass values in the tables above are the ones at the default opacity, `72`. 
 - **Primary Sans**: `"Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans KR", sans-serif`
 - **Monospace**: `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 - **Scale**
-  - Start Page Title ("Sherry"): `54px / 600 / -0.04em`, line-height `1.05`, `12px` above the subtitle
+  - Start Page Title ("Sherry Browser"): `64px / 600 / -0.04em`, line-height `1.05`, `12px` above the subtitle
   - Card Value / Headline: `18px / 600 / -0.02em`
   - Section Title: `17px / 600 / -0.01em`
-  - Body / Subtitle: `15px / 400`
+  - Body / Subtitle: `18px / 400 / -0.01em`
   - URL Bar Input: `14px / 400 / -0.01em`
   - Tab Label / Controls: `13px / 500`
   - Caption / Tile Label: `12px / 400`
