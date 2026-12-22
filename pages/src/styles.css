@@ -191,10 +191,7 @@ input {
 :root[data-sherry-blur="true"] .pill-cluster,
 :root[data-sherry-blur="true"] .urlbar,
 :root[data-sherry-blur="true"] .tab-strip,
-:root[data-sherry-blur="true"] .glass-card,
 :root[data-sherry-blur="true"] .customize-fab,
-:root[data-sherry-blur="true"] .customize-popover,
-:root[data-sherry-blur="true"] .favorite-dialog,
 :root[data-sherry-blur="true"] .sidebar {
   backdrop-filter: var(--sherry-backdrop-blur);
   -webkit-backdrop-filter: var(--sherry-backdrop-blur);

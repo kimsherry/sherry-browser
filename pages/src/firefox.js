@@ -34,12 +34,32 @@ export function readPrefs() {
   };
 }
 
+// Each write crosses processes and restyles every browser window
+const SLIDER_WRITE_MS = 100;
+const pendingSliderWrites = new Map();
+let sliderTimer = 0;
+
+/** Sends what the sliders still hold back. Does nothing when there is nothing. */
+export function flushSliderPrefs() {
+  clearTimeout(sliderTimer);
+  sliderTimer = 0;
+  for (const [pref, value] of pendingSliderWrites) {
+    window.RPMSetPref(pref, value).catch(console.error);
+  }
+  pendingSliderWrites.clear();
+}
+
+function writeSliderPref(pref, value) {
+  pendingSliderWrites.set(pref, value);
+  sliderTimer ||= setTimeout(flushSliderPrefs, SLIDER_WRITE_MS);
+}
+
 export async function writePref(key, value) {
   if (!hasBridge) return;
   if (key === "theme") await window.RPMSetPref(PREF_THEME, value);
   if (key === "blurEnabled") await window.RPMSetPref(PREF_BLUR, value);
-  if (key === "blurIntensity") await window.RPMSetPref(PREF_BLUR_INTENSITY, value);
-  if (key === "blurOpacity") await window.RPMSetPref(PREF_BLUR_OPACITY, value);
+  if (key === "blurIntensity") writeSliderPref(PREF_BLUR_INTENSITY, value);
+  if (key === "blurOpacity") writeSliderPref(PREF_BLUR_OPACITY, value);
   if (key === "torEnabled") await window.RPMSetPref(PREF_TOR, value);
   if (key === "tabLayout") await window.RPMSetPref(PREF_VERTICAL_TABS, value === "vertical");
 }
@@ -58,8 +78,22 @@ export async function writeFavoritesJson(json) {
   else localStorage.setItem(PREF_FAVORITES, json);
 }
 
+const TRACKERS_TTL_MS = 60_000;
+let trackersQuery = null;
+let trackersQueriedAt = 0;
+
+/** Reads the tracking database at most once a minute; a failed query is not kept. */
 export async function fetchTrackersBlocked() {
-  return hasBridge ? window.RPMSendQuery("Sherry:FetchTrackersBlocked") : 0;
+  if (!hasBridge) return 0;
+  if (!trackersQuery || Date.now() - trackersQueriedAt >= TRACKERS_TTL_MS) {
+    trackersQueriedAt = Date.now();
+    const query = window.RPMSendQuery("Sherry:FetchTrackersBlocked");
+    trackersQuery = query;
+    query.catch(() => {
+      if (trackersQuery === query) trackersQuery = null;
+    });
+  }
+  return trackersQuery;
 }
 
 export function openPrivacyReport() {

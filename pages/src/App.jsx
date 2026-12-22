@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   SHERRY_DEFAULT_PREFS,
   applySherryPrefs,
@@ -43,16 +43,25 @@ export default function App() {
     setPrefs((prev) => ({ ...prev, [key]: value }));
   };
 
-  const openOrFocus = ({ url, name, icon }) => {
-    const existing = tabs.find((tab) => tab.url === url);
-    if (existing) {
-      setActiveId(existing.id);
-      return;
-    }
-    const id = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
-    setTabs((prev) => [...prev, { id, title: name, url, icon }]);
-    setActiveId(id);
-  };
+  // Stable between tab changes, so the memoized StartPage can skip pref updates
+  const openOrFocus = useCallback(
+    ({ url, name, icon }) => {
+      const existing = tabs.find((tab) => tab.url === url);
+      if (existing) {
+        setActiveId(existing.id);
+        return;
+      }
+      const id = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+      setTabs((prev) => [...prev, { id, title: name, url, icon }]);
+      setActiveId(id);
+    },
+    [tabs],
+  );
+
+  const openPrivacyReport = useCallback(
+    () => openOrFocus({ url: "about:protections", name: t.privacyReport, icon: "shield" }),
+    [openOrFocus],
+  );
 
   const addNewTab = () => {
     const id = `tab-${Date.now()}`;
@@ -210,9 +219,7 @@ export default function App() {
               <StartPage
                 trackersBlocked={24}
                 onOpen={openOrFocus}
-                onOpenPrivacyReport={() =>
-                  openOrFocus({ url: "about:protections", name: t.privacyReport, icon: "shield" })
-                }
+                onOpenPrivacyReport={openPrivacyReport}
               />
             ) : (
               <section className="page-placeholder">

@@ -54,7 +54,8 @@
    * arbitrary web content and must stay legible without a backdrop. */
   --mono-popover: color-mix(in srgb, #ffffff 14%, var(--mono-canvas));
 
-  /* Every backdrop-filter reads this; data-sherry-blur="true" switches it on */
+  /* Every backdrop-filter reads this; data-sherry-blur="true" switches it on.
+   * sherry-base.css keeps it off in the browser window unless a theme image is set. */
   --sherry-backdrop-blur: none;
 
   /* Border widths */
@@ -104,7 +105,7 @@
     color var(--transition-paint-duration) ease,
     fill var(--transition-paint-duration) ease;
   --transition-pressable:
-    var(--transition-paint),
+    background-color var(--transition-paint-duration) ease,
     transform var(--transition-press-duration) ease;
 
   --sherry-press-scale: scale(0.94);

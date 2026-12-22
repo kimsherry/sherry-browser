@@ -46,6 +46,12 @@
   --focus-outline-color: var(--mono-text) !important;
 }
 
+/* The toolbox is a solid color, so blurring it changes nothing but still costs a
+ * layer per surface. Only a theme image gives the glass something to blur. */
+:root:not([theme-image-in-toolbox]) {
+  --sherry-backdrop-blur: none;
+}
+
 #navigator-toolbox {
   font-family: var(--font-sans-serif);
 }
@@ -99,7 +105,7 @@
 
 /* Toolbar icon buttons — hover / press feedback */
 .toolbarbutton-1 {
-  transition: var(--transition-paint);
+  transition: background-color var(--transition-paint-duration) ease;
 }
 
 /* Gecko fades the whole button, which would also fade its slice of the capsule */

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { BLUR_INTENSITY_RANGE, BLUR_OPACITY_RANGE } from "@chrome/scripts/sherry-prefs.mjs";
 import {
   defaultName,
@@ -24,7 +24,7 @@ function SiteLink({ site, onOpen, ...props }) {
 }
 
 /* Subtle monochrome wave backdrop */
-export function Backdrop() {
+export const Backdrop = memo(function Backdrop() {
   return (
     <svg
       className="window-backdrop"
@@ -42,7 +42,7 @@ export function Backdrop() {
       />
     </svg>
   );
-}
+});
 
 /* Glass modal to add a favorite, or to edit the one passed in */
 function FavoriteDialog({ favorite, favorites, onSave, onClose }) {
@@ -224,7 +224,7 @@ function Favorites({ onOpen }) {
   );
 }
 
-export function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
+export const StartPage = memo(function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
   return (
     <section className="start-page">
       <div className="start-hero">
@@ -261,7 +261,7 @@ export function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
       </div>
     </section>
   );
-}
+});
 
 function Segmented({ options, value, onChange }) {
   return (

@@ -60,9 +60,13 @@ function parse(json) {
   return byUrl.size ? [...byUrl.values()] : DEFAULT_FAVORITES;
 }
 
+// What the page shows, as stored
+let shownJson = null;
+
 export function loadFavorites() {
   try {
-    return parse(readFavoritesJson());
+    shownJson = readFavoritesJson();
+    return parse(shownJson);
   } catch {
     // Storage is blocked
     return DEFAULT_FAVORITES;
@@ -71,14 +75,18 @@ export function loadFavorites() {
 
 /** Returns the list to show: an empty one brings the defaults back. */
 export function saveFavorites(favorites) {
-  writeFavoritesJson(favorites.length ? JSON.stringify(favorites) : "").catch(console.error);
+  shownJson = favorites.length ? JSON.stringify(favorites) : "";
+  writeFavoritesJson(shownJson).catch(console.error);
   return favorites.length ? favorites : DEFAULT_FAVORITES;
 }
 
 /** Another tab may have changed the list, or this one was preloaded before it did. */
 export function watchFavorites(onChange) {
   const listener = () => {
-    if (document.visibilityState === "visible") onChange(loadFavorites());
+    if (document.visibilityState !== "visible") return;
+    const previous = shownJson;
+    const favorites = loadFavorites();
+    if (shownJson !== previous) onChange(favorites);
   };
   document.addEventListener("visibilitychange", listener);
   return () => document.removeEventListener("visibilitychange", listener);
