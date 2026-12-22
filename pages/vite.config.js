@@ -20,6 +20,13 @@ export default defineConfig({
     rollupOptions: {
       // index.html is the browser shell preview, newtab.html ships in Firefox
       input: ["index.html", "newtab.html"].map((file) => path.resolve(__dirname, file)),
+      // Stable filenames prevent Gecko startupCache from referencing stale hashed
+      // bundles inside omni.ja after a rebuild (causes a blank/black about:newtab).
+      output: {
+        entryFileNames: "assets/[name].js",
+        chunkFileNames: "assets/[name].js",
+        assetFileNames: "assets/[name][extname]",
+      },
     },
   },
   server: {
