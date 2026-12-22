@@ -1,0 +1,49 @@
+Let `mach package` finish with Sherry's files
+
+package-manifest.in: Firefox only packages distribution/ in Mozilla's own builds.
+Sherry ships policies.json and the bundled uBlock Origin XPI there; without this,
+`mach package` leaves both out. See docs/ADBLOCK-BUNDLE.md.
+
+jar.mn: the last packaging step builds an en-US langpack from every jar.mn section
+that has a locales/en-US/ source. The brand.ftl entry from 0007 pulled in the main
+browser.jar section with its "content browser" line, and langpacks only accept
+"locale" lines: "Exception: Unknown type browser". In its own section the entry has
+no manifest lines to stage. The packaged browser.jar is the same.
+
+Apply after 0007 and 0009: all of them edit jar.mn.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 4aea280eed99b81b2c164f1dbc6f257bc6d26ef7..a3e5d172f6f2ea67adaa90cdb8330fd005822ae2 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -99,7 +99,6 @@ browser.jar:
+         content/browser/sherry/styles/sherry-sidebar-panels.css (content/sherry/styles/sherry-sidebar-panels.css)
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+         content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
+-        content/browser/sherry/l10n/branding/brand.ftl      (/browser/branding/sherry/locales/en-US/brand.ftl)
+         content/browser/sherry/l10n-ko/toolkit/branding/brandings.ftl (content/sherry/l10n/ko/toolkit/branding/brandings.ftl)
+         content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
+         content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
+@@ -120,3 +119,8 @@ browser.jar:
+ 
+ # L10n resources and overrides.
+ % override chrome://global/locale/appstrings.properties chrome://browser/locale/appstrings.properties
++
++# Sherry: a locales/en-US/ source makes the langpack step stage the manifest lines of
++# its whole section, so this file needs a section without any.
++browser.jar:
++        content/browser/sherry/l10n/branding/brand.ftl      (/browser/branding/sherry/locales/en-US/brand.ftl)
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+index 04bd23515eb4505cee3d9752db6388c4961ec315..d322d84d9529fc13321e0624b47d4b1ea7bd0b64 100644
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -470,6 +470,5 @@ bin/libfreebl_64int_3.so
+ @BINPATH@/desktop-launcher/desktop-launcher@BIN_SUFFIX@
+ #endif
+ 
+-#if defined(BUILT_BY_MOZILLA)
++; Sherry: policies.json and the bundled uBlock Origin, browser/branding/sherry
+ @RESPATH@/distribution/*
+-#endif

@@ -1,0 +1,88 @@
+Keep the Sherry name when a language pack is installed
+
+Every langpack ships a branding/brand.ftl and brand.properties that say Firefox.
+Langpack.startup() now registers Sherry's brand.ftl on top of the langpack's own and
+skips its brand.properties. It runs on every startup, install and update.
+
+Apply after 0001, 0002 and 0005: all of them edit jar.mn.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 8889781538234c1ae1f7873471424061890dd072..49efb0bc4c6e5c0aa7949954632a5b121aa29cff 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -98,6 +98,7 @@ browser.jar:
+         content/browser/sherry/styles/sherry-settings.css   (content/sherry/styles/sherry-settings.css)
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+         content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
++        content/browser/sherry/l10n/branding/brand.ftl      (/browser/branding/sherry/locales/en-US/brand.ftl)
+         content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
+         content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
+ #ifdef XP_MACOSX
+diff --git a/toolkit/components/extensions/Extension.sys.mjs b/toolkit/components/extensions/Extension.sys.mjs
+index 971576aee47f2037e93979564fc6c1f6a4d58bd3..ae2aaf313274274f1abe99f6352fd5d4a3060603 100644
+--- a/toolkit/components/extensions/Extension.sys.mjs
++++ b/toolkit/components/extensions/Extension.sys.mjs
+@@ -4654,6 +4654,9 @@ export class Dictionary extends ExtensionData {
+   }
+ }
+ 
++// Sherry: holds nothing but the en-US branding/brand.ftl
++const SHERRY_BRAND_PATH = "chrome://browser/content/sherry/l10n/";
++
+ export class Langpack extends ExtensionData {
+   /**
+    * Set of langpack ids (matching `langpackId`, which is also the
+@@ -4695,7 +4698,12 @@ export class Langpack extends ExtensionData {
+ 
+   async startup() {
+     this.chromeRegistryHandle = null;
+-    if (this.startupData.chromeEntries.length) {
++    // Sherry: without the langpack's brand.properties, the en-US one applies.
++    // Filtered here because startupData is cached for installed langpacks.
++    const chromeEntries = this.startupData.chromeEntries.filter(
++      ([, alias]) => alias !== "branding"
++    );
++    if (chromeEntries.length) {
+       const manifestURI = Services.io.newURI(
+         "manifest.json",
+         null,
+@@ -4703,7 +4711,7 @@ export class Langpack extends ExtensionData {
+       );
+       this.chromeRegistryHandle = lazy.aomStartup.registerChrome(
+         manifestURI,
+-        this.startupData.chromeEntries
++        chromeEntries
+       );
+     }
+ 
+@@ -4722,6 +4730,20 @@ export class Langpack extends ExtensionData {
+       );
+     });
+ 
++    // Sherry: the last source of a metasource wins, so this brand.ftl replaces the
++    // langpack's own in every language. The index is dropped in content processes,
++    // which is why the path must not contain any other file.
++    fileSources.push(
++      new L10nFileSource(
++        `sherry-brand-${langpackId}`,
++        langpackId,
++        this.startupData.languages,
++        SHERRY_BRAND_PATH,
++        {},
++        [`${SHERRY_BRAND_PATH}branding/brand.ftl`]
++      )
++    );
++
+     L10nRegistry.getInstance().registerSources(fileSources);
+ 
+     Langpack.activeLangpackIds.add(langpackId);
+@@ -4742,6 +4764,7 @@ export class Langpack extends ExtensionData {
+     const sourcesToRemove = Object.keys(
+       this.startupData.l10nRegistrySources
+     ).map(sourceName => `${sourceName}-${this.startupData.langpackId}`);
++    sourcesToRemove.push(`sherry-brand-${this.startupData.langpackId}`);
+     L10nRegistry.getInstance().removeSources(sourcesToRemove);
+ 
+     if (this.chromeRegistryHandle) {

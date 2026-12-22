@@ -1,0 +1,23 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# browser/branding/unofficial/moz.build plus Sherry's distribution/ files.
+
+DIRS += ["content", "locales"]
+
+DIST_SUBDIR = "browser"
+export("DIST_SUBDIR")
+
+include("../branding-common.mozbuild")
+FirefoxBranding()
+
+# Gecko reads distribution/ next to the engine files, one level above DIST_SUBDIR.
+FINAL_TARGET_FILES[".."].distribution += ["distribution/policies.json"]
+
+# Filled by scripts/apply-overlay.sh when the XPI was fetched. A wildcard may match
+# nothing, so the build also works without it. Keep the path rooted: the make backends
+# disagree on where a relative wildcard lands.
+FINAL_TARGET_FILES[".."].distribution.extensions += [
+    "/browser/branding/sherry/distribution/extensions/*.xpi",
+]

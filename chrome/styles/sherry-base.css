@@ -1,0 +1,141 @@
+/**
+ * Base chrome overrides — Gecko token bridge, floating pill clusters, focus modality
+ */
+
+/* light-dark() and native widgets must follow the Sherry theme, not the OS */
+:root {
+  color-scheme: dark !important;
+}
+
+:root[data-sherry-theme="light"] {
+  color-scheme: light !important;
+}
+
+:root[data-sherry-theme="system"] {
+  color-scheme: light dark !important;
+}
+
+/* Gecko design tokens -> Sherry monochrome tokens */
+:root {
+  --toolbox-background-color: var(--mono-bg) !important;
+  --toolbox-background-color-inactive: var(--mono-bg) !important;
+  --toolbox-background-gradient: none !important;
+  --toolbox-text-color: var(--mono-text) !important;
+  --toolbox-text-color-inactive: var(--mono-text-secondary) !important;
+  --toolbar-background-color: transparent !important;
+  --toolbar-text-color: var(--mono-text) !important;
+  --tabpanel-background-color: var(--mono-canvas) !important;
+  --chrome-content-separator-color: var(--mono-border) !important;
+
+  --toolbarbutton-icon-fill: var(--mono-text-secondary) !important;
+  --toolbarbutton-icon-fill-attention: var(--mono-text) !important;
+  --toolbarbutton-background-color-hover: var(--mono-glass-hover) !important;
+  --toolbarbutton-background-color-active: var(--mono-glass-active) !important;
+  --toolbarbutton-border-radius: var(--sherry-radius-pill) !important;
+
+  --button-background-color-ghost-hover: var(--mono-glass-hover) !important;
+  --button-background-color-ghost-active: var(--mono-glass-active) !important;
+  --button-text-color-primary: var(--mono-accent-fg) !important;
+
+  --color-accent-primary: var(--mono-accent) !important;
+  --color-accent-primary-hover: color-mix(in srgb, var(--mono-accent) 88%, var(--mono-canvas)) !important;
+  --color-accent-primary-active: color-mix(in srgb, var(--mono-accent) 76%, var(--mono-canvas)) !important;
+  --color-accent-primary-selected: var(--mono-accent) !important;
+  --color-accent-attention: var(--mono-text) !important;
+
+  --focus-outline-color: var(--mono-text) !important;
+}
+
+/* The toolbox is a solid color, so blurring it changes nothing but still costs a
+ * layer per surface. Only a theme image gives the glass something to blur. */
+:root:not([theme-image-in-toolbox]) {
+  --sherry-backdrop-blur: none;
+}
+
+#navigator-toolbox {
+  font-family: var(--font-sans-serif);
+}
+
+/* ============================================================================
+ * Floating Pill Clusters
+ * [sidebar] [back | forward | reload | home]  ( url bar )  [... | app menu]
+ *
+ * Gecko has no wrapper element around toolbar groups, so each button paints its
+ * own slice of the capsule and only the outer slices are rounded.
+ * ============================================================================ */
+#nav-bar {
+  padding: var(--sherry-gap-sm) var(--sherry-gap-md) !important;
+}
+
+#nav-bar :is(#sidebar-button, #back-button, #forward-button, #stop-reload-button, #nav-bar-overflow-button, #PanelUI-button),
+#nav-bar #stop-reload-button + #home-button,
+#urlbar-container ~ :is(toolbarbutton, toolbaritem):not(#search-container) {
+  box-sizing: border-box;
+  height: var(--sherry-pill-height);
+  align-items: center;
+  border: 0 solid var(--mono-border) !important;
+  border-block-width: var(--sherry-border-width-regular) !important;
+  background-color: var(--mono-glass) !important;
+  backdrop-filter: var(--sherry-backdrop-blur);
+}
+
+/* Leading slices */
+#nav-bar :is(#sidebar-button, #back-button),
+#urlbar-container ~ :nth-child(1 of #urlbar-container ~ :is(toolbarbutton, toolbaritem):not([hidden], #search-container)) {
+  padding-inline-start: var(--sherry-gap-xs) !important;
+  border-inline-start-width: var(--sherry-border-width-regular) !important;
+  border-start-start-radius: var(--sherry-radius-pill) !important;
+  border-end-start-radius: var(--sherry-radius-pill) !important;
+}
+
+/* Trailing slices */
+#nav-bar :is(#sidebar-button, #PanelUI-button),
+#nav-bar #stop-reload-button:not(:has(+ #home-button)),
+#nav-bar #stop-reload-button + #home-button,
+#nav-bar #forward-button:not(:has(+ #stop-reload-button)) {
+  padding-inline-end: var(--sherry-gap-xs) !important;
+  border-inline-end-width: var(--sherry-border-width-regular) !important;
+  border-start-end-radius: var(--sherry-radius-pill) !important;
+  border-end-end-radius: var(--sherry-radius-pill) !important;
+}
+
+#nav-bar #sidebar-button {
+  margin-inline-end: var(--sherry-gap-md) !important;
+}
+
+/* Toolbar icon buttons — hover / press feedback */
+.toolbarbutton-1 {
+  transition: background-color var(--transition-paint-duration) ease;
+}
+
+/* Gecko fades the whole button, which would also fade its slice of the capsule */
+#nav-bar .toolbarbutton-1 {
+  opacity: 1 !important;
+}
+
+#nav-bar .toolbarbutton-1[disabled] > .toolbarbutton-icon {
+  opacity: var(--toolbarbutton-opacity-disabled);
+}
+
+.toolbarbutton-1:not([disabled]):is(:hover, [open], [checked]) {
+  --toolbarbutton-icon-fill: var(--mono-text) !important;
+}
+
+.toolbarbutton-1 > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  transition: var(--transition-pressable) !important;
+}
+
+.toolbarbutton-1:not([disabled]):hover:active > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  transform: var(--sherry-press-scale);
+}
+
+/* Focus Modality: outlines are for keyboard navigation only */
+:where(button, input, [tabindex]):focus-visible {
+  outline: var(--sherry-border-width-bold) solid var(--mono-text);
+  outline-offset: var(--focus-ring-offset);
+}
+
+[data-focus-modality="pointer"] :focus-visible,
+[data-focus-modality="pointer"] .toolbarbutton-1:focus-visible > * {
+  outline: none !important;
+}

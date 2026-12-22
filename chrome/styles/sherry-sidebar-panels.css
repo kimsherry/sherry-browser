@@ -1,0 +1,194 @@
+/**
+ * Sidebar panels — customize, history, bookmarks, synced tabs, open tabs, passwords
+ * and the AI chatbot header
+ *
+ * patches/0008 imports this from Gecko's sidebar.css, which every panel loads twice:
+ * in its document, where the :root rules apply, and in its shadow root, where the
+ * class rules do. sidebar-main.css, the launcher rail, imports it as well.
+ *
+ * An @import comes before all rules of the importing sheet, so a selector here has to
+ * be more specific than Gecko's, not just equal.
+ */
+
+@import url("./sherry-settings.css");
+
+@media not (forced-colors) {
+  /* ==========================================================================
+   * Tokens
+   * ========================================================================== */
+  :root:root {
+    --sidebar-text-color: var(--mono-text);
+    --sidebar-box-color: var(--mono-text);
+    --sidebar-box-background: var(--mono-glass);
+    --sidebar-box-border-color: var(--mono-border);
+    --sidebar-box-border-width: 1px;
+
+    --text-color: var(--mono-text);
+    --text-color-deemphasized: var(--mono-text-secondary);
+    --border-color: var(--mono-border);
+    --background-color-canvas: var(--mono-canvas);
+    --background-color-box: light-dark(#ffffff, #1c1c1e);
+    --panel-separator-color: var(--mono-border);
+    --focus-outline-color: var(--mono-text);
+
+    --button-text-color: var(--mono-text);
+    --button-border-color: var(--mono-border-strong);
+    --button-border-color-hover: var(--mono-border-strong);
+    --button-border-color-active: var(--mono-border-strong);
+    --button-background-color: var(--mono-glass-hover);
+    --button-background-color-hover: var(--mono-glass-active);
+    --button-background-color-active: var(--mono-glass-active);
+    --button-background-color-ghost-hover: var(--mono-glass-hover);
+    --button-background-color-ghost-active: var(--mono-glass-active);
+    --button-text-color-ghost-hover: var(--mono-text);
+    --button-text-color-ghost-active: var(--mono-text);
+
+    --promo-background-color-vibrant: var(--mono-glass);
+    --promo-border-color-vibrant: var(--mono-border);
+    --promo-message-text-color-vibrant: var(--mono-text);
+    --promo-heading-text-color-vibrant: var(--mono-text);
+  }
+
+  /* ==========================================================================
+   * Glass cards
+   * ========================================================================== */
+  moz-fieldset.customize-group::part(inputs),
+  .customize-group > .extensions {
+    padding: 4px;
+    border: 1px solid var(--mono-border);
+    border-radius: 14px;
+    background-color: var(--mono-glass);
+  }
+
+  .sidebar-panel moz-card:not(.nested-card) {
+    --card-padding: 4px;
+    border: 1px solid var(--mono-border);
+    border-radius: 14px;
+    background-color: var(--mono-glass);
+  }
+
+  moz-card.empty-state-card.empty-state-card {
+    --card-padding: 12px;
+  }
+
+  /* ==========================================================================
+   * Customize panel
+   * ========================================================================== */
+  .customize-group.medium-top-margin {
+    margin-block-start: 8px;
+  }
+
+  .customize-group > moz-checkbox,
+  .customize-group .extension-item,
+  .customize-group .extensions > moz-checkbox {
+    padding: 8px;
+    border: none;
+    border-radius: 10px;
+    transition: background-color 180ms ease;
+
+    &:hover {
+      background-color: var(--mono-glass-hover);
+    }
+  }
+
+  .sidebar-panel > #manage-settings {
+    margin-inline: var(--sidebar-panel-padding-inline);
+    padding: 8px 12px;
+    border-radius: 9999px;
+    transition: background-color 180ms ease;
+
+    &:hover {
+      background-color: var(--mono-glass-hover);
+    }
+  }
+
+  #manage-settings > a,
+  .extension-item > a {
+    flex: 1;
+    color: var(--mono-text);
+    text-decoration: none;
+  }
+
+  /* ==========================================================================
+   * Bookmarks: still Gecko's XUL tree in its own document (bookmarksSidebar.xhtml)
+   * ========================================================================== */
+  .sidebar-placesTree > .sidebar-placesTreechildren {
+    &::-moz-tree-row {
+      border: none;
+      border-radius: 10px;
+    }
+
+    &::-moz-tree-row(hover) {
+      background-color: var(--mono-glass-hover);
+    }
+
+    &::-moz-tree-row(selected) {
+      background-color: var(--mono-glass-active);
+    }
+
+    &::-moz-tree-image(selected),
+    &::-moz-tree-twisty(selected),
+    &::-moz-tree-cell-text(selected) {
+      color: var(--mono-text);
+      fill: var(--mono-text);
+    }
+  }
+
+  /* ==========================================================================
+   * AI chatbot
+   * ========================================================================== */
+  #summarize-btn-container .badge {
+    background: var(--mono-accent) !important;
+    color: var(--mono-accent-fg) !important;
+  }
+
+  #footer.promo-active::before {
+    display: none;
+  }
+
+  /* ==========================================================================
+   * Launcher rail (sidebar-main.css)
+   * ========================================================================== */
+  .actions-list > moz-button[type] {
+    --button-attention-dot-color: var(--mono-text);
+
+    &[type="icon"] {
+      --button-icon-fill: var(--mono-text);
+    }
+  }
+
+  /* Press feedback. The durations are 0ms under reduced motion, see uikit-tokens.css */
+  .actions-list > moz-button[view] {
+    &::part(button) {
+      transition:
+        transform var(--transition-press-duration) var(--sherry-enter-easing),
+        opacity var(--transition-press-duration) var(--sherry-enter-easing);
+    }
+
+    &:active::part(button) {
+      opacity: 0.85;
+      transform: scale(0.96);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customize-group > moz-checkbox,
+  .customize-group .extension-item,
+  .customize-group .extensions > moz-checkbox,
+  .sidebar-panel > #manage-settings {
+    transition: none;
+  }
+}
+
+/* ============================================================================
+ * Firefox mascot illustrations
+ * ============================================================================ */
+.sidebar-panel fxview-empty-state::part(image-container),
+:is(.no-logins-card-content, .reauth-card-content) > img {
+  display: none;
+}
+
+moz-promo.import-history-promo {
+  --promo-image-size: 0;
+}

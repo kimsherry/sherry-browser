@@ -1,0 +1,58 @@
+Load the Sherry chrome from browser.xhtml
+
+Links sherry-chrome.css last in the browser window's <head>, runs
+sherry-bootstrap.mjs from browser-main.js, and packages both under
+chrome://browser/content/sherry/.
+
+The sources come from scripts/apply-overlay.sh, which has to run first.
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/base/content/browser-main.js b/browser/base/content/browser-main.js
+index bfa63a1b8b1e003a1135793cb2c39bdfca0278a7..0de5d12772be5e2bbeaa81829585ee7bbd91dbe3 100644
+--- a/browser/base/content/browser-main.js
++++ b/browser/base/content/browser-main.js
+@@ -34,6 +34,8 @@
+   }
+   ChromeUtils.importESModule("chrome://browser/content/urlbar/UrlbarInput.mjs", { global: "current" });
+   ChromeUtils.importESModule("chrome://browser/content/urlbar/SearchbarInput.mjs", { global: "current" });
++  // Synchronous, so the data-sherry-* attributes are set before first layout
++  ChromeUtils.importESModule("chrome://browser/content/sherry/scripts/sherry-bootstrap.mjs", { global: "current" });
+ }
+ 
+ window.onload = gBrowserInit.onLoad.bind(gBrowserInit);
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+index 9df83ef653ee3264d7dad1d03c20484cfb080897..165a9cbc6f17d0065dc7a151412dbe510bcefce2 100644
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -59,6 +59,12 @@
+     href="chrome://global/content/resistfingerprinting/letterboxing.css"
+   />
+ 
++  <!-- Sherry: last, so it wins ties against the sheets above -->
++  <link
++    rel="stylesheet"
++    href="chrome://browser/content/sherry/sherry-chrome.css"
++  />
++
+   <link rel="localization" href="branding/brand.ftl"/>
+   <link rel="localization" href="browser/allTabsMenu.ftl"/>
+   <link rel="localization" href="browser/appmenu.ftl"/>
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 769a943bea58760acaa79d8eec8a437b674084a9..1953e0bf4de8bd73074759613b4a701a06939462 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -89,6 +89,14 @@ browser.jar:
+         content/browser/navigator-toolbox.js                (content/navigator-toolbox.js)
+         content/browser/nsContextMenu.sys.mjs               (content/nsContextMenu.sys.mjs)
+         content/browser/contentTheme.js                     (content/contentTheme.js)
++        content/browser/sherry/sherry-chrome.css            (content/sherry/sherry-chrome.css)
++        content/browser/sherry/tokens/uikit-tokens.css      (content/sherry/tokens/uikit-tokens.css)
++        content/browser/sherry/styles/sherry-base.css       (content/sherry/styles/sherry-base.css)
++        content/browser/sherry/styles/sherry-tabs.css       (content/sherry/styles/sherry-tabs.css)
++        content/browser/sherry/styles/sherry-urlbar.css     (content/sherry/styles/sherry-urlbar.css)
++        content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
++        content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
++        content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
+ #ifdef XP_MACOSX
+ *       content/browser/hiddenWindowMac.xhtml         (content/hiddenWindowMac.xhtml)
+         content/browser/nonbrowser-mac.js             (content/nonbrowser-mac.js)

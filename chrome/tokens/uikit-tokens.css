@@ -1,0 +1,174 @@
+/**
+ * Sherry Browser Design Tokens
+ * Extracted and independently maintained from TheTechclip/UIKit (@musecat/uikit v0.3.3, MIT)
+ * https://github.com/TheTechclip/UIKit
+ */
+
+:root {
+  /* ==========================================================================
+   * 1. Neutral Surfaces
+   * ========================================================================== */
+  --color-base-light-1: rgb(255, 255, 255);
+  --color-base-light-2: rgb(245, 245, 245);
+  --color-base-light-3: rgb(235, 235, 235);
+  --color-base-light-4: rgb(224, 224, 224);
+  --color-base-light-5: rgb(214, 214, 214);
+  --color-base-light-6: rgb(204, 204, 204);
+
+  --color-base-dark-1: rgb(20, 20, 23);
+  --color-base-dark-2: rgb(30, 30, 33);
+  --color-base-dark-3: rgb(40, 40, 43);
+  --color-base-dark-4: rgb(50, 50, 53);
+  --color-base-dark-5: rgb(60, 60, 63);
+  --color-base-dark-6: rgb(70, 70, 73);
+
+  --color-background-system-light: rgb(242, 241, 246);
+  --color-background-modal-light: rgb(242, 241, 246);
+  --color-background-system-dark: rgb(0, 0, 0);
+  --color-background-modal-dark: rgb(0, 0, 0);
+
+  /* ==========================================================================
+   * 2. Monochrome Theme Tokens (Dark default) — in sync with DESIGN.md §2
+   * ========================================================================== */
+  /* Set from sherry.blur.opacity and sherry.blur.intensity by sherry-prefs.mjs.
+   * The glass tokens scale from 0.72, where they match DESIGN.md §2. */
+  --sherry-glass-alpha: 0.72;
+  --sherry-blur-radius: 26px;
+
+  --mono-bg: #0b0b0c;
+  --mono-canvas: #0f0f11;
+  --mono-glass: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.075));
+  --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.14));
+  --mono-glass-hover: rgba(255, 255, 255, 0.11);
+  --mono-glass-active: rgba(255, 255, 255, 0.17);
+  --mono-border: rgba(255, 255, 255, 0.12);
+  --mono-border-strong: rgba(255, 255, 255, 0.22);
+  --mono-text: #f5f5f7;
+  --mono-text-secondary: rgba(245, 245, 247, 0.62);
+  --mono-text-muted: rgba(245, 245, 247, 0.42);
+  --mono-accent: #f5f5f7;
+  --mono-accent-fg: #0b0b0c;
+  --mono-pill-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  /* Opaque equivalent of --mono-glass-strong, for surfaces that float over
+   * arbitrary web content and must stay legible without a backdrop. */
+  --mono-popover: color-mix(in srgb, #ffffff 14%, var(--mono-canvas));
+
+  /* Every backdrop-filter reads this; data-sherry-blur="true" switches it on.
+   * sherry-base.css keeps it off in the browser window unless a theme image is set. */
+  --sherry-backdrop-blur: none;
+
+  /* Border widths */
+  --sherry-border-width-regular: 1px;
+  --sherry-border-width-bold: 1.5px;
+
+  /* Border radii */
+  --sherry-radius-regular: 12px;
+  --sherry-radius-popover: 20px;
+  --sherry-radius-sidebar: 22px;
+  --sherry-radius-pill: 9999px;
+
+  /* Layout metrics — DESIGN.md §4 */
+  --sherry-pill-height: 40px;
+  --sherry-tab-height-horizontal: 30px;
+  --sherry-tab-height-vertical: 36px;
+  --sherry-urlbar-max-width: 580px;
+  --sherry-sidebar-width: 244px;
+  --sherry-sidebar-padding: 12px;
+  --sherry-gap-xs: 4px;
+  --sherry-gap-sm: 6px;
+  --sherry-gap-md: 10px;
+
+  /* ==========================================================================
+   * 3. Typography (UIKit scale)
+   * ========================================================================== */
+  --font-emoji: "Tossface", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-sans-serif:
+    "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui,
+    "Apple SD Gothic Neo", "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans KR",
+    "Malgun Gothic", var(--font-emoji), sans-serif;
+  --font-monospace:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    var(--font-emoji), monospace;
+
+  --focus-ring-offset: 2px;
+
+  /* ==========================================================================
+   * 4. Motion — DESIGN.md §5
+   * ========================================================================== */
+  --transition-paint-duration: 180ms;
+  --transition-press-duration: 140ms;
+
+  --transition-paint:
+    background-color var(--transition-paint-duration) ease,
+    border-color var(--transition-paint-duration) ease,
+    color var(--transition-paint-duration) ease,
+    fill var(--transition-paint-duration) ease;
+  --transition-pressable:
+    background-color var(--transition-paint-duration) ease,
+    transform var(--transition-press-duration) ease;
+
+  --sherry-press-scale: scale(0.94);
+
+  /* Entrances animate transform and opacity only */
+  --sherry-enter-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --sherry-enter-panel-duration: 150ms;
+  --sherry-enter-sidebar-duration: 200ms;
+  --sherry-enter-urlbar-duration: 140ms;
+}
+
+/* Light Mode (White) */
+:root[data-sherry-theme="light"] {
+  --mono-bg: #f4f4f6;
+  --mono-canvas: #ffffff;
+  --mono-glass: rgba(255, 255, 255, var(--sherry-glass-alpha));
+  --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.9));
+  --mono-glass-hover: rgba(0, 0, 0, 0.05);
+  --mono-glass-active: rgba(0, 0, 0, 0.09);
+  --mono-border: rgba(0, 0, 0, 0.09);
+  --mono-border-strong: rgba(0, 0, 0, 0.16);
+  --mono-text: #111113;
+  --mono-text-secondary: rgba(17, 17, 19, 0.60);
+  --mono-text-muted: rgba(17, 17, 19, 0.42);
+  --mono-accent: #111113;
+  --mono-accent-fg: #ffffff;
+  --mono-pill-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --mono-popover: var(--mono-canvas);
+}
+
+/* "system" follows the OS; every other state falls back to the dark default */
+@media (prefers-color-scheme: light) {
+  :root[data-sherry-theme="system"] {
+    --mono-bg: #f4f4f6;
+    --mono-canvas: #ffffff;
+    --mono-glass: rgba(255, 255, 255, var(--sherry-glass-alpha));
+    --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.9));
+    --mono-glass-hover: rgba(0, 0, 0, 0.05);
+    --mono-glass-active: rgba(0, 0, 0, 0.09);
+    --mono-border: rgba(0, 0, 0, 0.09);
+    --mono-border-strong: rgba(0, 0, 0, 0.16);
+    --mono-text: #111113;
+    --mono-text-secondary: rgba(17, 17, 19, 0.60);
+    --mono-text-muted: rgba(17, 17, 19, 0.42);
+    --mono-accent: #111113;
+    --mono-accent-fg: #ffffff;
+    --mono-pill-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --mono-popover: var(--mono-canvas);
+  }
+}
+
+/* Liquid Glass blur gate */
+:root[data-sherry-blur="true"] {
+  --sherry-backdrop-blur: blur(var(--sherry-blur-radius)) saturate(140%);
+}
+
+/* Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-paint-duration: 0ms;
+    --transition-press-duration: 0ms;
+    --sherry-enter-panel-duration: 0ms;
+    --sherry-enter-sidebar-duration: 0ms;
+    --sherry-enter-urlbar-duration: 0ms;
+  }
+}

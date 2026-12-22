@@ -1,0 +1,209 @@
+/**
+ * Panels, Popovers & Menus
+ *
+ * Popups are separate OS windows with nothing of ours behind them to blur, so
+ * they use the opaque --mono-popover surface instead of backdrop-filter.
+ */
+
+menupopup,
+panel[type="arrow"] {
+  --panel-background-color: var(--mono-popover) !important;
+  --panel-text-color: var(--mono-text) !important;
+  --panel-border-color: var(--mono-border-strong) !important;
+  --panel-border-radius: var(--sherry-radius-popover) !important;
+  --panel-separator-color: var(--mono-border) !important;
+  --panel-menuitem-border-radius: var(--sherry-radius-regular) !important;
+  --menuitem-border-radius: var(--sherry-radius-regular) !important;
+
+  /* Sync promo and update banners are violet by default */
+  --promo-background-color-vibrant: var(--mono-glass-hover) !important;
+  --promo-border-color-vibrant: var(--mono-border) !important;
+  --promo-message-text-color-vibrant: var(--mono-text) !important;
+  --promo-border-radius: var(--sherry-radius-regular) !important;
+
+  /* "New" badges are green by default */
+  --badge-background-color-filled: var(--mono-accent) !important;
+  --badge-text-color-filled: var(--mono-accent-fg) !important;
+  --badge-border-color-filled: transparent !important;
+}
+
+/* The "protections on" card of the site information panel is violet by default */
+#trustpanel-popup {
+  --trustpanel-highlight-bg: var(--mono-glass-hover) !important;
+}
+
+/* 8px between a toolbar pill and its panel. Gecko anchors to the icon, which ends
+ * --sherry-gap-xs above the pill's edge. Where Gecko draws the shadow itself (Windows,
+ * Linux) the popup's own box already includes that margin. Both sides are set so the
+ * gap stays put when a panel flips above its anchor. */
+panel[type="arrow"]:is([side="top"], [side="bottom"]):not([id$="-preview-panel"]) {
+  margin-block: calc(8px + var(--sherry-gap-xs) - var(--panel-box-shadow-margin)) !important;
+}
+
+/* Gecko already animates arrow panels and holds popupshown until its transition ends,
+ * so this only retunes that motion. A second animation on the panel would fight it. */
+panel[type="arrow"]:is([side="top"], [side="bottom"]) {
+  --panel-motion-duration-enter: var(--sherry-enter-panel-duration) !important;
+  --panel-motion-duration-fade: var(--sherry-enter-panel-duration) !important;
+  --panel-motion-easing: var(--sherry-enter-easing) !important;
+  --panel-motion-scale: 0.985 !important;
+  --panel-motion-translate-y: -4px !important;
+  --panel-animation-origin-x: 50% !important;
+  /* Gecko drops the slide on macOS */
+  --panel-animation-direction-y: 1 !important;
+}
+
+panel[type="arrow"][side="bottom"] {
+  --panel-animation-direction-y: -1 !important;
+}
+
+@keyframes sherry-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fading the window itself loses its native shadow on macOS (bug 1672091), so there
+ * the content fades in on the opaque surface. Without a fill mode it always ends at
+ * its own opacity. */
+@media (-moz-platform: macos) and (-moz-mac-big-sur-theme) {
+  panel[type="arrow"][side="top"][animate="open"] > * {
+    animation: sherry-fade-in var(--sherry-enter-panel-duration) var(--sherry-enter-easing);
+  }
+}
+
+/* Tab previews anchor to the tab itself. Vertical tabs open them alongside: no gap. */
+:root[data-sherry-tab-layout="horizontal"] panel[id$="-preview-panel"] {
+  margin-block: calc(8px - var(--panel-box-shadow-margin)) !important;
+}
+
+/* The app menu and account panel sync promos show a fox; use the sync glyph */
+.fxa-menu-sign-in-promo-image {
+  content: url("chrome://browser/skin/sync.svg") !important;
+  -moz-context-properties: fill;
+  fill: var(--mono-text);
+}
+
+/* Gecko draws this separator with an accent gradient */
+.PanelUI-subView toolbarseparator.proton-zap::before {
+  border-image: none !important;
+}
+
+/* Drop the native menu backing, which would show through the rounded corners */
+menupopup {
+  --panel-padding: var(--sherry-gap-sm) !important;
+  /* Gecko lines submenus up with their parent item by these */
+  --panel-padding-block: var(--sherry-gap-sm) !important;
+  --panel-subview-body-padding-block: var(--sherry-gap-sm) !important;
+  appearance: none !important;
+  background-color: transparent !important;
+}
+
+.subviewbutton {
+  font-family: var(--font-sans-serif);
+  transition: var(--transition-paint);
+}
+
+.subviewbutton:not([disabled]):hover,
+:is(menu, menuitem):not([disabled])[_moz-menuactive] {
+  background-color: var(--mono-glass-hover) !important;
+  color: var(--mono-text) !important;
+}
+
+.subviewbutton:not([disabled]):hover:active {
+  background-color: var(--mono-glass-active) !important;
+}
+
+/* ============================================================================
+ * Sidebar panel container. The panels themselves are separate documents, see
+ * sherry-sidebar-panels.css.
+ * ============================================================================ */
+:root {
+  --sidebar-background-color: var(--mono-canvas) !important;
+  --sidebar-text-color: var(--mono-text) !important;
+  --sidebar-border-color: var(--mono-border) !important;
+}
+
+/* The radius variables stay overridable: Gecko squares the corners when the launcher
+ * is hidden and in fullscreen */
+#sidebar-box {
+  --sidebar-box-start-start-radius: var(--sherry-radius-sidebar);
+  --sidebar-box-start-end-radius: var(--sherry-radius-sidebar);
+}
+
+:root:not([inDOMFullscreen], [fullscreenNavToolboxHidden]) #sidebar-box {
+  margin-block-end: var(--sherry-gap-md);
+  border-block-end: var(--sherry-border-width-regular) solid var(--mono-border);
+  border-end-start-radius: var(--sidebar-box-start-start-radius);
+  border-end-end-radius: var(--sidebar-box-start-end-radius);
+  overflow: clip;
+}
+
+/* Entrance. Toggling a panel runs inside a Gecko view transition, which slides a
+ * snapshot of the page instead of reflowing it, so there the panel's snapshot is what
+ * animates. Menus and the panel switcher show the box directly. */
+:root {
+  --sherry-sidebar-enter-opacity: 0.6;
+  --sherry-sidebar-enter-x: -8px;
+  --sidebar-panel-motion-duration-enter: var(--sherry-enter-sidebar-duration) !important;
+  --sidebar-motion-easing: var(--sherry-enter-easing) !important;
+}
+
+/* Docked to the right edge */
+:root:is([sidebar-positionend]:dir(ltr), :not([sidebar-positionend]):dir(rtl)) {
+  --sherry-sidebar-enter-x: 8px;
+}
+
+@keyframes sherry-sidebar-enter {
+  from {
+    opacity: var(--sherry-sidebar-enter-opacity);
+    transform: translateX(var(--sherry-sidebar-enter-x));
+  }
+}
+
+#sidebar-box,
+:root:active-view-transition-type(panel-open)::view-transition-new(sidebar-box) {
+  animation: sherry-sidebar-enter var(--sherry-enter-sidebar-duration) var(--sherry-enter-easing) !important;
+}
+
+/* Still runs, but as a no-op: removing it would replay it after the view transition */
+:root:active-view-transition #sidebar-box {
+  --sherry-sidebar-enter-opacity: 1;
+  --sherry-sidebar-enter-x: 0px;
+}
+
+#sidebar-panel-header {
+  font-family: var(--font-sans-serif);
+}
+
+/* ============================================================================
+ * Launcher rail: the button of the open panel is a filled pill
+ * ============================================================================ */
+sidebar-main {
+  --button-border-radius: var(--sherry-radius-pill);
+  --button-background-color: var(--mono-glass-strong);
+  --button-background-color-hover: var(--mono-glass-strong);
+  --button-background-color-active: var(--mono-glass-active);
+  --button-background-color-selected: var(--mono-glass-strong);
+  --button-border-color: var(--mono-border);
+  --button-border-color-hover: var(--mono-border-strong);
+  --button-border-color-active: var(--mono-border-strong);
+  --button-border-color-selected: var(--mono-border);
+}
+
+/* "Something new here" dot, on the account button until the first sign-in. Gecko
+ * draws it with badge-blue.svg. */
+.toolbarbutton-badge.feature-callout {
+  width: 6px !important;
+  height: 6px !important;
+  margin: -3px 0 0 !important;
+  margin-inline-end: -2px !important;
+  border-radius: var(--sherry-radius-pill) !important;
+  background: var(--mono-text-secondary) !important;
+}
+
+/* Violet mask of private windows: toolbar indicator and tab icon */
+.private-browsing-indicator-button > .toolbarbutton-icon,
+.tab-icon-image[src^="chrome://browser/skin/privatebrowsing/"] {
+  filter: grayscale(1);
+}

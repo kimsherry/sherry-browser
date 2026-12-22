@@ -1,0 +1,23 @@
+# Sherry Browser Build Output & Upstream Checkout
+.engine/
+obj-*/
+dist/
+*.dmg
+*.exe
+*.tar.xz
+*.AppImage
+
+# Third-party add-ons, downloaded by scripts/fetch-ublock.sh (GPL-3.0, not committed)
+third_party/extensions/*.xpi
+
+# Node / Bun / Vite
+node_modules/
+pages/**/dist/
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

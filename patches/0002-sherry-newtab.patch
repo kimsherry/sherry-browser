@@ -1,0 +1,203 @@
+Serve Sherry's Start Page for about:newtab and about:home
+
+Packages the pages/ build under chrome://browser/content/sherry/newtab/ and
+points AboutNewTabRedirector at it. The AboutNewTab actor no longer injects the
+activity stream scripts.
+
+The page keeps its unprivileged about: principal. RemotePageAccessManager and
+AsyncPrefs open exactly seven prefs to it, and AboutNewTabParent answers two
+messages for the Privacy Report card.
+
+Applies after 0001. The sources come from scripts/apply-overlay.sh, which has to
+run first. Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/actors/AboutNewTabParent.sys.mjs b/browser/actors/AboutNewTabParent.sys.mjs
+index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..bbcecbe5b76eb45d50549be3611f51b111ff300d 100644
+--- a/browser/actors/AboutNewTabParent.sys.mjs
++++ b/browser/actors/AboutNewTabParent.sys.mjs
+@@ -2,8 +2,17 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
++import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
++
+ const lazy = {};
+ 
++XPCOMUtils.defineLazyServiceGetter(
++  lazy,
++  "TrackingDBService",
++  "@mozilla.org/tracking-db-service;1",
++  Ci.nsITrackingDBService
++);
++
+ ChromeUtils.defineESModuleGetters(lazy, {
+   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
+   ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
+@@ -154,6 +163,27 @@ export class AboutNewTabParent extends JSWindowActorParent {
+         );
+         return rendererActor.assignRenderer();
+       }
++
++      case "Sherry:FetchTrackersBlocked": {
++        // The database has one row per day and type, both ends included
++        const DAY_MS = 24 * 60 * 60 * 1000;
++        let now = Date.now();
++        let events = await lazy.TrackingDBService.getEventsByDateRange(
++          now - 6 * DAY_MS,
++          now
++        );
++        return events.reduce(
++          (sum, event) => sum + event.getResultByName("count"),
++          0
++        );
++      }
++
++      case "Sherry:OpenPrivacyReport": {
++        // Not linkable from content, so the page cannot open it itself
++        let browser = this.browsingContext.top.embedderElement;
++        browser?.documentGlobal.gProtectionsHandler.openProtections(true);
++        break;
++      }
+     }
+     return null;
+   }
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 1953e0bf4de8bd73074759613b4a701a06939462..dbb73be67214d5a12014e1654d3f2ef9bd1d28cf 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -97,6 +97,8 @@ browser.jar:
+         content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+         content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
++        content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
++        content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
+ #ifdef XP_MACOSX
+ *       content/browser/hiddenWindowMac.xhtml         (content/hiddenWindowMac.xhtml)
+         content/browser/nonbrowser-mac.js             (content/nonbrowser-mac.js)
+diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+index 33ebe5111a15dcfba5c446efd1292cce4b29af34..fe4c9ed3eb32fd867719c4cc67a95319c60197da 100644
+--- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs
++++ b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+@@ -421,25 +421,11 @@ class BaseAboutNewTabRedirector {
+   /**
+    * @returns {string} the default URL
+    *
+-   * This URL depends on various activity stream prefs. Overriding
+-   * the newtab page has no effect on the result of this function.
++   * Sherry's Start Page. Overriding the newtab page has no effect on the
++   * result of this function.
+    */
+   get defaultURL() {
+-    if (this.remoteRendererEnabled) {
+-      return "resource://newtab/data/content/remote-renderer-host.html";
+-    }
+-
+-    // Generate the desired activity stream resource depending on state, e.g.,
+-    // "resource://newtab/prerendered/activity-stream.html"
+-    // "resource://newtab/prerendered/activity-stream-debug.html"
+-    // "resource://newtab/prerendered/activity-stream-noscripts.html"
+-    return [
+-      "resource://newtab/prerendered/",
+-      "activity-stream",
+-      this.activityStreamDebug && this.selfLoadingEnabled ? "-debug" : "",
+-      this.selfLoadingEnabled ? "" : "-noscripts",
+-      ".html",
+-    ].join("");
++    return "chrome://browser/content/sherry/newtab/newtab.html";
+   }
+ 
+   newChannel() {
+@@ -491,8 +477,8 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+       child: {
+         esModuleURI: "resource:///actors/AboutNewTabChild.sys.mjs",
+         events: {
++          // No DOMContentLoaded: it injects the activity stream scripts
+           DOMDocElementInserted: {},
+-          DOMContentLoaded: { capture: true },
+           load: { capture: true },
+           unload: { capture: true },
+           pageshow: {},
+diff --git a/toolkit/modules/AsyncPrefs.sys.mjs b/toolkit/modules/AsyncPrefs.sys.mjs
+index f5bd0ad0277e3e797ee0ff73d60013e244ceb41c..a741e5d75ab03c7f4faf5bf76d980fd69773e7c9 100644
+--- a/toolkit/modules/AsyncPrefs.sys.mjs
++++ b/toolkit/modules/AsyncPrefs.sys.mjs
+@@ -16,6 +16,13 @@ const kPrivilegedAboutPrefs = new Set([
+   "browser.contentblocking.report.hide_vpn_banner",
+   "browser.contentblocking.report.show_mobile_app",
+   "browser.privatebrowsing.introAnimationShown",
++  "sherry.blur.enabled",
++  "sherry.blur.intensity",
++  "sherry.blur.opacity",
++  "sherry.favorites",
++  "sherry.theme",
++  "sherry.tor.enabled",
++  "sidebar.verticalTabs",
+ ]);
+ 
+ /**
+diff --git a/toolkit/modules/RemotePageAccessManager.sys.mjs b/toolkit/modules/RemotePageAccessManager.sys.mjs
+index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e64c65c777 100644
+--- a/toolkit/modules/RemotePageAccessManager.sys.mjs
++++ b/toolkit/modules/RemotePageAccessManager.sys.mjs
+@@ -70,9 +70,29 @@ export let RemotePageAccessManager = {
+       RPMIsSSLKeyLoggingEnabled: ["*"],
+     },
+     "about:home": {
+-      RPMSendAsyncMessage: ["ActivityStream:ContentToMain"],
++      RPMSendAsyncMessage: [
++        "ActivityStream:ContentToMain",
++        "Sherry:OpenPrivacyReport",
++      ],
++      RPMSendQuery: ["Sherry:FetchTrackersBlocked"],
+       RPMAddMessageListener: ["ActivityStream:MainToContent"],
+       RPMGetFormatURLPref: ["app.support.baseURL"],
++      RPMGetBoolPref: [
++        "sherry.blur.enabled",
++        "sherry.tor.enabled",
++        "sidebar.verticalTabs",
++      ],
++      RPMGetIntPref: ["sherry.blur.intensity", "sherry.blur.opacity"],
++      RPMGetStringPref: ["sherry.favorites", "sherry.theme"],
++      RPMSetPref: [
++        "sherry.blur.enabled",
++        "sherry.blur.intensity",
++        "sherry.blur.opacity",
++        "sherry.favorites",
++        "sherry.theme",
++        "sherry.tor.enabled",
++        "sidebar.verticalTabs",
++      ],
+     },
+     "about:httpsonlyerror": {
+       RPMGetFormatURLPref: ["app.support.baseURL"],
+@@ -163,9 +183,29 @@ export let RemotePageAccessManager = {
+       RPMGetIntPref: ["network.trr.mode", "security.dialog_enable_delay"],
+     },
+     "about:newtab": {
+-      RPMSendAsyncMessage: ["ActivityStream:ContentToMain"],
++      RPMSendAsyncMessage: [
++        "ActivityStream:ContentToMain",
++        "Sherry:OpenPrivacyReport",
++      ],
++      RPMSendQuery: ["Sherry:FetchTrackersBlocked"],
+       RPMAddMessageListener: ["ActivityStream:MainToContent"],
+       RPMGetFormatURLPref: ["app.support.baseURL"],
++      RPMGetBoolPref: [
++        "sherry.blur.enabled",
++        "sherry.tor.enabled",
++        "sidebar.verticalTabs",
++      ],
++      RPMGetIntPref: ["sherry.blur.intensity", "sherry.blur.opacity"],
++      RPMGetStringPref: ["sherry.favorites", "sherry.theme"],
++      RPMSetPref: [
++        "sherry.blur.enabled",
++        "sherry.blur.intensity",
++        "sherry.blur.opacity",
++        "sherry.favorites",
++        "sherry.theme",
++        "sherry.tor.enabled",
++        "sidebar.verticalTabs",
++      ],
+     },
+     "about:privatebrowsing": {
+       RPMSendAsyncMessage: [

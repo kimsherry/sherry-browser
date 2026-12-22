@@ -1,0 +1,23 @@
+# Shared Firefox Release mozconfig for Sherry Browser
+# Upstream target: Firefox Release channel
+
+# Executable name. Artifact builds install Mozilla's prebuilt dist/bin/firefox and
+# cannot rename it: any other name, including the default derived from the basename,
+# fails with "No rule to make target dist/bin/<name>".
+ac_add_options --with-app-name=firefox
+ac_add_options --with-app-basename=Sherry
+ac_add_options --with-branding=browser/branding/sherry
+ac_add_options --enable-application=browser
+
+# Fast iteration mode for Chrome CSS/JS & UI development.
+# Comment out when modifying C++/Rust engine code or producing release builds, and
+# set --with-app-name=sherry-browser above and uncomment --enable-macos-target in
+# mozconfig.macos.
+ac_add_options --enable-artifact-builds
+
+# Telemetry is only compiled in for official builds, so there is nothing to turn
+# off here: configure rejects MOZ_TELEMETRY_REPORTING=0. Data reporting is off
+# through branding/sherry/pref/firefox-branding.js.
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-tests

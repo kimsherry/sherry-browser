@@ -1,0 +1,114 @@
+/**
+ * Dual Tab Layout System
+ * Supports both:
+ *   - data-sherry-tab-layout="horizontal" (full-width pill capsule on top)
+ *   - data-sherry-tab-layout="vertical"   (floating rounded sidebar panel)
+ *
+ * Everything a tab looks like lives in the shared section. The two modes only
+ * differ in container shape and tab height.
+ */
+
+:root {
+  --tab-border-radius: var(--sherry-radius-pill) !important;
+  --tab-background-color-hover: var(--mono-glass-hover) !important;
+  --tab-background-color-selected: var(--mono-glass-strong) !important;
+  --tab-text-color: var(--mono-text-secondary) !important;
+  --tab-text-color-hover: var(--mono-text) !important;
+  --tab-text-color-selected: var(--mono-text) !important;
+  --tab-icon-fill-loading: var(--mono-text) !important;
+  --tab-attention-dot-color: var(--mono-text) !important;
+}
+
+/* Shared tab pill */
+.tabbrowser-tab .tab-background {
+  border: var(--sherry-border-width-regular) solid transparent !important;
+  transition: var(--transition-paint) !important;
+}
+
+.tabbrowser-tab .tab-background[selected] {
+  background: var(--mono-glass-strong) padding-box !important;
+  border-color: var(--mono-border) !important;
+  /* Reaches 4px below the pill, all the room there is before the tab clips it */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+}
+
+.tabbrowser-tab .tab-label {
+  font-family: var(--font-sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* --tab-text-color already carries the inactive emphasis; macOS fades it twice */
+.tabbrowser-tab .tab-label-container {
+  opacity: 1 !important;
+}
+
+.tabbrowser-tab .tab-close-button {
+  border-radius: var(--sherry-radius-pill) !important;
+}
+
+/* Shared glass container */
+:root[data-sherry-tab-layout="horizontal"] #tabbrowser-tabs,
+:root[data-sherry-tab-layout="vertical"] #sidebar-container {
+  box-sizing: border-box;
+  border: var(--sherry-border-width-regular) solid var(--mono-border) !important;
+  background-color: var(--mono-glass) !important;
+  box-shadow: var(--mono-pill-shadow);
+  backdrop-filter: var(--sherry-backdrop-blur);
+}
+
+/* ============================================================================
+ * Mode A: Horizontal Top Tabs
+ * ============================================================================ */
+:root[data-sherry-tab-layout="horizontal"] {
+  --tab-min-height: var(--sherry-tab-height-horizontal) !important;
+  /* The capsule's block padding. Padding on the strip itself would sit outside
+   * the scrollbox, which then clips the selected pill's shadow. */
+  --tab-margin-block: var(--sherry-gap-xs) !important;
+}
+
+:root[data-sherry-tab-layout="horizontal"] #TabsToolbar {
+  padding: var(--sherry-gap-sm) var(--sherry-gap-md) 0 !important;
+}
+
+:root[data-sherry-tab-layout="horizontal"] #tabbrowser-tabs {
+  height: var(--sherry-pill-height);
+  padding: 0 var(--sherry-gap-xs) !important;
+  border-radius: var(--sherry-radius-pill);
+}
+
+/* ============================================================================
+ * Mode B: Vertical Sidebar Tabs (Firefox native vertical tabs hook)
+ * ============================================================================ */
+:root[data-sherry-tab-layout="vertical"] {
+  --tab-min-height: var(--sherry-tab-height-vertical) !important;
+  /* The panel's inline padding: Gecko insets tabs and launcher buttons by this */
+  --tab-margin-inline-inner: var(--sherry-sidebar-padding) !important;
+  --sidebar-expanded-launcher-width: calc(
+    var(--sherry-sidebar-width) - 2 * var(--sherry-border-width-regular)
+  ) !important;
+}
+
+:root[data-sherry-tab-layout="vertical"] #sidebar-container {
+  margin: 0 var(--sherry-gap-md) var(--sherry-gap-md);
+  padding-block: var(--sherry-sidebar-padding);
+  border-radius: var(--sherry-radius-sidebar);
+  overflow: clip;
+}
+
+/* Same 4px rhythm between pills as the horizontal strip */
+:root[data-sherry-tab-layout="vertical"] #tabbrowser-tabs {
+  --tab-padding-block-start: 0px !important;
+  --tab-padding-block-end: 0px !important;
+}
+
+/* Gecko pads the first tab for the overhanging close button of the collapsed strip */
+:root[data-sherry-tab-layout="vertical"] #tabbrowser-tabs[expanded] .tabbrowser-tab {
+  --tab-padding-block-start: 0px !important;
+}
+
+:root[data-sherry-tab-layout="vertical"] :is(#tabs-newtab-button, #vertical-tabs-newtab-button) > .toolbarbutton-text {
+  font-family: var(--font-sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+}
