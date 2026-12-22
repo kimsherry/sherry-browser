@@ -12,6 +12,10 @@
 | | `browser/actors/AboutNewTabParent.sys.mjs` | 최근 7일 차단 수 조회, `about:protections` 열기 |
 | | `toolkit/modules/RemotePageAccessManager.sys.mjs`, `AsyncPrefs.sys.mjs` | 시작 페이지에 pref 3개의 읽기·쓰기 허용 |
 | `0003-default-etp-strict.patch` | `browser/components/protections/ContentBlockingPrefs.sys.mjs` | 새 프로필의 추적 방지를 엄격(Strict)으로 시작 |
+| `0004-default-home-button.patch` | `browser/components/customizableui/CustomizableUI.sys.mjs` | 새 프로필의 툴바에 홈 버튼을 기본 배치 |
+| `0005-monochrome-settings.patch` | `browser/components/preferences/preferences.xhtml`, `browser/base/jar.mn` | 설정 페이지에 `sherry-settings.css` 연결 |
+| | `browser/themes/shared/sidebar/firefox.svg` | 설정과 사이드바의 Firefox 글리프를 Sherry "S"로 교체 |
+| `0006-moz-select-keep-value.patch` | `toolkit/content/widgets/moz-select/moz-select.mjs` | 옵션 순서가 바뀌어도 드롭다운의 선택값 유지 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 
@@ -28,7 +32,7 @@ scripts/apply-overlay.sh
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ```
 
-- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`과 `0002`는 둘 다 `jar.mn`을 고치므로 `0002`를 먼저 되돌립니다.
+- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`, `0002`, `0005`는 모두 `jar.mn`을 고치므로 번호가 큰 것부터 되돌립니다.
 - `pages/`만 고쳤다면 `bun run build` → `scripts/apply-overlay.sh` → `./mach build` 순서로 반영합니다. 패치는 다시 적용하지 않습니다.
 - 오버레이는 여러 번 실행해도 되지만 패치는 한 번만 적용합니다.
 - 새 Firefox 버전에서 충돌하면 체크아웃에서 해결한 뒤 `git diff --full-index HEAD -- <수정 파일>`로 diff를 다시 만들고, 패치 머리말의 기준 버전을 갱신합니다.
@@ -58,6 +62,12 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - 앱 메뉴(`#appMenu-fxa-sign-in-promo`)와 계정 패널(`#PanelUI-fxa-menu-sign-in-promo`)의 여우 그림은 `sherry-panels.css`가 모노크롬 `sync.svg`로 바꿉니다. 패치는 필요 없습니다.
 - 계정 버튼에는 여우 변형(`browser/themes/shared/fxa/avatar-fox.svg`, `avatar-fox-circle.svg`)도 있습니다. `fxa-avatar-icon-variant` 속성이 있을 때만 나타납니다.
 - 기본 브라우저 안내는 `browser/components/asrouter/content/assets/fox-with-checkmark.svg`를 씁니다.
+
+### 언어팩의 "Firefox" 이름
+
+- `branding/sherry/`는 `en-US` 이름만 바꿉니다. AMO에서 받는 언어팩에는 자체 `branding/brand.ftl`과 `brand.properties`가 있어 `-brand-short-name`이 다시 "Firefox"가 됩니다(예: "Firefox에서 메뉴, 메시지 및 알림을…").
+- 언어팩은 Mozilla 서명이 있어 파일을 직접 고칠 수 없습니다.
+- 권장: 언어팩보다 우선하는 Sherry 브랜드 소스를 `L10nRegistry`에 등록하고, 언어팩이 설치·갱신될 때도 순서를 유지합니다. "Firefox 실험실"처럼 문구에 직접 적힌 이름은 따로 처리합니다.
 
 ### 주소창의 "Firefox Suggest" 라벨
 

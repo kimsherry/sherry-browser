@@ -1,0 +1,28 @@
+Keep the selected value when moz-select options are reordered
+
+Picking Korean in Settings > Language installs the langpack and reorders the
+list. The select then showed the option that moved into the old position,
+Santali, whose script looks like broken Hangul. The saved setting was right.
+
+Upstream bug, worth reporting to Mozilla. Generated against
+FIREFOX_162_0_2_RELEASE.
+
+diff --git a/toolkit/content/widgets/moz-select/moz-select.mjs b/toolkit/content/widgets/moz-select/moz-select.mjs
+index 746bf56a8aef52e8c1debf97e502ccbea78de2e0..a208b345c06109d4f5320f82b70de6d9a832e5e8 100644
+--- a/toolkit/content/widgets/moz-select/moz-select.mjs
++++ b/toolkit/content/widgets/moz-select/moz-select.mjs
+@@ -86,8 +86,14 @@ export class MozSelect extends MozBaseInputElement {
+   }
+ 
+   update(changedProperties) {
++    let { value } = this;
+     super.update(changedProperties);
+     if (this.hasUpdated && changedProperties.has("options")) {
++      // Sherry: Lit reuses <option> elements by position, so after a reorder the
++      // select can still point at the old position, which is now another option.
++      if (this.options.some(opt => !opt.separator && opt.value === value)) {
++        this.inputEl.value = value;
++      }
+       // Match the select's value on initial render or options change.
+       this.value = this.inputEl.value;
+     }

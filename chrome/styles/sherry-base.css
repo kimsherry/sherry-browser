@@ -52,7 +52,7 @@
 
 /* ============================================================================
  * Floating Pill Clusters
- * [sidebar] [back | forward | reload]  ( url bar )  [... | app menu]
+ * [sidebar] [back | forward | reload | home]  ( url bar )  [... | app menu]
  *
  * Gecko has no wrapper element around toolbar groups, so each button paints its
  * own slice of the capsule and only the outer slices are rounded.
@@ -62,6 +62,7 @@
 }
 
 #nav-bar :is(#sidebar-button, #back-button, #forward-button, #stop-reload-button, #nav-bar-overflow-button, #PanelUI-button),
+#nav-bar #stop-reload-button + #home-button,
 #urlbar-container ~ :is(toolbarbutton, toolbaritem):not(#search-container) {
   box-sizing: border-box;
   height: var(--sherry-pill-height);
@@ -82,7 +83,9 @@
 }
 
 /* Trailing slices */
-#nav-bar :is(#sidebar-button, #stop-reload-button, #PanelUI-button),
+#nav-bar :is(#sidebar-button, #PanelUI-button),
+#nav-bar #stop-reload-button:not(:has(+ #home-button)),
+#nav-bar #stop-reload-button + #home-button,
 #nav-bar #forward-button:not(:has(+ #stop-reload-button)) {
   padding-inline-end: var(--sherry-gap-xs) !important;
   border-inline-end-width: var(--sherry-border-width-regular) !important;

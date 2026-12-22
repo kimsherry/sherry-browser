@@ -7,7 +7,7 @@ import Icon from "./Icon.jsx";
 import { Backdrop, CustomizeStartPage, StartPage } from "./StartPage.jsx";
 
 const INITIAL_TABS = [
-  { id: "start", title: "Start Page", url: "about:newtab", icon: "compass" },
+  { id: "start", title: "Sherry", url: "about:newtab", icon: "compass" },
   { id: "dev", title: "Apple Developer", url: "developer.apple.com", icon: "code" },
   { id: "verge", title: "The Verge", url: "theverge.com", icon: "article" },
 ];
@@ -55,7 +55,7 @@ export default function App() {
 
   const addNewTab = () => {
     const id = `tab-${Date.now()}`;
-    setTabs((prev) => [...prev, { id, title: "Start Page", url: "about:newtab", icon: "compass" }]);
+    setTabs((prev) => [...prev, { id, title: "Sherry", url: "about:newtab", icon: "compass" }]);
     setActiveId(id);
   };
 
@@ -231,10 +231,10 @@ export default function App() {
                       type="button"
                       className="subtle-pill"
                       onClick={() =>
-                        openOrFocus({ url: "about:newtab", name: "Start Page", icon: "compass" })
+                        openOrFocus({ url: "about:newtab", name: "Sherry", icon: "compass" })
                       }
                     >
-                      Back to Start Page
+                      Back to Sherry
                     </button>
                   </div>
                 </div>

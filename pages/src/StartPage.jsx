@@ -226,8 +226,8 @@ export function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
   return (
     <section className="start-page">
       <div className="start-hero">
-        <h1 className="start-title">Start Page</h1>
-        <p className="start-subtitle">Search the web or pick up where you left off.</p>
+        <h1 className="start-title">Sherry</h1>
+        <p className="start-subtitle">Pick up where you left off.</p>
       </div>
 
       <Favorites onOpen={onOpen} />
@@ -286,8 +286,8 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
   return (
     <>
       {open && (
-        <div className="customize-popover" role="dialog" aria-label="Customize Start Page">
-          <h2 className="popover-title">Customize Start Page</h2>
+        <div className="customize-popover" role="dialog" aria-label="Customize Sherry">
+          <h2 className="popover-title">Customize Sherry</h2>
 
           <div className="popover-row">
             <span>Appearance</span>
@@ -331,7 +331,7 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
 
       <button type="button" className="customize-fab" aria-expanded={open} onClick={onToggle}>
         <Icon name="sliders" size={14} />
-        Customize Start Page
+        Customize Sherry
       </button>
     </>
   );

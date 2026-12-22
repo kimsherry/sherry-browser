@@ -64,7 +64,7 @@ Base tokens adapted from [`TheTechclip/UIKit`](https://github.com/TheTechclip/UI
 - **Primary Sans**: `"Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans KR", sans-serif`
 - **Monospace**: `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 - **Scale**
-  - Start Page Title: `38px / 600 / -0.03em`
+  - Start Page Title ("Sherry"): `38px / 600 / -0.03em`
   - Card Value / Headline: `18px / 600 / -0.02em`
   - Section Title: `17px / 600 / -0.01em`
   - Body / Subtitle: `15px / 400`
@@ -80,7 +80,7 @@ Base tokens adapted from [`TheTechclip/UIKit`](https://github.com/TheTechclip/UI
 - **Outer Window Radius**: `26px`
 - **Pill Controls Height**: `40px` (`border-radius: 9999px`)
 - **Top Bar Clusters**:
-  - Left: `[sidebar toggle]` + grouped `[back | forward]`
+  - Left: `[sidebar toggle]` + grouped `[back | forward | reload | home]`
   - Center: expanded pill `[search | input | mic]` (`max-width: 580px`)
   - Right: grouped `[share | new tab | overview/customize]`
 - **Tab Bar (Horizontal mode)**: Full-width pill capsule (`40px`), active tab rendered as nested strong glass pill with close button (`×`).
