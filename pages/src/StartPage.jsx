@@ -271,6 +271,7 @@ function Segmented({ options, value, onChange }) {
           key={option}
           type="button"
           className={`seg-btn ${value === option ? "active" : ""}`}
+          aria-pressed={value === option}
           onClick={() => onChange(option)}
         >
           {label}
@@ -324,8 +325,35 @@ function Slider({ label, unit, range: { min, max }, value, disabled, onChange })
 
 /* Floating bottom-right pill and its popover */
 export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
+  const buttonRef = useRef(null);
+
+  // On window, because a click on the popover's empty space leaves focus on the body
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event) => {
+      // An open favorite dialog handles Escape itself
+      if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      onToggle();
+      buttonRef.current.focus();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open, onToggle]);
+
   return (
     <>
+      {/* Before the popover, so Tab moves from the button into it */}
+      <button
+        ref={buttonRef}
+        type="button"
+        className="customize-fab"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <Icon name="sliders" size={14} />
+        {t.customize}
+      </button>
+
       {open && (
         <div className="customize-popover" role="dialog" aria-label={t.customize}>
           <h2 className="popover-title">{t.customize}</h2>
@@ -396,11 +424,6 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
           </div>
         </div>
       )}
-
-      <button type="button" className="customize-fab" aria-expanded={open} onClick={onToggle}>
-        <Icon name="sliders" size={14} />
-        {t.customize}
-      </button>
     </>
   );
 }

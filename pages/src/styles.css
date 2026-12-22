@@ -27,11 +27,6 @@
   --mono-accent-fg: #ffffff;
 }
 
-:root[data-sherry-theme="dark"],
-:root:not([data-sherry-theme="light"]) {
-  /* Default to crisp monochrome dark matching the reference */
-}
-
 @media (prefers-color-scheme: dark) {
   :root:not([data-sherry-theme="light"]) {
     --mono-bg: #0b0b0c;
@@ -643,7 +638,7 @@ input {
 }
 
 .favorite-field input::placeholder {
-  color: var(--mono-text-muted);
+  color: var(--mono-text-secondary);
   opacity: 1;
 }
 
@@ -937,5 +932,15 @@ input {
   }
   .summary-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

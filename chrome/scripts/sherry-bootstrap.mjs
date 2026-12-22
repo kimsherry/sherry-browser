@@ -27,12 +27,22 @@ const OBSERVED_PREFS = [
 // Local Tor daemon, docs/TOR-MODE.md. The Start Page can only flip sherry.tor.enabled,
 // so a compromised content process cannot point the browser at another proxy.
 const TOR_PROXY_PREFS = [
+  // WebRTC can send UDP around the proxy. proxy_only covers pages that were already
+  // open and still have the API.
+  ["media.peerconnection.enabled", false],
+  ["media.peerconnection.ice.proxy_only", true],
   ["network.proxy.socks", "127.0.0.1"],
   ["network.proxy.socks_port", 9050],
   ["network.proxy.socks_version", 5],
   ["network.proxy.socks_remote_dns", true], // SOCKS4 only
   ["network.proxy.socks5_remote_dns", true],
   ["network.dns.blockDotOnion", false],
+  // No direct connections for system requests, and nothing that outranks SOCKS
+  ["network.proxy.failover_direct", false],
+  ["network.proxy.allow_bypass", false],
+  ["network.proxy.http", ""],
+  ["network.proxy.ssl", ""],
+  ["network.proxy.no_proxies_on", ""],
   ["network.proxy.type", 1], // last, once the address is in place
 ];
 
@@ -40,7 +50,7 @@ function isTorEnabled() {
   return Services.prefs.getBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled);
 }
 
-// Off goes back to Firefox's defaults: system proxy (type 5), .onion blocked. Every
+// Off goes back to Firefox's defaults: system proxy (type 5), WebRTC on. Every
 // window runs this, which is harmless because the result is the same.
 function syncTorProxy() {
   const { prefs } = Services;
@@ -53,6 +63,12 @@ function syncTorProxy() {
     else if (typeof value === "number") prefs.setIntPref(pref, value);
     else prefs.setStringPref(pref, value);
   }
+}
+
+// Undoes changes made in Settings or about:config while the mode is on. Equal values
+// never notify, so this settles. Off must leave the user's own proxy alone.
+function enforceTorProxy() {
+  if (isTorEnabled()) syncTorProxy();
 }
 
 function readPrefs() {
@@ -93,8 +109,9 @@ export function bootstrapSherry(win = window) {
   sync();
   for (const pref of OBSERVED_PREFS) Services.prefs.addObserver(pref, sync);
   // At startup only when on: off must not reset a proxy set in Settings
-  if (isTorEnabled()) syncTorProxy();
+  enforceTorProxy();
   Services.prefs.addObserver(PREF_TOR, syncTorProxy);
+  for (const [pref] of TOR_PROXY_PREFS) Services.prefs.addObserver(pref, enforceTorProxy);
   win.addEventListener("windowlwthemeupdate", sync);
   layoutObserver.observe(root, { attributeFilter: ["data-sherry-tab-layout"] });
   const detachFocusTracker = attachFocusModalityTracker(win);
@@ -103,6 +120,7 @@ export function bootstrapSherry(win = window) {
   const teardown = () => {
     for (const pref of OBSERVED_PREFS) Services.prefs.removeObserver(pref, sync);
     Services.prefs.removeObserver(PREF_TOR, syncTorProxy);
+    for (const [pref] of TOR_PROXY_PREFS) Services.prefs.removeObserver(pref, enforceTorProxy);
     win.removeEventListener("windowlwthemeupdate", sync);
     layoutObserver.disconnect();
     detachFocusTracker();

@@ -75,8 +75,9 @@ pref("nimbus.rollouts.enabled", false);
 pref("browser.tabs.unloadOnLowMemory", true);
 pref("browser.lowMemoryResponseMask", 3); // read on macOS only
 
-/* Back/forward entries kept per tab (Firefox: 50) */
-pref("browser.sessionhistory.max_entries", 15);
+/* Pages kept alive in memory for instant back/forward, across all tabs (Firefox: up
+ * to 8, depending on RAM) */
+pref("browser.sessionhistory.max_total_viewers", 4);
 
 /* No speculative traffic for links nobody clicked */
 pref("network.prefetch-next", false);
@@ -90,6 +91,11 @@ pref("browser.newtabpage.activity-stream.testing.shouldInitializeFeeds", false);
 pref("browser.newtabpage.activity-stream.showSponsored", false);
 pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
 pref("browser.newtabpage.activity-stream.unifiedAds.endpoint", ""); // MARS, ads.mozilla.org
+
+/* Mozilla's feature and extension recommendations (CFR) off */
+pref("browser.newtabpage.activity-stream.asrouter.providers.cfr", '{"id":"cfr","enabled":false}');
+pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
+pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 
 /* Tracking protection: Strict. It turns on fingerprinting protection, social
  * tracker blocking and query stripping by itself. Do not add those here: Standard

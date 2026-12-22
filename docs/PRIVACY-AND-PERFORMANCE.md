@@ -8,7 +8,7 @@ Sherry Browser applies safe, native Gecko/Firefox 162 optimizations without brea
 | :--- | :--- | :--- |
 | `browser.tabs.unloadOnLowMemory` | `true` | Unload inactive background tabs under memory pressure (audio/WebRTC/PiP tabs protected). |
 | `browser.lowMemoryResponseMask` | `3` | macOS Release defaults to `0` (ignoring pressure signals); `3` enables tab unloading + cache trimming. |
-| `browser.sessionhistory.max_entries` | `15` | Lower per-tab back/forward cache cap (Firefox default: `50`). |
+| `browser.sessionhistory.max_total_viewers` | `4` | Fewer pages kept alive in memory for instant back/forward, counted across all tabs (Firefox default: `-1`, up to `8` depending on RAM). Older history entries still work, they just reload. |
 | `network.prefetch-next` | `false` | Stop speculative fetching of unclicked links. |
 | `network.dns.disablePrefetch` | `true` | Stop speculative DNS prefetching. |
 | `network.http.speculative-parallel-limit` | `0` | No early connections on link hover or address bar input. |
@@ -17,6 +17,8 @@ Sherry Browser applies safe, native Gecko/Firefox 162 optimizations without brea
 | `browser.newtabpage.activity-stream.showSponsored` | `false` | Disable sponsored content. |
 | `browser.newtabpage.activity-stream.showSponsoredTopSites` | `false` | Disable sponsored top sites. |
 | `browser.newtabpage.activity-stream.unifiedAds.endpoint` | `""` | Clear Mozilla MARS ad-server endpoint. |
+| `browser.newtabpage.activity-stream.asrouter.providers.cfr` | `{"id":"cfr","enabled":false}` | Stop fetching Mozilla's recommendation (CFR) messages. |
+| `browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons` / `.features` | `false` | Extension and feature recommendations off. |
 | `nimbus.rollouts.enabled` | `false` | Disable remote experiment rollouts alongside Normandy/Shield. |
 
 ### Intentionally Skipped

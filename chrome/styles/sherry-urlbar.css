@@ -78,6 +78,6 @@
 }
 
 .urlbar-input::placeholder {
-  color: var(--mono-text-muted) !important;
+  color: var(--mono-text-secondary) !important;
   opacity: 1 !important;
 }
