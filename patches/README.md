@@ -7,21 +7,28 @@
 | `0001-load-sherry-chrome.patch` | `browser/base/content/browser.xhtml` | `sherry-chrome.css`를 마지막 스타일시트로 연결 |
 | | `browser/base/content/browser-main.js` | `sherry-bootstrap.mjs`를 동기 로드 |
 | | `browser/base/jar.mn` | `chrome/` 파일을 `chrome://browser/content/sherry/`로 패키징 |
+| `0002-sherry-newtab.patch` | `browser/base/jar.mn` | `pages/dist/`의 `newtab.html`과 `assets/`를 `chrome://browser/content/sherry/newtab/`로 패키징 |
+| | `browser/components/newtab/AboutNewTabRedirector.sys.mjs` | `about:newtab`과 `about:home`을 Sherry 시작 페이지로 연결하고 Activity Stream 스크립트 주입을 중단 |
+| | `browser/actors/AboutNewTabParent.sys.mjs` | 최근 7일 차단 수 조회, `about:protections` 열기 |
+| | `toolkit/modules/RemotePageAccessManager.sys.mjs`, `AsyncPrefs.sys.mjs` | 시작 페이지에 pref 3개의 읽기·쓰기 허용 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 
 ## 1. 적용 방법
 
-오버레이를 먼저 적용합니다. `jar.mn`이 가리키는 파일이 없으면 빌드가 실패합니다.
+`pages/`를 빌드하고 오버레이를 적용한 뒤 패치를 적용합니다. `jar.mn`이 가리키는 파일이 없으면 빌드가 실패합니다.
 
 ```bash
+(cd pages && bun install && bun run build)
+
 scripts/apply-overlay.sh --dry-run
 scripts/apply-overlay.sh
 
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ```
 
-- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/0001-load-sherry-chrome.patch`
+- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. 둘 다 `jar.mn`을 고치므로 `0002`를 먼저 되돌립니다.
+- `pages/`만 고쳤다면 `bun run build` → `scripts/apply-overlay.sh` → `./mach build` 순서로 반영합니다. 패치는 다시 적용하지 않습니다.
 - 오버레이는 여러 번 실행해도 되지만 패치는 한 번만 적용합니다.
 - 새 Firefox 버전에서 충돌하면 체크아웃에서 해결한 뒤 `git diff --full-index HEAD -- <수정 파일>`로 diff를 다시 만들고, 패치 머리말의 기준 버전을 갱신합니다.
 - `chrome/`에 파일을 추가하면 패치의 `jar.mn` 목록에도 추가합니다.
@@ -31,6 +38,15 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - **CSS**: Firefox 스타일시트와 우선순위가 같을 때 이기려면 `<head>`의 마지막 시트여야 합니다. `browser-shared.css`에서 `@import`하면 뒤에 오는 `panelUI.css` 등에 밀립니다.
 - **스크립트**: `<script type="module">`은 비동기로 로드되어 첫 레이아웃보다 늦을 수 있습니다. `browser-main.js`의 `importESModule(..., { global: "current" })`은 동기 실행이라 `data-sherry-*` 속성이 항상 먼저 설정됩니다(FOUC 방지).
 - **패키지**: `skin` 패키지에서는 스크립트를 실행할 수 없으므로 `browser/themes/shared/jar.inc.mn` 대신 `content` 패키지에 CSS와 스크립트를 함께 둡니다.
+
+### 시작 페이지 동작 방식
+
+- **진입점**: `pages/newtab.html`이 Firefox용, `pages/index.html`이 브라우저 셸 미리보기용입니다. 둘 다 `src/main.jsx`를 쓰고, `about:`·`chrome:`·`resource:` 주소이거나 `?embedded=1`이면 시작 페이지만 렌더링합니다.
+- **경로**: 문서 주소가 `about:newtab`이라 상대 경로를 해석할 수 없습니다. `newtab.html`의 `<base>`가 `chrome://browser/content/sherry/newtab/`을 가리킵니다.
+- **CSP**: 스크립트·스타일·이미지는 `chrome:`만 허용합니다. Vite가 붙이는 `crossorigin` 속성은 Gecko가 `chrome://` 스타일시트를 차단하게 만들므로 빌드에서 제거합니다.
+- **권한**: 페이지는 `privilegedabout` 프로세스의 비특권 문서입니다. `RPM*` 함수로 `sherry.theme`, `sherry.blur.enabled`, `sidebar.verticalTabs`만 읽고 쓸 수 있습니다.
+- **시작 캐시**: `browser.startup.homepage.abouthome_cache.enabled`는 `false`여야 합니다. 켜면 `about:home`이 캐시된 Mozilla 페이지로 열립니다.
+- **남은 작업**: Activity Stream은 화면에만 나오지 않을 뿐 백그라운드에서 계속 실행되며, 상단 사이트 피드가 Mozilla 광고 서버(MARS)에 요청을 보냅니다.
 
 ## 2. 남은 브랜딩 정리
 

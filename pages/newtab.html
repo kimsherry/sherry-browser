@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- about:newtab and about:home inside Firefox, see patches/0002-sherry-newtab.patch.
+     On the dev server open /?embedded=1 instead. -->
+<html lang="en" data-sherry-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src chrome:; style-src chrome:; img-src chrome:; object-src 'none'"
+    />
+    <!-- Relative URLs do not resolve against about:newtab -->
+    <base href="chrome://browser/content/sherry/newtab/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start Page</title>
+    <link rel="icon" href="chrome://branding/content/icon32.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

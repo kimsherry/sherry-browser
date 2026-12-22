@@ -132,6 +132,20 @@ input {
   transition: background-color 280ms ease, border-color 280ms ease;
 }
 
+/* Start Page canvas without the preview window around it */
+.embedded {
+  position: relative;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  background: var(--mono-canvas);
+}
+
+.embedded .viewport {
+  position: relative;
+  z-index: 1;
+}
+
 /* Subtle Monochrome Wave Backdrop */
 .window-backdrop {
   position: absolute;
@@ -490,6 +504,11 @@ input {
   gap: 14px;
 }
 
+/* Embedded pages have no "Add Favorite" tile */
+.embedded .favorites-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .fav-item {
   display: flex;
   flex-direction: column;
@@ -498,6 +517,8 @@ input {
   padding: 0;
   border: 0;
   background: transparent;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 160ms ease;
 }
@@ -561,7 +582,9 @@ input {
   border: 1px solid var(--mono-border);
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
+  color: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
 }
@@ -639,7 +662,7 @@ input {
   padding: 18px;
   border-radius: 20px;
   border: 1px solid var(--mono-border-strong);
-  background: var(--mono-glass-strong);
+  background: var(--mono-popover);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
@@ -732,7 +755,8 @@ input {
     border-radius: 0;
     border: 0;
   }
-  .favorites-grid {
+  .favorites-grid,
+  .embedded .favorites-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .summary-grid {

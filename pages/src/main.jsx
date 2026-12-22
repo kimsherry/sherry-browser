@@ -3,9 +3,9 @@ import { createRoot } from "react-dom/client";
 import "@chrome/tokens/uikit-tokens.css";
 import "./styles.css";
 import App from "./App.jsx";
+import EmbeddedStartPage from "./EmbeddedStartPage.jsx";
+import { isEmbedded } from "./firefox.js";
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+  <StrictMode>{isEmbedded() ? <EmbeddedStartPage /> : <App />}</StrictMode>,
 );

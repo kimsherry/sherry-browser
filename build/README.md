@@ -4,7 +4,7 @@ Sherry Browser는 Firefox **Release** 소스를 저장소 내부에 직접 커�
 
 ## 1. 사전 준비
 
-- **공통**: Git, Python 3.10+, 디스크 여유 공간 60~100GB
+- **공통**: Git, Python 3.10+, Bun, 디스크 여유 공간 60~100GB
 - **macOS**: Xcode Command Line Tools (`xcode-select --install`), Homebrew
 - **Windows**: MozillaBuild, Visual Studio Build Tools (C++ workload)
 - **Linux**: `python3`, `git`, GTK3/Wayland 개발 라이브러리
@@ -17,7 +17,8 @@ Sherry Browser는 Firefox **Release** 소스를 저장소 내부에 직접 커�
 # 1) Firefox Release 소스 체크아웃 (별도 위치 또는 .engine/)
 git clone --depth 1 --branch FIREFOX_162_0_2_RELEASE https://github.com/mozilla-firefox/firefox.git .engine/firefox
 
-# 2) 브랜딩·크롬·현재 OS의 mozconfig 복사 (--dry-run으로 미리 확인)
+# 2) 시작 페이지를 빌드하고 브랜딩·크롬·페이지·현재 OS의 mozconfig 복사 (--dry-run으로 미리 확인)
+(cd pages && bun install && bun run build)
 scripts/apply-overlay.sh --dry-run
 scripts/apply-overlay.sh
 

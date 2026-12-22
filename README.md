@@ -25,9 +25,10 @@ sherry-browser/
 │   ├── tokens/               # UIKit에서 추출한 디자인 토큰
 │   ├── styles/               # 베이스, 듀얼 탭, URL 바, 패널 스타일
 │   └── scripts/              # 테마/탭 레이아웃/포커스 모달리티 헬퍼, Firefox pref 부트스트랩
+├── pages/                    # 시작 페이지(React 19 + Vite)와 브라우저 셸 미리보기
 ├── patches/                  # Firefox 소스에 적용하는 패치
 ├── scripts/
-│   └── apply-overlay.sh      # 브랜딩·크롬·mozconfig를 체크아웃에 복사
+│   └── apply-overlay.sh      # 브랜딩·크롬·페이지·mozconfig를 체크아웃에 복사
 ├── docs/
 │   └── ARCHITECTURE.md       # 아키텍처 및 로드맵 요약
 └── LICENSE
@@ -37,4 +38,4 @@ sherry-browser/
 
 1. [`build/README.md`](./build/README.md)에 따라 로컬 Firefox Release 체크아웃 및 Artifact Build 환경 구성
 2. `chrome/sherry-chrome.css`를 Firefox 개발 프로필의 `userChrome.css` 또는 브랜딩 오버레이로 로드해 UI 튜닝
-3. `pages/` 워크스페이스(React 19 + Vite)에 `about:newtab` / `about:sherry-settings` 구축
+3. `pages/` 워크스페이스(React 19 + Vite)에 `about:sherry-settings` 구축 (`about:newtab`은 완료)

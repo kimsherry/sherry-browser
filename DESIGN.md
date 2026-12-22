@@ -111,7 +111,7 @@ Chrome selectors verified against Firefox 162.0.2.
 | Tab strip (top) | `.tab-strip` | `#TabsToolbar`, `#tabbrowser-tabs`, `.tabbrowser-tab > .tab-stack > .tab-background` |
 | Sidebar (vertical) | `.sidebar` | `#sidebar-container` (wraps the `<sidebar-main>` element), `#vertical-tabs` |
 | Popovers / Menus | `.customize-popover` | `menupopup`, `panel[type="arrow"]` |
-| Internal Pages | `about:newtab` React app | Bundled into Firefox `pages/` |
+| Internal Pages | `/?embedded=1` | `about:newtab`, `about:home` (`chrome://browser/content/sherry/newtab/`) |
 
 ---
 

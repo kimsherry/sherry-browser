@@ -13,6 +13,9 @@ pref("sidebar.verticalTabs", true);
 /* Hide the "drag tabs here to pin" promo card above the vertical tabs */
 pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
 
+/* The startup cache would serve Mozilla's page for about:home instead of Sherry's */
+pref("browser.startup.homepage.abouthome_cache.enabled", false);
+
 /* Data reporting off. MOZ_DATA_REPORTING stays defined at build time because
  * browser/moz.configure implies MOZ_SERVICES_HEALTHREPORT, so prefs decide. */
 pref("datareporting.policy.dataSubmissionEnabled", false);

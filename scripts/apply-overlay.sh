@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Copies the Sherry overlay into a Firefox Release checkout.
+# Copies the Sherry overlay into a Firefox Release checkout. Build pages/ first.
 # Runs on macOS, Linux and Windows (Git Bash / MozillaBuild).
 #
 #   scripts/apply-overlay.sh [--dry-run] [FIREFOX_DIR]
@@ -66,6 +66,11 @@ copy_tree() { # <source dir> <dir in checkout>
   done < <(find "$1" -type f ! -name .DS_Store | LC_ALL=C sort)
 }
 
+newtab=browser/base/content/sherry/newtab
+if [ ! -f "$root/pages/dist/newtab.html" ]; then
+  $dry_run || die "pages/dist is not built, run: cd pages && bun install && bun run build"
+fi
+
 echo "target: $target"
 echo "os:     $os"
 
@@ -85,6 +90,17 @@ copy_tree "$root/branding/sherry" browser/branding/sherry
 
 echo "chrome:"
 copy_tree "$root/chrome" browser/base/content/sherry
+
+# newtab.html and its hashed assets. Removed first, or old bundles would pile up.
+echo "pages:"
+if [ -f "$root/pages/dist/newtab.html" ]; then
+  echo "  (checkout) remove $newtab/"
+  $dry_run || rm -rf "${target:?}/$newtab"
+  copy_file "$root/pages/dist/newtab.html" "$newtab/newtab.html"
+  copy_tree "$root/pages/dist/assets" "$newtab/assets"
+else
+  echo "warning: pages/dist is not built, a real run stops here" >&2
+fi
 
 echo "mozconfig:"
 copy_file "$root/build/mozconfig.base" mozconfig.base
