@@ -1,0 +1,20 @@
+Monochrome about:support
+
+Links sherry-settings.css last in aboutSupport.xhtml.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/toolkit/content/aboutSupport.xhtml b/toolkit/content/aboutSupport.xhtml
+index b950f88e2bad783902cac37969c02da154fe0cd7..a9af181e37368ceed4c8e13d5eb15be6cc7c5afe 100644
+--- a/toolkit/content/aboutSupport.xhtml
++++ b/toolkit/content/aboutSupport.xhtml
+@@ -18,6 +18,9 @@
+           href="chrome://branding/content/icon32.png"/>
+     <link rel="stylesheet" href="chrome://global/skin/aboutSupport.css"
+           type="text/css"/>
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link rel="stylesheet" href="chrome://browser/content/sherry/styles/sherry-settings.css"
++          type="text/css"/>
+ 
+     <script src="chrome://global/content/aboutSupport.js"/>
+     <script

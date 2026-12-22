@@ -1,9 +1,9 @@
 /**
  * Internal pages — monochrome palette
  *
- * about:preferences, about:addons, about:protections and the private window page are
- * documents of their own, so sherry-chrome.css never reaches them. Linked last by
- * patches/0005 and 0008; sherry-sidebar-panels.css imports it too. Gecko's tokens live
+ * about:preferences, about:addons, about:protections, about:support and the private
+ * window page are documents of their own, so sherry-chrome.css never reaches them.
+ * Linked last by patches/0005, 0008 and 0013; sherry-sidebar-panels.css imports it too. Gecko's tokens live
  * in cascade layers, so plain :root rules win without !important. light-dark() follows
  * the page's color-scheme.
  */
@@ -51,6 +51,27 @@
     --color-violet-desaturated-70: #38383a;
     --color-violet-desaturated-80: #242426;
     --color-violet-desaturated-90: #131315;
+
+    /* Gecko's grays lean violet as well, visible on canvases and cards */
+    --color-gray-0: #fbfbfc;
+    --color-gray-05: #f7f7f8;
+    --color-gray-10: #eeeef0;
+    --color-gray-15: #e4e4e6;
+    --color-gray-20: #d6d6d8;
+    --color-gray-25: #c7c7c9;
+    --color-gray-30: #b7b7b9;
+    --color-gray-35: #a5a5a7;
+    --color-gray-40: #949496;
+    --color-gray-45: #818183;
+    --color-gray-50: #676769;
+    --color-gray-55: #515153;
+    --color-gray-60: #3f3f41;
+    --color-gray-65: #303032;
+    --color-gray-70: #252527;
+    --color-gray-75: #1c1c1e;
+    --color-gray-80: #161618;
+    --color-gray-85: #121214;
+    --color-gray-90: #111113;
   }
 
   /* ==========================================================================
@@ -109,6 +130,34 @@
   }
 
   /* ==========================================================================
+   * about:support
+   * ========================================================================== */
+  :root {
+    --table-background-color: light-dark(#f8f8f9, #1c1c1e);
+    --table-header-background-color: light-dark(#e4e4e6, #2a2a2c);
+    --table-header-text-color: var(--mono-text);
+
+    /* Codec table: the cells also say "Supported" or "Unsupported" */
+    --codec-bg-header: light-dark(#e4e4e6, #2a2a2c);
+    --codec-bg-supported-even: light-dark(#d6d6d8, #48484a);
+    --codec-bg-supported-odd: light-dark(#cdcdcf, #515153);
+    --codec-bg-unsupported-even: transparent;
+    --codec-bg-unsupported-odd: transparent;
+    --codec-text-supported: var(--mono-text);
+    --codec-text-unsupported: light-dark(#5c5c5e, #a5a5a7);
+  }
+
+  /* ==========================================================================
+   * about:preferences — illustrations sit in shadow roots, so the filter goes on
+   * the host
+   * ========================================================================== */
+  moz-promo,
+  security-privacy-card,
+  #etpBannerEl {
+    filter: grayscale(1);
+  }
+
+  /* ==========================================================================
    * Private window page — always dark, like the stock page
    * ========================================================================== */
   html.private {
@@ -122,10 +171,11 @@
       display: none;
     }
 
+    /* Sherry's glyph (patches/0005) instead of the fox mask */
     .logo {
+      background-image: url("chrome://browser/skin/sidebar/firefox.svg");
       -moz-context-properties: fill;
-      fill: #38383a;
-      filter: grayscale(1);
+      fill: var(--mono-text);
     }
 
     content-search-handoff-ui {
@@ -147,4 +197,13 @@ html.private :is(.promo, .nova-promo-wrapper) {
 /* about:addons: no room for the Firefox mascot in the promo card */
 addons-promo {
   --addons-promo-image-size: 0;
+}
+
+/* about:preferences: no Firefox mascot in the default browser and AI cards */
+moz-promo[imagesrc*="/kit-"] {
+  --promo-image-size: 0;
+}
+
+img[src$="/fox-ai.svg"] {
+  display: none;
 }

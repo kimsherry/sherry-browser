@@ -97,6 +97,15 @@ pref("browser.newtabpage.activity-stream.asrouter.providers.cfr", '{"id":"cfr","
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 
+/* Promos for products Sherry does not have. The mobile cards even claim there is a
+ * Sherry app for Android and iOS. */
+pref("browser.contentblocking.report.show_mobile_app", false); // about:protections
+pref("browser.contentblocking.report.hide_vpn_banner", true); // about:protections
+pref("browser.vpn_promo.enabled", false);
+pref("browser.promo.relay.enabled", false);
+pref("browser.preferences.moreFromMozilla", false); // "More from Sherry" in settings
+pref("signon.firefoxRelay.feature", ""); // any known value shows the Relay checkbox
+
 /* Tracking protection: Strict. It turns on fingerprinting protection, social
  * tracker blocking and query stripping by itself. Do not add those here: Standard
  * resets them to their defaults, so it could no longer turn them off.
