@@ -102,6 +102,11 @@
   --tab-padding-block-end: 0px !important;
 }
 
+/* Gecko pads the first tab for the overhanging close button of the collapsed strip */
+:root[data-sherry-tab-layout="vertical"] #tabbrowser-tabs[expanded] .tabbrowser-tab {
+  --tab-padding-block-start: 0px !important;
+}
+
 :root[data-sherry-tab-layout="vertical"] :is(#tabs-newtab-button, #vertical-tabs-newtab-button) > .toolbarbutton-text {
   font-family: var(--font-sans-serif);
   font-size: 13px;

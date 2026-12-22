@@ -20,11 +20,29 @@ panel[type="arrow"] {
   --promo-border-color-vibrant: var(--mono-border) !important;
   --promo-message-text-color-vibrant: var(--mono-text) !important;
   --promo-border-radius: var(--sherry-radius-regular) !important;
+
+  /* "New" badges are green by default */
+  --badge-background-color-filled: var(--mono-accent) !important;
+  --badge-text-color-filled: var(--mono-accent-fg) !important;
+  --badge-border-color-filled: transparent !important;
 }
 
-/* Give floating panels anchored below toolbar pills clean vertical breathing room */
-panel[type="arrow"][side="top"] {
-  margin-block-start: 8px !important;
+/* The "protections on" card of the site information panel is violet by default */
+#trustpanel-popup {
+  --trustpanel-highlight-bg: var(--mono-glass-hover) !important;
+}
+
+/* 8px between a toolbar pill and its panel. Gecko anchors to the icon, which ends
+ * --sherry-gap-xs above the pill's edge. Where Gecko draws the shadow itself (Windows,
+ * Linux) the popup's own box already includes that margin. Both sides are set so the
+ * gap stays put when a panel flips above its anchor. */
+panel[type="arrow"]:is([side="top"], [side="bottom"]):not([id$="-preview-panel"]) {
+  margin-block: calc(8px + var(--sherry-gap-xs) - var(--panel-box-shadow-margin)) !important;
+}
+
+/* Tab previews anchor to the tab itself. Vertical tabs open them alongside: no gap. */
+:root[data-sherry-tab-layout="horizontal"] panel[id$="-preview-panel"] {
+  margin-block: calc(8px - var(--panel-box-shadow-margin)) !important;
 }
 
 /* The app menu and account panel sync promos show a fox; use the sync glyph */
@@ -42,6 +60,9 @@ panel[type="arrow"][side="top"] {
 /* Drop the native menu backing, which would show through the rounded corners */
 menupopup {
   --panel-padding: var(--sherry-gap-sm) !important;
+  /* Gecko lines submenus up with their parent item by these */
+  --panel-padding-block: var(--sherry-gap-sm) !important;
+  --panel-subview-body-padding-block: var(--sherry-gap-sm) !important;
   appearance: none !important;
   background-color: transparent !important;
 }
