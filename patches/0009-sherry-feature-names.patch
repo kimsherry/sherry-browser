@@ -1,0 +1,94 @@
+Use the Sherry name for Labs, Suggest, Home and View
+
+These names are spelled out per language in brandings.ftl. English is edited in place;
+for Korean, Langpack.startup() registers chrome/l10n/ko's copy above the langpack's.
+Apply after 0008: both edit jar.mn.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 6a3d4d27985672887c0288b5f330723e870d0145..4aea280eed99b81b2c164f1dbc6f257bc6d26ef7 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -100,6 +100,7 @@ browser.jar:
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+         content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
+         content/browser/sherry/l10n/branding/brand.ftl      (/browser/branding/sherry/locales/en-US/brand.ftl)
++        content/browser/sherry/l10n-ko/toolkit/branding/brandings.ftl (content/sherry/l10n/ko/toolkit/branding/brandings.ftl)
+         content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
+         content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
+ #ifdef XP_MACOSX
+diff --git a/toolkit/components/extensions/Extension.sys.mjs b/toolkit/components/extensions/Extension.sys.mjs
+index ae2aaf313274274f1abe99f6352fd5d4a3060603..5ceaa9259e612d45f95dc7c9f811c34add46c948 100644
+--- a/toolkit/components/extensions/Extension.sys.mjs
++++ b/toolkit/components/extensions/Extension.sys.mjs
+@@ -4656,6 +4656,8 @@ export class Dictionary extends ExtensionData {
+ 
+ // Sherry: holds nothing but the en-US branding/brand.ftl
+ const SHERRY_BRAND_PATH = "chrome://browser/content/sherry/l10n/";
++// Sherry: holds nothing but the Korean toolkit/branding/brandings.ftl
++const SHERRY_KO_PATH = "chrome://browser/content/sherry/l10n-ko/";
+ 
+ export class Langpack extends ExtensionData {
+   /**
+@@ -4744,6 +4746,20 @@ export class Langpack extends ExtensionData {
+       )
+     );
+ 
++    // Sherry: "Firefox Labs", "Firefox Suggest" and so on are spelled out per language
++    if (this.startupData.languages.includes("ko")) {
++      fileSources.push(
++        new L10nFileSource(
++          `sherry-features-${langpackId}`,
++          langpackId,
++          ["ko"],
++          SHERRY_KO_PATH,
++          {},
++          [`${SHERRY_KO_PATH}toolkit/branding/brandings.ftl`]
++        )
++      );
++    }
++
+     L10nRegistry.getInstance().registerSources(fileSources);
+ 
+     Langpack.activeLangpackIds.add(langpackId);
+@@ -4765,6 +4781,9 @@ export class Langpack extends ExtensionData {
+       this.startupData.l10nRegistrySources
+     ).map(sourceName => `${sourceName}-${this.startupData.langpackId}`);
+     sourcesToRemove.push(`sherry-brand-${this.startupData.langpackId}`);
++    if (this.startupData.languages.includes("ko")) {
++      sourcesToRemove.push(`sherry-features-${this.startupData.langpackId}`);
++    }
+     L10nRegistry.getInstance().removeSources(sourcesToRemove);
+ 
+     if (this.chromeRegistryHandle) {
+diff --git a/toolkit/locales/en-US/toolkit/branding/brandings.ftl b/toolkit/locales/en-US/toolkit/branding/brandings.ftl
+index 5a6374deafea8814a4db8e3661a27a0c0262b56e..23b9a298e1d9748ee2b488c75b46b502ae101619 100644
+--- a/toolkit/locales/en-US/toolkit/branding/brandings.ftl
++++ b/toolkit/locales/en-US/toolkit/branding/brandings.ftl
+@@ -43,21 +43,21 @@
+ 
+ # “Suggest” can be localized, “Firefox” must be treated as a brand
+ # and kept in English.
+--firefox-suggest-brand-name = Firefox Suggest
++-firefox-suggest-brand-name = Sherry Suggest
+ 
+ # ”Home" can be localized, “Firefox” must be treated as a brand
+ # and kept in English.
+--firefox-home-brand-name = Firefox Home
++-firefox-home-brand-name = Sherry Home
+ 
+ # View" can be localized, “Firefox” must be treated as a brand
+ # and kept in English.
+--firefoxview-brand-name = Firefox View
++-firefoxview-brand-name = Sherry View
+ 
+ # Firefox Labs is the name for a page in Settings to allow users to learn about
+ # experimental and in-development features, and turn those features on and off.
+ # The "Labs" portion can be localized, “Firefox” must be treated as a brand
+ # and kept in English.
+--firefoxlabs-brand-name = Firefox Labs
++-firefoxlabs-brand-name = Sherry Labs
+ 
+ -smart-window-brand-name =
+     { $plural-form ->

@@ -1,0 +1,95 @@
+Monochrome sidebar panels, about:protections and private window page
+
+sidebar.css is loaded by every sidebar panel, in its document and in its shadow root,
+so one @import there covers them all. The launcher rail and the bookmarks tree have
+their own sheets. Apply after 0007: both edit jar.mn.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 49efb0bc4c6e5c0aa7949954632a5b121aa29cff..6a3d4d27985672887c0288b5f330723e870d0145 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -96,6 +96,7 @@ browser.jar:
+         content/browser/sherry/styles/sherry-urlbar.css     (content/sherry/styles/sherry-urlbar.css)
+         content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
+         content/browser/sherry/styles/sherry-settings.css   (content/sherry/styles/sherry-settings.css)
++        content/browser/sherry/styles/sherry-sidebar-panels.css (content/sherry/styles/sherry-sidebar-panels.css)
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+         content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
+         content/browser/sherry/l10n/branding/brand.ftl      (/browser/branding/sherry/locales/en-US/brand.ftl)
+diff --git a/browser/components/privatebrowsing/content/aboutPrivateBrowsing.html b/browser/components/privatebrowsing/content/aboutPrivateBrowsing.html
+index c5ba88b544eac435f289104f2b4fb56a45df7d86..d599f5ff06a2603d5e66bf19fbf3976aeb719091 100644
+--- a/browser/components/privatebrowsing/content/aboutPrivateBrowsing.html
++++ b/browser/components/privatebrowsing/content/aboutPrivateBrowsing.html
+@@ -24,6 +24,11 @@
+       href="chrome://browser/skin/privatebrowsing/aboutPrivateBrowsing.css"
+       media="all"
+     />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="toolkit/branding/brandings.ftl" />
+     <link rel="localization" href="toolkit/global/mozPromo.ftl" />
+diff --git a/browser/components/protections/content/protections.html b/browser/components/protections/content/protections.html
+index 65ebb4980bf2b284f60684d4558366d433e5ae57..771c0c2c967671c2dfef23132005a5b5f61341c8 100644
+--- a/browser/components/protections/content/protections.html
++++ b/browser/components/protections/content/protections.html
+@@ -16,6 +16,11 @@
+     <link rel="localization" href="toolkit/branding/brandings.ftl" />
+     <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+     <link rel="stylesheet" href="chrome://browser/content/protections.css" />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="icon" href="chrome://browser/skin/controlcenter/dashboard.svg" />
+     <script
+       type="module"
+diff --git a/browser/components/sidebar/sidebar-main.css b/browser/components/sidebar/sidebar-main.css
+index 5affb442464ed92d9410f704939f2d749e537bcb..2793c3d1dc6d621a3453a053266ea606724070a0 100644
+--- a/browser/components/sidebar/sidebar-main.css
++++ b/browser/components/sidebar/sidebar-main.css
+@@ -2,6 +2,9 @@
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+ 
++/* Sherry: monochrome launcher rail */
++@import url("chrome://browser/content/sherry/styles/sherry-sidebar-panels.css");
++
+ @media -moz-pref("sidebar.verticalTabs") {
+   :host {
+     --button-size-icon: var(--tab-min-height);
+diff --git a/browser/components/sidebar/sidebar.css b/browser/components/sidebar/sidebar.css
+index eebb29126f1e96cb25182e2b8967a81e080e6ed4..c754ec75b3b044f216c3044e47bde53bc17613cc 100644
+--- a/browser/components/sidebar/sidebar.css
++++ b/browser/components/sidebar/sidebar.css
+@@ -6,6 +6,8 @@
+ @import url("chrome://browser/skin/browser-colors.css");
+ @import url("chrome://browser/skin/notification-icons.css");
+ @import url("chrome://browser/skin/identity-block/identity-block.css");
++/* Sherry: monochrome panels */
++@import url("chrome://browser/content/sherry/styles/sherry-sidebar-panels.css");
+ 
+ :root {
+   --sidebar-box-border-color: light-dark(color-mix(in srgb, currentColor 10%, transparent), var(--border-color-deemphasized));
+diff --git a/browser/components/places/content/bookmarksSidebar.xhtml b/browser/components/places/content/bookmarksSidebar.xhtml
+index 59e0cd90ddebdc2b94be6b61ce535293cf0ea76b..f56ad3463548801178a49a2d470188f206311261 100644
+--- a/browser/components/places/content/bookmarksSidebar.xhtml
++++ b/browser/components/places/content/bookmarksSidebar.xhtml
+@@ -38,6 +38,11 @@
+       rel="stylesheet"
+       href="chrome://browser/skin/places/sidebar.css"
+     />
++    <!-- Sherry: monochrome panels -->
++    <html:link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-sidebar-panels.css"
++    />
+ 
+     <html:link rel="localization" href="toolkit/global/textActions.ftl"/>
+     <html:link rel="localization" href="browser/browser.ftl"/>

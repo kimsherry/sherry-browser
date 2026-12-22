@@ -18,6 +18,11 @@
 | | `browser/themes/shared/sidebar/firefox.svg` | 설정과 사이드바의 Firefox 글리프를 Sherry "S"로 교체 |
 | `0006-moz-select-keep-value.patch` | `toolkit/content/widgets/moz-select/moz-select.mjs` | 옵션 순서가 바뀌어도 드롭다운의 선택값 유지 |
 | `0007-sherry-brand-l10n-priority.patch` | `toolkit/components/extensions/Extension.sys.mjs`, `browser/base/jar.mn` | 언어팩의 브랜드 이름보다 Sherry `brand.ftl`을 우선 적용 |
+| `0008-monochrome-sidebar-and-internal-pages.patch` | `browser/components/sidebar/sidebar.css`, `sidebar-main.css`, `browser/base/jar.mn` | 모든 사이드바 패널과 왼쪽 아이콘 레일에 `sherry-sidebar-panels.css` 연결 |
+| | `browser/components/places/content/bookmarksSidebar.xhtml` | `sidebar.css`를 쓰지 않는 북마크 패널에 같은 스타일 연결 |
+| | `browser/components/protections/content/protections.html`, `browser/components/privatebrowsing/content/aboutPrivateBrowsing.html` | 보호 대시보드와 사생활 보호 창에 `sherry-settings.css` 연결 |
+| `0009-sherry-feature-names.patch` | `toolkit/locales/en-US/toolkit/branding/brandings.ftl` | Labs, Suggest, Home, View의 "Firefox"를 "Sherry"로 변경(영어) |
+| | `toolkit/components/extensions/Extension.sys.mjs`, `browser/base/jar.mn` | 한국어 언어팩보다 `chrome/l10n/ko/`의 `brandings.ftl`을 우선 적용 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 
@@ -34,7 +39,7 @@ scripts/apply-overlay.sh
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ```
 
-- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`, `0002`, `0005`, `0007`은 모두 `jar.mn`을 고치므로 번호가 큰 것부터 되돌립니다.
+- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`, `0002`, `0005`, `0007`, `0008`, `0009`는 모두 `jar.mn`을 고치므로 번호가 큰 것부터 되돌립니다.
 - `pages/`만 고쳤다면 `bun run build` → `scripts/apply-overlay.sh` → `./mach build` 순서로 반영합니다. 패치는 다시 적용하지 않습니다.
 - 오버레이는 여러 번 실행해도 되지만 패치는 한 번만 적용합니다.
 - 새 Firefox 버전에서 충돌하면 체크아웃에서 해결한 뒤 `git diff --full-index HEAD -- <수정 파일>`로 diff를 다시 만들고, 패치 머리말의 기준 버전을 갱신합니다.
@@ -68,13 +73,22 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ### 언어팩의 "Firefox" 이름
 
 - 브랜드 이름은 `0007`이 해결합니다. 언어팩이 시작·설치·갱신될 때마다 `en-US`의 Sherry `brand.ftl`을 언어팩보다 우선 등록하고, 언어팩의 `brand.properties`는 등록하지 않습니다.
-- "Firefox 실험실"처럼 문구에 직접 적힌 이름과 `toolkit/branding/brandings.ftl`의 기능 이름은 남아 있습니다.
+- 기능 이름("Sherry 실험실", "Sherry 제안", "Sherry 홈", "Sherry View")은 `0009`가 영어와 한국어에서 해결합니다. 주소창의 "Firefox 제안" 라벨도 같은 이름을 씁니다. 다른 언어는 아직 "Firefox"로 나옵니다.
+- 한국어 `brandings.ftl`은 언어팩의 파일 전체를 대신합니다. Firefox 버전을 올릴 때 언어팩에 새 용어가 생겼는지 확인합니다.
+- Firefox Monitor, Relay 등 Mozilla가 운영하는 서비스 이름은 바꾸지 않습니다.
 
-### 주소창의 "Firefox Suggest" 라벨
+아래 한국어 문자열에는 "Firefox"가 직접 적혀 있습니다. 전체 빌드에서 언어팩을 직접 만들 때 정리합니다. 괄호 안은 줄 수입니다.
 
-- `browser/components/urlbar/content/UrlbarView.mjs`가 방문 기록·북마크 결과 위에 `urlbar-group-firefox-suggest`를 표시합니다.
-- 문구는 `toolkit/locales/en-US/toolkit/branding/brandings.ftl`의 `-firefox-suggest-brand-name`입니다. 다른 언어는 언어별 l10n 저장소에서 따로 바꿔야 합니다(한국어: "Firefox 제안").
-- 권장: `UrlbarView.mjs`에서 이 그룹의 라벨만 제거합니다. `browser.urlbar.groupLabels.enabled=false`는 간단하지만 검색 제안 등 다른 그룹의 라벨까지 숨깁니다.
+| 언어팩 파일 | 남은 문구 |
+| :--- | :--- |
+| `browser/.../browser/appstrings.properties` (12), `global/appstrings.properties` (1) | 네트워크 오류 등 페이지 오류 문구 |
+| `browser/policies/policies-descriptions.ftl` (5) | `about:policies`의 정책 설명 |
+| `browser/profile/default-bookmarks.ftl` (4) | "Mozilla Firefox", "Firefox 사용자 지정", "Firefox Nightly 리소스", "Firefox Nightly 블로그" |
+| `toolkit/about/aboutAddons.ftl` (3) | "Firefox가 …추천하는" 확장 기능 안내, "Firefox는 보안 및 성능 표준을 충족하는 확장 기능만 추천합니다", "Firefox Color로 나만의 테마를 만들어 보세요." |
+| `toolkit/about/aboutTelemetry.ftl` (3) | `about:telemetry` |
+| `browser/newtab/onboarding.ftl` (1) | "모바일용 Firefox와 탐색을 동기화하세요." |
+| `browser/appExtensionFields.ftl` (1) | 테마 이름 "Firefox Alpenglow" |
+| `devtools/client/*` (8) | 개발자 도구, `about:debugging`, JSON 뷰어 |
 
 ### 앱 아이콘과 로고
 

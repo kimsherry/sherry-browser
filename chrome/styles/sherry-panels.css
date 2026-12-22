@@ -55,3 +55,64 @@ menupopup {
 .subviewbutton:not([disabled]):hover:active {
   background-color: var(--mono-glass-active) !important;
 }
+
+/* ============================================================================
+ * Sidebar panel container. The panels themselves are separate documents, see
+ * sherry-sidebar-panels.css.
+ * ============================================================================ */
+:root {
+  --sidebar-background-color: var(--mono-canvas) !important;
+  --sidebar-text-color: var(--mono-text) !important;
+  --sidebar-border-color: var(--mono-border) !important;
+}
+
+/* The radius variables stay overridable: Gecko squares the corners when the launcher
+ * is hidden and in fullscreen */
+#sidebar-box {
+  --sidebar-box-start-start-radius: var(--sherry-radius-sidebar);
+  --sidebar-box-start-end-radius: var(--sherry-radius-sidebar);
+}
+
+:root:not([inDOMFullscreen], [fullscreenNavToolboxHidden]) #sidebar-box {
+  margin-block-end: var(--sherry-gap-md);
+  border-block-end: var(--sherry-border-width-regular) solid var(--mono-border);
+  border-end-start-radius: var(--sidebar-box-start-start-radius);
+  border-end-end-radius: var(--sidebar-box-start-end-radius);
+  overflow: clip;
+}
+
+#sidebar-panel-header {
+  font-family: var(--font-sans-serif);
+}
+
+/* ============================================================================
+ * Launcher rail: the button of the open panel is a filled pill
+ * ============================================================================ */
+sidebar-main {
+  --button-border-radius: var(--sherry-radius-pill);
+  --button-background-color: var(--mono-glass-strong);
+  --button-background-color-hover: var(--mono-glass-strong);
+  --button-background-color-active: var(--mono-glass-active);
+  --button-background-color-selected: var(--mono-glass-strong);
+  --button-border-color: var(--mono-border);
+  --button-border-color-hover: var(--mono-border-strong);
+  --button-border-color-active: var(--mono-border-strong);
+  --button-border-color-selected: var(--mono-border);
+}
+
+/* "Something new here" dot, on the account button until the first sign-in. Gecko
+ * draws it with badge-blue.svg. */
+.toolbarbutton-badge.feature-callout {
+  width: 6px !important;
+  height: 6px !important;
+  margin: -3px 0 0 !important;
+  margin-inline-end: -2px !important;
+  border-radius: var(--sherry-radius-pill) !important;
+  background: var(--mono-text-secondary) !important;
+}
+
+/* Violet mask of private windows: toolbar indicator and tab icon */
+.private-browsing-indicator-button > .toolbarbutton-icon,
+.tab-icon-image[src^="chrome://browser/skin/privatebrowsing/"] {
+  filter: grayscale(1);
+}

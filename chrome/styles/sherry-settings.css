@@ -1,20 +1,34 @@
 /**
- * about:preferences and about:addons — monochrome palette
+ * Internal pages — monochrome palette
  *
- * Both are their own documents, so sherry-chrome.css never reaches them. Linked from
- * preferences.xhtml and aboutaddons.html by patches/0005. Gecko's tokens live in cascade layers, so plain
- * :root rules win without !important. light-dark() follows the page's color-scheme.
+ * about:preferences, about:addons, about:protections and the private window page are
+ * documents of their own, so sherry-chrome.css never reaches them. Linked last by
+ * patches/0005 and 0008; sherry-sidebar-panels.css imports it too. Gecko's tokens live
+ * in cascade layers, so plain :root rules win without !important. light-dark() follows
+ * the page's color-scheme.
  */
 
 @media not (forced-colors) {
   :root {
-    /* DESIGN.md --mono-accent / --mono-accent-fg */
-    --color-accent-primary: light-dark(#111113, #f5f5f7);
+    /* DESIGN.md §2, same values as tokens/uikit-tokens.css */
+    --mono-canvas: light-dark(#ffffff, #0f0f11);
+    --mono-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.075));
+    --mono-glass-strong: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.14));
+    --mono-glass-hover: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.11));
+    --mono-glass-active: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.17));
+    --mono-border: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
+    --mono-border-strong: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.22));
+    --mono-text: light-dark(#111113, #f5f5f7);
+    --mono-text-secondary: light-dark(rgba(17, 17, 19, 0.6), rgba(245, 245, 247, 0.62));
+    --mono-accent: light-dark(#111113, #f5f5f7);
+    --mono-accent-fg: light-dark(#ffffff, #0b0b0c);
+
+    --color-accent-primary: var(--mono-accent);
     --color-accent-primary-hover: light-dark(#2c2c2e, #dcdcde);
     --color-accent-primary-active: light-dark(#444446, #c4c4c6);
-    --color-accent-primary-selected: var(--color-accent-primary);
-    --button-text-color-primary: light-dark(#ffffff, #0b0b0c);
-    --text-color-accent-primary-selected: light-dark(#ffffff, #0b0b0c);
+    --color-accent-primary-selected: var(--mono-accent);
+    --button-text-color-primary: var(--mono-accent-fg);
+    --text-color-accent-primary-selected: var(--mono-accent-fg);
 
     /* Everything else violet: same lightness steps, no hue */
     --color-violet-0: #f1f1f3;
@@ -38,6 +52,96 @@
     --color-violet-desaturated-80: #242426;
     --color-violet-desaturated-90: #131315;
   }
+
+  /* ==========================================================================
+   * about:protections — the category colors become steps of gray. Each one is
+   * still told apart by its icon and label.
+   * ========================================================================== */
+  :root {
+    --social-color: light-dark(#111113, #f5f5f7);
+    --cookie-color: light-dark(#4c4c4e, #c4c4c6);
+    --tracker-color: light-dark(#7a7a7c, #9a9a9c);
+    --fingerprinter-color: light-dark(#a2a2a4, #747476);
+    --cryptominer-color: light-dark(#c8c8ca, #525254);
+    --social-highlight-color: var(--social-color);
+    --cookie-highlight-color: var(--cookie-color);
+    --tracker-highlight-color: var(--tracker-color);
+    --fingerprinter-highlight-color: var(--fingerprinter-color);
+    --cryptominer-highlight-color: var(--cryptominer-color);
+    --breaches-background-color: #4c4c4e;
+  }
+
+  /* Gecko's box surfaces carry a slight violet tint */
+  :root:has(> body > #report-content) {
+    --background-color-canvas: var(--mono-canvas);
+    --card-background-color: var(--background-color-box);
+    --background-color-box: light-dark(#ffffff, #1c1c1e);
+    --background-color-box-info: light-dark(#f4f4f6, #2a2a2c);
+    --border-color: var(--mono-border);
+    --gear-icon-fill: var(--mono-text-secondary);
+    background-color: var(--mono-canvas);
+    color: var(--mono-text);
+  }
+
+  /* <privacy-metrics-card> reads the primitives directly */
+  #report-content {
+    --color-cyan-30: var(--tracker-color);
+    --color-orange-30: var(--fingerprinter-color);
+    --color-blue-40: var(--cookie-color);
+  }
+
+  #report-content .icon,
+  .new-banner .icon,
+  .mobile-app-icon {
+    filter: grayscale(1);
+  }
+
+  .monitor-block:is(.email, .breaches, .passwords) {
+    background: #353537 !important;
+
+    &:hover {
+      background: #4c4c4e !important;
+    }
+  }
+
+  #report-content .progress-bar {
+    background: linear-gradient(-45deg, #4c4c4e 0%, #b0b0b2 100%);
+  }
+
+  /* ==========================================================================
+   * Private window page — always dark, like the stock page
+   * ========================================================================== */
+  html.private {
+    --background-color-canvas: var(--mono-canvas) !important;
+    --link-color: var(--mono-text) !important;
+    background: var(--mono-canvas) !important;
+    color: var(--mono-text) !important;
+
+    /* Fox tail across the whole page */
+    body::before {
+      display: none;
+    }
+
+    .logo {
+      -moz-context-properties: fill;
+      fill: #38383a;
+      filter: grayscale(1);
+    }
+
+    content-search-handoff-ui {
+      --content-search-handoff-ui-background-color: var(--mono-glass);
+      --content-search-handoff-ui-color: var(--mono-text);
+      --content-search-handoff-ui-unfocused-border-color: var(--mono-border);
+      --content-search-handoff-ui-fakefocus-border-color: var(--mono-border-strong);
+      --content-search-handoff-ui-fakefocus-box-shadow-inner: var(--mono-border-strong);
+      --content-search-handoff-ui-fakefocus-box-shadow-outer: var(--mono-glass-hover);
+    }
+  }
+}
+
+/* Private window page: promos for Mozilla services */
+html.private :is(.promo, .nova-promo-wrapper) {
+  display: none !important;
 }
 
 /* about:addons: no room for the Firefox mascot in the promo card */
