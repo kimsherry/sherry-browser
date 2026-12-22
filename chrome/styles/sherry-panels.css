@@ -22,6 +22,11 @@ panel[type="arrow"] {
   --promo-border-radius: var(--sherry-radius-regular) !important;
 }
 
+/* Give floating panels anchored below toolbar pills clean vertical breathing room */
+panel[type="arrow"][side="top"] {
+  margin-block-start: 8px !important;
+}
+
 /* The app menu and account panel sync promos show a fox; use the sync glyph */
 .fxa-menu-sign-in-promo-image {
   content: url("chrome://browser/skin/sync.svg") !important;
