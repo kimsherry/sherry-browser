@@ -24,6 +24,7 @@
 | `0009-sherry-feature-names.patch` | `toolkit/locales/en-US/toolkit/branding/brandings.ftl` | Labs, Suggest, Home, View의 "Firefox"를 "Sherry"로 변경(영어) |
 | | `toolkit/components/extensions/Extension.sys.mjs`, `browser/base/jar.mn` | 한국어 언어팩보다 `chrome/l10n/ko/`의 `brandings.ftl`을 우선 적용 |
 | `0010-package-distribution.patch` | `browser/installer/package-manifest.in` | `mach package`에 `distribution/`(정책, uBlock Origin) 포함 |
+| `0011-sherry-app-vendor.patch` | `browser/moz.configure` | `application.ini`의 `Vendor`를 `Sherry`로 변경 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 

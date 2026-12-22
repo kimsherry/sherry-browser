@@ -70,6 +70,10 @@ session before had run for about 15 seconds or more. The cause is not known. The
 `./mach package` and stock Firefox 162.0.2 did not show it, so test ad blocking in the
 packaged app.
 
+A full compile does not fix it. On the first full build (2026-12-22, two restarts per
+profile), 1 of 3 new profiles lost its filters in the unpackaged app, and 0 of 3 did in the
+packaged one.
+
 **Signing.** Release builds require signed add-ons (`MOZ_REQUIRE_SIGNING`), and that
 includes distribution add-ons. Ship Mozilla's signed file byte for byte: changing
 anything inside, even default settings, breaks the signature.
@@ -107,7 +111,7 @@ Mozilla enables upstream.
 
 1. Finish the licensing items above.
 2. Decide whether to keep the policy, given what it costs.
-3. Repeat the restart check on the full compile build, packaged and unpackaged.
+3. Find the cause of the restart issue above.
 4. Check that updates from addons.mozilla.org arrive.
 5. Compare memory and page load with and without it, and test site breakage with ETP
    Strict on at the same time.

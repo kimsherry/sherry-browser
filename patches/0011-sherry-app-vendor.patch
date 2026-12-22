@@ -1,0 +1,21 @@
+Set the application vendor to Sherry
+
+browser/moz.configure hardcodes MOZ_APP_VENDOR, and a mozconfig cannot override
+an implied option. It ends up as Vendor= in application.ini. On Windows and Linux
+it is also part of the profile path; macOS only uses the app name there.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/moz.configure b/browser/moz.configure
+index 8979a2e4e8d92e9aa4478c397cf4891211608f24..50e88a7a5b49da113fafaffd8a80e9e35ef102ae 100644
+--- a/browser/moz.configure
++++ b/browser/moz.configure
+@@ -11,7 +11,7 @@ imply_option("MOZ_NORMANDY", True)
+ imply_option("MOZ_PROFILE_MIGRATOR", True)
+ 
+ 
+-imply_option("MOZ_APP_VENDOR", "Mozilla")
++imply_option("MOZ_APP_VENDOR", "Sherry")
+ imply_option("MOZ_APP_ID", "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}")
+ # Include the DevTools client, not just the server (which is the default)
+ imply_option("MOZ_DEVTOOLS", "all")
