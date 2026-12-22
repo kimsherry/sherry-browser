@@ -10,7 +10,7 @@
 | `0002-sherry-newtab.patch` | `browser/base/jar.mn` | `pages/dist/`의 `newtab.html`과 `assets/`를 `chrome://browser/content/sherry/newtab/`로 패키징 |
 | | `browser/components/newtab/AboutNewTabRedirector.sys.mjs` | `about:newtab`과 `about:home`을 Sherry 시작 페이지로 연결하고 Activity Stream 스크립트 주입을 중단 |
 | | `browser/actors/AboutNewTabParent.sys.mjs` | 최근 7일 차단 수 조회, `about:protections` 열기 |
-| | `toolkit/modules/RemotePageAccessManager.sys.mjs`, `AsyncPrefs.sys.mjs` | 시작 페이지에 pref 3개의 읽기·쓰기 허용 |
+| | `toolkit/modules/RemotePageAccessManager.sys.mjs`, `AsyncPrefs.sys.mjs` | 시작 페이지에 pref 7개의 읽기·쓰기 허용 |
 | `0003-default-etp-strict.patch` | `browser/components/protections/ContentBlockingPrefs.sys.mjs` | 새 프로필의 추적 방지를 엄격(Strict)으로 시작 |
 | `0004-default-home-button.patch` | `browser/components/customizableui/CustomizableUI.sys.mjs` | 새 프로필의 툴바에 홈 버튼을 기본 배치 |
 | `0005-monochrome-settings.patch` | `browser/components/preferences/preferences.xhtml`, `browser/base/jar.mn` | 설정 페이지에 `sherry-settings.css` 연결 |
@@ -56,7 +56,7 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - **진입점**: `pages/newtab.html`이 Firefox용, `pages/index.html`이 브라우저 셸 미리보기용입니다. 둘 다 `src/main.jsx`를 쓰고, `about:`·`chrome:`·`resource:` 주소이거나 `?embedded=1`이면 시작 페이지만 렌더링합니다.
 - **경로**: 문서 주소가 `about:newtab`이라 상대 경로를 해석할 수 없습니다. `newtab.html`의 `<base>`가 `chrome://browser/content/sherry/newtab/`을 가리킵니다.
 - **CSP**: 스크립트·스타일·이미지는 `chrome:`만 허용합니다. Vite가 붙이는 `crossorigin` 속성은 Gecko가 `chrome://` 스타일시트를 차단하게 만들므로 빌드에서 제거합니다.
-- **권한**: 페이지는 `privilegedabout` 프로세스의 비특권 문서입니다. `RPM*` 함수로 `sherry.theme`, `sherry.blur.enabled`, `sherry.favorites`, `sidebar.verticalTabs`만 읽고 쓸 수 있습니다.
+- **권한**: 페이지는 `privilegedabout` 프로세스의 비특권 문서입니다. `RPM*` 함수로 `sherry.theme`, `sherry.blur.enabled`, `sherry.blur.intensity`, `sherry.blur.opacity`, `sherry.favorites`, `sherry.tor.enabled`, `sidebar.verticalTabs`만 읽고 쓸 수 있습니다. 프록시 pref는 열지 않고 `sherry-bootstrap.mjs`가 대신 설정합니다([`docs/TOR-MODE.md`](../docs/TOR-MODE.md)).
 - **시작 캐시**: `browser.startup.homepage.abouthome_cache.enabled`는 `false`여야 합니다. 켜면 `about:home`이 캐시된 Mozilla 페이지로 열립니다.
 - **Activity Stream**: 백그라운드에서 계속 실행되지만 pref로 설정·상단 사이트 피드만 남기고, Mozilla 광고 서버(MARS) 요청을 껐습니다. [`docs/PRIVACY-AND-PERFORMANCE.md`](../docs/PRIVACY-AND-PERFORMANCE.md)를 참고하세요.
 

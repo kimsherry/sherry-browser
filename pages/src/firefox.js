@@ -7,6 +7,9 @@ import { SHERRY_DEFAULT_PREFS } from "@chrome/scripts/sherry-prefs.mjs";
 
 const PREF_THEME = "sherry.theme";
 const PREF_BLUR = "sherry.blur.enabled";
+const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
+const PREF_BLUR_OPACITY = "sherry.blur.opacity";
+const PREF_TOR = "sherry.tor.enabled";
 const PREF_FAVORITES = "sherry.favorites";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
 
@@ -24,6 +27,9 @@ export function readPrefs() {
   return {
     theme: window.RPMGetStringPref(PREF_THEME),
     blurEnabled: window.RPMGetBoolPref(PREF_BLUR, SHERRY_DEFAULT_PREFS.blurEnabled),
+    blurIntensity: window.RPMGetIntPref(PREF_BLUR_INTENSITY, SHERRY_DEFAULT_PREFS.blurIntensity),
+    blurOpacity: window.RPMGetIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
+    torEnabled: window.RPMGetBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled),
     tabLayout: window.RPMGetBoolPref(PREF_VERTICAL_TABS, true) ? "vertical" : "horizontal",
   };
 }
@@ -32,6 +38,9 @@ export async function writePref(key, value) {
   if (!hasBridge) return;
   if (key === "theme") await window.RPMSetPref(PREF_THEME, value);
   if (key === "blurEnabled") await window.RPMSetPref(PREF_BLUR, value);
+  if (key === "blurIntensity") await window.RPMSetPref(PREF_BLUR_INTENSITY, value);
+  if (key === "blurOpacity") await window.RPMSetPref(PREF_BLUR_OPACITY, value);
+  if (key === "torEnabled") await window.RPMSetPref(PREF_TOR, value);
   if (key === "tabLayout") await window.RPMSetPref(PREF_VERTICAL_TABS, value === "vertical");
 }
 

@@ -30,10 +30,15 @@
   /* ==========================================================================
    * 2. Monochrome Theme Tokens (Dark default) — in sync with DESIGN.md §2
    * ========================================================================== */
+  /* Set from sherry.blur.opacity and sherry.blur.intensity by sherry-prefs.mjs.
+   * The glass tokens scale from 0.72, where they match DESIGN.md §2. */
+  --sherry-glass-alpha: 0.72;
+  --sherry-blur-radius: 26px;
+
   --mono-bg: #0b0b0c;
   --mono-canvas: #0f0f11;
-  --mono-glass: rgba(255, 255, 255, 0.075);
-  --mono-glass-strong: rgba(255, 255, 255, 0.14);
+  --mono-glass: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.075));
+  --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.14));
   --mono-glass-hover: rgba(255, 255, 255, 0.11);
   --mono-glass-active: rgba(255, 255, 255, 0.17);
   --mono-border: rgba(255, 255, 255, 0.12);
@@ -109,8 +114,8 @@
 :root[data-sherry-theme="light"] {
   --mono-bg: #f4f4f6;
   --mono-canvas: #ffffff;
-  --mono-glass: rgba(255, 255, 255, 0.72);
-  --mono-glass-strong: rgba(255, 255, 255, 0.90);
+  --mono-glass: rgba(255, 255, 255, var(--sherry-glass-alpha));
+  --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.9));
   --mono-glass-hover: rgba(0, 0, 0, 0.05);
   --mono-glass-active: rgba(0, 0, 0, 0.09);
   --mono-border: rgba(0, 0, 0, 0.09);
@@ -129,8 +134,8 @@
   :root[data-sherry-theme="system"] {
     --mono-bg: #f4f4f6;
     --mono-canvas: #ffffff;
-    --mono-glass: rgba(255, 255, 255, 0.72);
-    --mono-glass-strong: rgba(255, 255, 255, 0.90);
+    --mono-glass: rgba(255, 255, 255, var(--sherry-glass-alpha));
+    --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.9));
     --mono-glass-hover: rgba(0, 0, 0, 0.05);
     --mono-glass-active: rgba(0, 0, 0, 0.09);
     --mono-border: rgba(0, 0, 0, 0.09);
@@ -147,7 +152,7 @@
 
 /* Liquid Glass blur gate */
 :root[data-sherry-blur="true"] {
-  --sherry-backdrop-blur: blur(26px) saturate(140%);
+  --sherry-backdrop-blur: blur(var(--sherry-blur-radius)) saturate(140%);
 }
 
 /* Reduced Motion Compliance */

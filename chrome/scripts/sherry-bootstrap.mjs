@@ -12,8 +12,48 @@ import {
 
 const PREF_THEME = "sherry.theme";
 const PREF_BLUR = "sherry.blur.enabled";
+const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
+const PREF_BLUR_OPACITY = "sherry.blur.opacity";
+const PREF_TOR = "sherry.tor.enabled";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
-const OBSERVED_PREFS = [PREF_THEME, PREF_BLUR, PREF_VERTICAL_TABS];
+const OBSERVED_PREFS = [
+  PREF_THEME,
+  PREF_BLUR,
+  PREF_BLUR_INTENSITY,
+  PREF_BLUR_OPACITY,
+  PREF_VERTICAL_TABS,
+];
+
+// Local Tor daemon, docs/TOR-MODE.md. The Start Page can only flip sherry.tor.enabled,
+// so a compromised content process cannot point the browser at another proxy.
+const TOR_PROXY_PREFS = [
+  ["network.proxy.socks", "127.0.0.1"],
+  ["network.proxy.socks_port", 9050],
+  ["network.proxy.socks_version", 5],
+  ["network.proxy.socks_remote_dns", true], // SOCKS4 only
+  ["network.proxy.socks5_remote_dns", true],
+  ["network.dns.blockDotOnion", false],
+  ["network.proxy.type", 1], // last, once the address is in place
+];
+
+function isTorEnabled() {
+  return Services.prefs.getBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled);
+}
+
+// Off goes back to Firefox's defaults: system proxy (type 5), .onion blocked. Every
+// window runs this, which is harmless because the result is the same.
+function syncTorProxy() {
+  const { prefs } = Services;
+  if (!isTorEnabled()) {
+    for (const [pref] of TOR_PROXY_PREFS.toReversed()) prefs.clearUserPref(pref);
+    return;
+  }
+  for (const [pref, value] of TOR_PROXY_PREFS) {
+    if (typeof value === "boolean") prefs.setBoolPref(pref, value);
+    else if (typeof value === "number") prefs.setIntPref(pref, value);
+    else prefs.setStringPref(pref, value);
+  }
+}
 
 function readPrefs() {
   const { prefs } = Services;
@@ -24,6 +64,8 @@ function readPrefs() {
   return {
     theme: prefs.getStringPref(PREF_THEME, SHERRY_DEFAULT_PREFS.theme),
     blurEnabled: prefs.getBoolPref(PREF_BLUR, SHERRY_DEFAULT_PREFS.blurEnabled),
+    blurIntensity: prefs.getIntPref(PREF_BLUR_INTENSITY, SHERRY_DEFAULT_PREFS.blurIntensity),
+    blurOpacity: prefs.getIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
     tabLayout: vertical ? "vertical" : "horizontal",
   };
 }
@@ -50,6 +92,9 @@ export function bootstrapSherry(win = window) {
 
   sync();
   for (const pref of OBSERVED_PREFS) Services.prefs.addObserver(pref, sync);
+  // At startup only when on: off must not reset a proxy set in Settings
+  if (isTorEnabled()) syncTorProxy();
+  Services.prefs.addObserver(PREF_TOR, syncTorProxy);
   win.addEventListener("windowlwthemeupdate", sync);
   layoutObserver.observe(root, { attributeFilter: ["data-sherry-tab-layout"] });
   const detachFocusTracker = attachFocusModalityTracker(win);
@@ -57,6 +102,7 @@ export function bootstrapSherry(win = window) {
   // The pref service outlives the window and would otherwise keep it alive
   const teardown = () => {
     for (const pref of OBSERVED_PREFS) Services.prefs.removeObserver(pref, sync);
+    Services.prefs.removeObserver(PREF_TOR, syncTorProxy);
     win.removeEventListener("windowlwthemeupdate", sync);
     layoutObserver.disconnect();
     detachFocusTracker();

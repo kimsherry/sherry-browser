@@ -8,8 +8,8 @@
 :root {
   --mono-bg: #f4f4f6;
   --mono-canvas: #ffffff;
-  --mono-glass: rgba(255, 255, 255, 0.72);
-  --mono-glass-strong: rgba(255, 255, 255, 0.9);
+  --mono-glass: rgba(255, 255, 255, var(--sherry-glass-alpha));
+  --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.9));
   --mono-glass-hover: rgba(0, 0, 0, 0.05);
   --mono-glass-active: rgba(0, 0, 0, 0.09);
   --mono-border: rgba(0, 0, 0, 0.09);
@@ -36,8 +36,8 @@
   :root:not([data-sherry-theme="light"]) {
     --mono-bg: #0b0b0c;
     --mono-canvas: #0f0f11;
-    --mono-glass: rgba(255, 255, 255, 0.075);
-    --mono-glass-strong: rgba(255, 255, 255, 0.14);
+    --mono-glass: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.075));
+    --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.14));
     --mono-glass-hover: rgba(255, 255, 255, 0.11);
     --mono-glass-active: rgba(255, 255, 255, 0.17);
     --mono-border: rgba(255, 255, 255, 0.12);
@@ -59,8 +59,8 @@
 :root[data-sherry-theme="dark"] {
   --mono-bg: #0b0b0c;
   --mono-canvas: #0f0f11;
-  --mono-glass: rgba(255, 255, 255, 0.075);
-  --mono-glass-strong: rgba(255, 255, 255, 0.14);
+  --mono-glass: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.075));
+  --mono-glass-strong: rgba(255, 255, 255, calc(var(--sherry-glass-alpha) / 0.72 * 0.14));
   --mono-glass-hover: rgba(255, 255, 255, 0.11);
   --mono-glass-active: rgba(255, 255, 255, 0.17);
   --mono-border: rgba(255, 255, 255, 0.12);
@@ -196,8 +196,8 @@ input {
 :root[data-sherry-blur="true"] .customize-popover,
 :root[data-sherry-blur="true"] .favorite-dialog,
 :root[data-sherry-blur="true"] .sidebar {
-  backdrop-filter: blur(26px) saturate(140%);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: var(--sherry-backdrop-blur);
+  -webkit-backdrop-filter: var(--sherry-backdrop-blur);
 }
 
 .pill-btn {
@@ -450,15 +450,15 @@ input {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .start-title {
   margin: 0;
-  font-size: 38px;
+  font-size: 54px;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
 .start-subtitle {
@@ -793,6 +793,75 @@ input {
   gap: 10px;
   font-size: 13px;
   color: var(--mono-text-secondary);
+}
+
+.popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popover-field.disabled {
+  opacity: 0.45;
+}
+
+.popover-value {
+  color: var(--mono-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.popover-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--mono-text-secondary);
+}
+
+/* The filled part of the track comes from --fill, which works in every engine */
+.mono-range {
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.mono-range:disabled {
+  cursor: default;
+}
+
+.mono-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--mono-accent) var(--fill), var(--mono-border-strong) var(--fill));
+}
+
+.mono-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--mono-accent) var(--fill), var(--mono-border-strong) var(--fill));
+}
+
+.mono-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--mono-border-strong);
+  border-radius: 9999px;
+  background: var(--mono-accent);
+}
+
+.mono-range::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 1px solid var(--mono-border-strong);
+  border-radius: 9999px;
+  background: var(--mono-accent);
 }
 
 .segmented {

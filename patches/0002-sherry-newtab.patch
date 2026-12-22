@@ -5,7 +5,7 @@ points AboutNewTabRedirector at it. The AboutNewTab actor no longer injects the
 activity stream scripts.
 
 The page keeps its unprivileged about: principal. RemotePageAccessManager and
-AsyncPrefs open exactly four prefs to it, and AboutNewTabParent answers two
+AsyncPrefs open exactly seven prefs to it, and AboutNewTabParent answers two
 messages for the Privacy Report card.
 
 Applies after 0001. The sources come from scripts/apply-overlay.sh, which has to
@@ -118,25 +118,28 @@ index 33ebe5111a15dcfba5c446efd1292cce4b29af34..fe4c9ed3eb32fd867719c4cc67a95319
            unload: { capture: true },
            pageshow: {},
 diff --git a/toolkit/modules/AsyncPrefs.sys.mjs b/toolkit/modules/AsyncPrefs.sys.mjs
-index f5bd0ad0277e3e797ee0ff73d60013e244ceb41c..6490ebb37bdd9268d601093380ab0632e544d12f 100644
+index f5bd0ad0277e3e797ee0ff73d60013e244ceb41c..a741e5d75ab03c7f4faf5bf76d980fd69773e7c9 100644
 --- a/toolkit/modules/AsyncPrefs.sys.mjs
 +++ b/toolkit/modules/AsyncPrefs.sys.mjs
-@@ -16,6 +16,10 @@ const kPrivilegedAboutPrefs = new Set([
+@@ -16,6 +16,13 @@ const kPrivilegedAboutPrefs = new Set([
    "browser.contentblocking.report.hide_vpn_banner",
    "browser.contentblocking.report.show_mobile_app",
    "browser.privatebrowsing.introAnimationShown",
 +  "sherry.blur.enabled",
++  "sherry.blur.intensity",
++  "sherry.blur.opacity",
 +  "sherry.favorites",
 +  "sherry.theme",
++  "sherry.tor.enabled",
 +  "sidebar.verticalTabs",
  ]);
  
  /**
 diff --git a/toolkit/modules/RemotePageAccessManager.sys.mjs b/toolkit/modules/RemotePageAccessManager.sys.mjs
-index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..ab3a79c8c9bff5cb751ab4ca6e0d4f4fb081d235 100644
+index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e64c65c777 100644
 --- a/toolkit/modules/RemotePageAccessManager.sys.mjs
 +++ b/toolkit/modules/RemotePageAccessManager.sys.mjs
-@@ -70,9 +70,21 @@ export let RemotePageAccessManager = {
+@@ -70,9 +70,29 @@ export let RemotePageAccessManager = {
        RPMIsSSLKeyLoggingEnabled: ["*"],
      },
      "about:home": {
@@ -148,18 +151,26 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..ab3a79c8c9bff5cb751ab4ca6e0d4f4f
 +      RPMSendQuery: ["Sherry:FetchTrackersBlocked"],
        RPMAddMessageListener: ["ActivityStream:MainToContent"],
        RPMGetFormatURLPref: ["app.support.baseURL"],
-+      RPMGetBoolPref: ["sherry.blur.enabled", "sidebar.verticalTabs"],
++      RPMGetBoolPref: [
++        "sherry.blur.enabled",
++        "sherry.tor.enabled",
++        "sidebar.verticalTabs",
++      ],
++      RPMGetIntPref: ["sherry.blur.intensity", "sherry.blur.opacity"],
 +      RPMGetStringPref: ["sherry.favorites", "sherry.theme"],
 +      RPMSetPref: [
 +        "sherry.blur.enabled",
++        "sherry.blur.intensity",
++        "sherry.blur.opacity",
 +        "sherry.favorites",
 +        "sherry.theme",
++        "sherry.tor.enabled",
 +        "sidebar.verticalTabs",
 +      ],
      },
      "about:httpsonlyerror": {
        RPMGetFormatURLPref: ["app.support.baseURL"],
-@@ -163,9 +175,21 @@ export let RemotePageAccessManager = {
+@@ -163,9 +183,29 @@ export let RemotePageAccessManager = {
        RPMGetIntPref: ["network.trr.mode", "security.dialog_enable_delay"],
      },
      "about:newtab": {
@@ -171,12 +182,20 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..ab3a79c8c9bff5cb751ab4ca6e0d4f4f
 +      RPMSendQuery: ["Sherry:FetchTrackersBlocked"],
        RPMAddMessageListener: ["ActivityStream:MainToContent"],
        RPMGetFormatURLPref: ["app.support.baseURL"],
-+      RPMGetBoolPref: ["sherry.blur.enabled", "sidebar.verticalTabs"],
++      RPMGetBoolPref: [
++        "sherry.blur.enabled",
++        "sherry.tor.enabled",
++        "sidebar.verticalTabs",
++      ],
++      RPMGetIntPref: ["sherry.blur.intensity", "sherry.blur.opacity"],
 +      RPMGetStringPref: ["sherry.favorites", "sherry.theme"],
 +      RPMSetPref: [
 +        "sherry.blur.enabled",
++        "sherry.blur.intensity",
++        "sherry.blur.opacity",
 +        "sherry.favorites",
 +        "sherry.theme",
++        "sherry.tor.enabled",
 +        "sidebar.verticalTabs",
 +      ],
      },

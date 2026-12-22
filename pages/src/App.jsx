@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  SHERRY_DEFAULT_PREFS,
   applySherryPrefs,
   attachFocusModalityTracker,
 } from "@chrome/scripts/sherry-prefs.mjs";
@@ -15,9 +16,8 @@ const INITIAL_TABS = [
 
 export default function App() {
   const [prefs, setPrefs] = useState({
-    theme: "dark", // "dark" | "light"
+    ...SHERRY_DEFAULT_PREFS,
     tabLayout: "horizontal", // "horizontal" | "vertical"
-    blurEnabled: true,
   });
   const [tabs, setTabs] = useState(INITIAL_TABS);
   const [activeId, setActiveId] = useState("start");

@@ -27,6 +27,9 @@ pref("devtools.selfxss.count", 0);
 /* Sherry chrome — read by chrome/scripts/sherry-bootstrap.mjs */
 pref("sherry.theme", "dark"); // "dark" | "light" | "system"
 pref("sherry.blur.enabled", true);
+pref("sherry.blur.intensity", 26); // blur radius in px, 0..48
+pref("sherry.blur.opacity", 72); // glass surface alpha in %, 10..100
+pref("sherry.tor.enabled", false); // route through a local Tor daemon, docs/TOR-MODE.md
 pref("sherry.favorites", ""); // Start Page favorites as JSON, empty = built-in list
 
 /* Native vertical tabs; needs the revamped sidebar */
@@ -78,6 +81,7 @@ pref("browser.sessionhistory.max_entries", 15);
 /* No speculative traffic for links nobody clicked */
 pref("network.prefetch-next", false);
 pref("network.dns.disablePrefetch", true);
+pref("network.http.speculative-parallel-limit", 0);
 
 /* Activity Stream keeps running behind Sherry's Start Page. Despite its name, the
  * testing pref works in release builds: it leaves only the feeds for prefs and top
@@ -98,3 +102,16 @@ pref("privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs", true);
 
 /* Tell sites not to sell or share data (Sec-GPC header) */
 pref("privacy.globalprivacycontrol.enabled", true);
+
+/* Connections: HTTPS only (with a click-through error page), origin-only referrer to
+ * other sites, and WebRTC limited to the default network interface */
+pref("dom.security.https_only_mode", true);
+pref("network.http.referer.XOriginTrimmingPolicy", 2);
+pref("media.peerconnection.ice.default_address_only", true);
+
+/* DNS over HTTPS first, system DNS as the fallback. Uses Firefox's default provider
+ * (network.trr.default_provider_uri, Cloudflare). */
+pref("network.trr.mode", 2);
+
+/* Mozilla's AI chatbot sidebar off */
+pref("browser.ml.chat.enabled", false);

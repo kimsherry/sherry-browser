@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BLUR_INTENSITY_RANGE, BLUR_OPACITY_RANGE } from "@chrome/scripts/sherry-prefs.mjs";
 import {
   defaultName,
   loadFavorites,
@@ -279,6 +280,48 @@ function Segmented({ options, value, onChange }) {
   );
 }
 
+function Toggle({ label, describedBy, checked, onChange }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-describedby={describedBy}
+      className={`mono-toggle ${checked ? "on" : ""}`}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="mono-toggle-thumb" />
+    </button>
+  );
+}
+
+function Slider({ label, unit, range: { min, max }, value, disabled, onChange }) {
+  return (
+    <label className={`popover-field ${disabled ? "disabled" : ""}`}>
+      <span className="popover-row">
+        {label}
+        <span className="popover-value">
+          {value}
+          {unit}
+        </span>
+      </span>
+      <input
+        type="range"
+        className="mono-range"
+        min={min}
+        max={max}
+        value={value}
+        disabled={disabled}
+        aria-label={label}
+        aria-valuetext={`${value}${unit}`}
+        style={{ "--fill": `${((value - min) / (max - min)) * 100}%` }}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+      />
+    </label>
+  );
+}
+
 /* Floating bottom-right pill and its popover */
 export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
   return (
@@ -313,16 +356,43 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
 
           <div className="popover-row">
             <span>{t.glassBlur}</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={prefs.blurEnabled}
-              aria-label={t.glassBlur}
-              className={`mono-toggle ${prefs.blurEnabled ? "on" : ""}`}
-              onClick={() => onChange("blurEnabled", !prefs.blurEnabled)}
-            >
-              <span className="mono-toggle-thumb" />
-            </button>
+            <Toggle
+              label={t.glassBlur}
+              checked={prefs.blurEnabled}
+              onChange={(value) => onChange("blurEnabled", value)}
+            />
+          </div>
+
+          <Slider
+            label={t.blurIntensity}
+            unit="px"
+            range={BLUR_INTENSITY_RANGE}
+            value={prefs.blurIntensity}
+            disabled={!prefs.blurEnabled}
+            onChange={(value) => onChange("blurIntensity", value)}
+          />
+
+          <Slider
+            label={t.glassOpacity}
+            unit="%"
+            range={BLUR_OPACITY_RANGE}
+            value={prefs.blurOpacity}
+            onChange={(value) => onChange("blurOpacity", value)}
+          />
+
+          <div className="popover-field">
+            <div className="popover-row">
+              <span>{t.torProxy}</span>
+              <Toggle
+                label={t.torProxy}
+                describedBy="tor-note"
+                checked={prefs.torEnabled}
+                onChange={(value) => onChange("torEnabled", value)}
+              />
+            </div>
+            <p id="tor-note" className="popover-note">
+              {t.torNote}
+            </p>
           </div>
         </div>
       )}

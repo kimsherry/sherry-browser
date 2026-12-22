@@ -57,6 +57,15 @@ Base tokens adapted from [`TheTechclip/UIKit`](https://github.com/TheTechclip/UI
 | `--mono-accent` | `#111113` | Active segmented control / toggle fill |
 | `--mono-accent-fg` | `#ffffff` | Text/thumb on active fill |
 
+### Glass Controls
+| Pref | Range (default) | Drives |
+| :--- | :--- | :--- |
+| `sherry.blur.enabled` | `true` | `data-sherry-blur`; `false` means no `backdrop-filter` at all |
+| `sherry.blur.intensity` | `0..48` (`26`) | `--sherry-blur-radius` in px; `0` also turns the filter off |
+| `sherry.blur.opacity` | `10..100` (`72`) | `--sherry-glass-alpha`, which scales `--mono-glass` and `--mono-glass-strong` |
+
+The glass values in the tables above are the ones at the default opacity, `72`. Settings and sidebar panels keep those fixed values.
+
 ---
 
 ## 3. Typography
@@ -64,7 +73,7 @@ Base tokens adapted from [`TheTechclip/UIKit`](https://github.com/TheTechclip/UI
 - **Primary Sans**: `"Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Segoe UI", "Roboto", "Helvetica Neue", "Noto Sans KR", sans-serif`
 - **Monospace**: `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 - **Scale**
-  - Start Page Title ("Sherry"): `38px / 600 / -0.03em`
+  - Start Page Title ("Sherry"): `54px / 600 / -0.04em`, line-height `1.05`, `12px` above the subtitle
   - Card Value / Headline: `18px / 600 / -0.02em`
   - Section Title: `17px / 600 / -0.01em`
   - Body / Subtitle: `15px / 400`
