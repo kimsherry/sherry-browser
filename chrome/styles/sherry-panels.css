@@ -14,6 +14,17 @@ panel[type="arrow"] {
   --panel-separator-color: var(--mono-border) !important;
   --panel-menuitem-border-radius: var(--sherry-radius-regular) !important;
   --menuitem-border-radius: var(--sherry-radius-regular) !important;
+
+  /* Sync promo and update banners are violet by default */
+  --promo-background-color-vibrant: var(--mono-glass-hover) !important;
+  --promo-border-color-vibrant: var(--mono-border) !important;
+  --promo-message-text-color-vibrant: var(--mono-text) !important;
+  --promo-border-radius: var(--sherry-radius-regular) !important;
+}
+
+/* Gecko draws this separator with an accent gradient */
+.PanelUI-subView toolbarseparator.proton-zap::before {
+  border-image: none !important;
 }
 
 /* Drop the native menu backing, which would show through the rounded corners */

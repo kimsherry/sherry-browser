@@ -30,7 +30,14 @@ function readPrefs() {
 
 export function bootstrapSherry(win = window) {
   const root = win.document.documentElement;
-  const sync = () => applySherryPrefs(root, readPrefs());
+  const sync = () => {
+    applySherryPrefs(root, readPrefs());
+    const theme = root.getAttribute("data-sherry-theme");
+    // Popups and prefers-color-scheme rules ignore the root's color-scheme; they
+    // follow this meta, which LightweightThemeConsumer creates and rewrites
+    const meta = win.document.getElementById("color-scheme-meta");
+    if (meta) meta.content = theme === "system" ? "light dark" : theme;
+  };
 
   // Attribute -> pref. Equal values never write, so this cannot loop with sync().
   const layoutObserver = new win.MutationObserver(() => {
@@ -43,12 +50,14 @@ export function bootstrapSherry(win = window) {
 
   sync();
   for (const pref of OBSERVED_PREFS) Services.prefs.addObserver(pref, sync);
+  win.addEventListener("windowlwthemeupdate", sync);
   layoutObserver.observe(root, { attributeFilter: ["data-sherry-tab-layout"] });
   const detachFocusTracker = attachFocusModalityTracker(win);
 
   // The pref service outlives the window and would otherwise keep it alive
   const teardown = () => {
     for (const pref of OBSERVED_PREFS) Services.prefs.removeObserver(pref, sync);
+    win.removeEventListener("windowlwthemeupdate", sync);
     layoutObserver.disconnect();
     detachFocusTracker();
   };

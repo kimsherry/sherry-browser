@@ -72,6 +72,11 @@
   letter-spacing: -0.01em;
 }
 
+/* The pill already draws the focus border; an outline here gets clipped to two vertical bars */
+.urlbar-input:focus-visible {
+  outline: none;
+}
+
 .urlbar-input::placeholder {
   color: var(--mono-text-muted) !important;
   opacity: 1 !important;

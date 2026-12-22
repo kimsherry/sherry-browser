@@ -28,7 +28,8 @@
 .tabbrowser-tab .tab-background[selected] {
   background: var(--mono-glass-strong) padding-box !important;
   border-color: var(--mono-border) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
+  /* Reaches 4px below the pill, all the room there is before the tab clips it */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
 }
 
 .tabbrowser-tab .tab-label {
@@ -61,7 +62,9 @@
  * ============================================================================ */
 :root[data-sherry-tab-layout="horizontal"] {
   --tab-min-height: var(--sherry-tab-height-horizontal) !important;
-  --tab-margin-block: 0px !important;
+  /* The capsule's block padding. Padding on the strip itself would sit outside
+   * the scrollbox, which then clips the selected pill's shadow. */
+  --tab-margin-block: var(--sherry-gap-xs) !important;
 }
 
 :root[data-sherry-tab-layout="horizontal"] #TabsToolbar {
@@ -70,7 +73,7 @@
 
 :root[data-sherry-tab-layout="horizontal"] #tabbrowser-tabs {
   height: var(--sherry-pill-height);
-  padding: var(--sherry-gap-xs) !important;
+  padding: 0 var(--sherry-gap-xs) !important;
   border-radius: var(--sherry-radius-pill);
 }
 
