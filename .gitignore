@@ -7,6 +7,9 @@ dist/
 *.tar.xz
 *.AppImage
 
+# Third-party add-ons, downloaded by scripts/fetch-ublock.sh (GPL-3.0, not committed)
+third_party/extensions/*.xpi
+
 # Node / Bun / Vite
 node_modules/
 pages/**/dist/

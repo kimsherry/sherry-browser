@@ -88,6 +88,20 @@ if [ ! -f "$target/browser/branding/sherry/moz.build" ]; then
 fi
 copy_tree "$root/branding/sherry" browser/branding/sherry
 
+# policies.json comes with branding/sherry above. The XPI is not in git: it is copied
+# only when fetched, and removed first so the checkout never keeps an old one.
+echo "uBlock Origin:"
+xpi="uBlock0@raymondhill.net.xpi"
+extensions=browser/branding/sherry/distribution/extensions
+echo "  (checkout) remove $extensions/"
+$dry_run || rm -rf "${target:?}/$extensions"
+if [ -f "$root/third_party/extensions/$xpi" ]; then
+  copy_file "$root/third_party/extensions/$xpi" "$extensions/$xpi"
+else
+  echo "warning: uBlock Origin is not bundled, new profiles will download it from" \
+    "addons.mozilla.org. To bundle it, run: scripts/fetch-ublock.sh" >&2
+fi
+
 echo "chrome:"
 copy_tree "$root/chrome" browser/base/content/sherry
 

@@ -1,0 +1,20 @@
+Package Sherry's distribution/ directory
+
+Firefox only packages distribution/ in Mozilla's own builds. Sherry ships
+policies.json and the bundled uBlock Origin XPI there; without this,
+`mach package` leaves both out. See docs/ADBLOCK-BUNDLE.md.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+index 04bd23515eb4505cee3d9752db6388c4961ec315..d322d84d9529fc13321e0624b47d4b1ea7bd0b64 100644
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -470,6 +470,5 @@ bin/libfreebl_64int_3.so
+ @BINPATH@/desktop-launcher/desktop-launcher@BIN_SUFFIX@
+ #endif
+ 
+-#if defined(BUILT_BY_MOZILLA)
++; Sherry: policies.json and the bundled uBlock Origin, browser/branding/sherry
+ @RESPATH@/distribution/*
+-#endif

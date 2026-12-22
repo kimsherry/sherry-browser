@@ -23,6 +23,7 @@
 | | `browser/components/protections/content/protections.html`, `browser/components/privatebrowsing/content/aboutPrivateBrowsing.html` | 보호 대시보드와 사생활 보호 창에 `sherry-settings.css` 연결 |
 | `0009-sherry-feature-names.patch` | `toolkit/locales/en-US/toolkit/branding/brandings.ftl` | Labs, Suggest, Home, View의 "Firefox"를 "Sherry"로 변경(영어) |
 | | `toolkit/components/extensions/Extension.sys.mjs`, `browser/base/jar.mn` | 한국어 언어팩보다 `chrome/l10n/ko/`의 `brandings.ftl`을 우선 적용 |
+| `0010-package-distribution.patch` | `browser/installer/package-manifest.in` | `mach package`에 `distribution/`(정책, uBlock Origin) 포함 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 

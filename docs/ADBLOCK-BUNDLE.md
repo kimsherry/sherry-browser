@@ -1,16 +1,16 @@
 # Ad Blocking: Built-in, Bundled or Embedded
 
 Evaluation for Stage 2 of the roadmap in [PRIVACY-AND-PERFORMANCE.md](PRIVACY-AND-PERFORMANCE.md).
-Engine behavior was read from the `FIREFOX_162_0_2_RELEASE` source. Nothing here is
-bundled yet, and no memory or speed numbers have been measured.
+Engine behavior was read from the `FIREFOX_162_0_2_RELEASE` source and, for 2a, checked
+in a build. No memory or speed numbers have been measured.
 
-**Recommendation:** keep ETP Strict on, and bundle the signed uBlock Origin XPI (2a) as
-an add-on the user can remove. Do not embed our own `adblock-rust` (2b): Gecko already
+**Decision:** keep ETP Strict on, and bundle the signed uBlock Origin XPI (2a) as
+an add-on the user can turn off. Do not embed our own `adblock-rust` (2b): Gecko already
 carries a fork of it.
 
 | | Stage 1: ETP Strict | Stage 2a: uBlock Origin XPI | Stage 2b: adblock-rust |
 | :--- | :--- | :--- | :--- |
-| Status | Active | Recommended next | Not recommended |
+| Status | Active | Integrated | Not recommended |
 | Blocks | Known trackers | Ads and trackers, requests and page elements | Requests; page elements need extra work |
 | Ads served by the site itself | No | Often, through cosmetic filters and scriptlets | Not without our own scriptlet layer |
 | Artifact builds | Yes | Yes | No, needs full C++/Rust builds |
@@ -26,37 +26,49 @@ still show. It stays on in every option below.
 
 ## Stage 2a: bundle the signed uBlock Origin XPI
 
-There are two ways to ship it, and they do not need each other.
+The XPI is not in git. Without it the build still works, and new profiles download
+uBlock Origin from addons.mozilla.org instead.
 
-**Distribution add-on (preferred).** Put the file in the packaged app, named after the
-add-on ID:
+```bash
+scripts/fetch-ublock.sh    # pinned version, checked against its SHA-256
+scripts/apply-overlay.sh   # copies it and policies.json into the checkout
+```
+
+To update, run `scripts/fetch-ublock.sh --latest`, then copy the version, file URL and
+SHA-256 into the script.
+
+| Piece | Role |
+| :--- | :--- |
+| `branding/sherry/distribution/policies.json` | `normal_installed` policy |
+| `branding/sherry/moz.build` | Stages both files in `distribution/` of the built app |
+| `patches/0010-package-distribution.patch` | Lets `mach package` include `distribution/`; Firefox only does so in Mozilla's builds |
+
+They end up here:
 
 ```text
-macOS          Sherry.app/Contents/Resources/distribution/extensions/uBlock0@raymondhill.net.xpi
-Windows/Linux  <install dir>/distribution/extensions/uBlock0@raymondhill.net.xpi
+macOS          Sherry.app/Contents/Resources/distribution/
+Windows/Linux  <install dir>/distribution/
+                 policies.json
+                 extensions/uBlock0@raymondhill.net.xpi
 ```
 
-Gecko copies it into the profile on first start. It works offline, does not come back
-after the user removes it, and a newer bundled version upgrades an older installed one.
+**How the two work together.** Gecko copies the XPI into a new profile before policies
+run, so the policy finds it installed and does nothing. This works offline. If the XPI is
+missing, the policy fetches the add-on from addons.mozilla.org by its ID. Leave
+`install_url` out: with it, Gecko downloads the XPI again when the browser restarts, even
+though the add-on is already installed.
 
-**Enterprise policy.** `distribution/policies.json`:
+**What the policy costs.** With `normal_installed` users can turn uBlock Origin off, but
+not remove it, and Firefox reports that it is managed by an organization. The XPI does not
+need the policy: without `policies.json` it is still installed and enabled, users can
+remove it, and only the download fallback is lost.
 
-```json
-{
-  "policies": {
-    "ExtensionSettings": {
-      "uBlock0@raymondhill.net": {
-        "installation_mode": "normal_installed",
-        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
-      }
-    }
-  }
-}
-```
-
-This keeps the XPI out of our package, but needs the network on first start and makes
-Firefox report that it is managed by an organization. `force_installed` would also stop
-users from removing it. Better suited to managed deployments than to a consumer browser.
+**Known issue: unpackaged builds.** In `obj-*/dist/Sherry.app`, uBlock Origin can start
+with no filters after a restart. It looks active but blocks nothing, because Gecko's
+`ExtensionStorageIDB.get` fails with `TransactionInactiveError`. It happened when the
+session before had run for about 15 seconds or more. The cause is not known. The app from
+`./mach package` and stock Firefox 162.0.2 did not show it, so test ad blocking in the
+packaged app.
 
 **Signing.** Release builds require signed add-ons (`MOZ_REQUIRE_SIGNING`), and that
 includes distribution add-ons. Ship Mozilla's signed file byte for byte: changing
@@ -64,7 +76,9 @@ anything inside, even default settings, breaks the signature.
 
 **Licensing** (not legal advice). uBlock Origin is GPL-3.0; Sherry's Firefox code is
 MPL-2.0. An unmodified XPI shipped next to the browser is generally treated as mere
-aggregation, so MPL code is unaffected. We still have to:
+aggregation, so MPL code is unaffected. The XPI carries its own GPL-3.0 text
+(`LICENSE.txt`) and the licenses of the libraries inside it. Before a public release we
+still have to:
 
 - include the GPL-3.0 text and copyright notices, and list it under third-party licenses
 - provide the source for the exact version shipped, best by mirroring its tag
@@ -91,11 +105,9 @@ Mozilla enables upstream.
 
 ## Next steps for 2a
 
-1. Pin a version and SHA-256 in the repo. Fetch and verify the XPI while packaging; do
-   not commit the binary.
-2. Copy it to `distribution/extensions/` in the packaged app, with the license files.
-3. On a new profile, check that it is enabled without a prompt
-   (`extensions.autoDisableScopes` is `15`), updates from addons.mozilla.org, and stays
-   gone after removal.
-4. Compare memory and page load with and without it, and test site breakage with ETP
+1. Finish the licensing items above.
+2. Decide whether to keep the policy, given what it costs.
+3. Repeat the restart check on the full compile build, packaged and unpackaged.
+4. Check that updates from addons.mozilla.org arrive.
+5. Compare memory and page load with and without it, and test site breakage with ETP
    Strict on at the same time.

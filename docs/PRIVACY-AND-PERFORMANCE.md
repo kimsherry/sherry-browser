@@ -47,7 +47,7 @@ The optional local Tor proxy is described in [`TOR-MODE.md`](TOR-MODE.md).
 ## 3. Two-Stage Ad-Blocking Roadmap
 
 1. **Stage 1 (Active now)**: Built-in **ETP Strict** (native C++ engine, minimal RAM overhead).
-2. **Stage 2 (Next / Packaging)**: Evaluate bundling **uBlock Origin** via `distribution/extensions/` (best compatibility & YouTube ad blocking) vs embedding Rust `adblock-rust`.
+2. **Stage 2 (Integrated)**: The signed **uBlock Origin** XPI is bundled via `distribution/extensions/`. See [ADBLOCK-BUNDLE.md](ADBLOCK-BUNDLE.md).
 
 ## 4. Initial Memory Observation (macOS Artifact Build)
 
