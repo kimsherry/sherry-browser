@@ -26,10 +26,17 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 
 # 4) 부트스트랩 및 빌드
 cd .engine/firefox
-./mach bootstrap --application-choice="Firefox for Desktop Artifact Mode"
+./mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
 ./mach build
 ./mach run
 ```
+
+### Artifact Build의 제약
+
+- 실행 파일은 Mozilla가 미리 컴파일한 것이라 이름이 `firefox`로 고정됩니다. 그래서 `mozconfig.base`에서 `--with-app-name=firefox`를 씁니다.
+- 실행 파일에 컴파일된 앱 이름도 `Firefox`입니다. `--with-app-basename`은 전체 컴파일 빌드에서만 반영됩니다.
+- 따라서 `.app`을 직접 열면 설치된 Firefox와 같은 프로필 폴더를 씁니다. **`./mach run`(objdir 안의 전용 프로필)이나 `--profile <경로>`로만 실행하세요.**
+- 전체 컴파일 빌드로 바꿀 때는 `--enable-artifact-builds`를 끄고 `--with-app-name=sherry-browser`로 바꾼 뒤, `mozconfig.macos`의 `--enable-macos-target` 주석을 해제합니다.
 
 ## 3. 빠른 CSS 프리뷰 (전체 빌드 전)
 
