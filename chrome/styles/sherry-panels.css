@@ -22,6 +22,13 @@ panel[type="arrow"] {
   --promo-border-radius: var(--sherry-radius-regular) !important;
 }
 
+/* The app menu and account panel sync promos show a fox; use the sync glyph */
+.fxa-menu-sign-in-promo-image {
+  content: url("chrome://browser/skin/sync.svg") !important;
+  -moz-context-properties: fill;
+  fill: var(--mono-text);
+}
+
 /* Gecko draws this separator with an accent gradient */
 .PanelUI-subView toolbarseparator.proton-zap::before {
   border-image: none !important;

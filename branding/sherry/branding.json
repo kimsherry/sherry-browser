@@ -1,6 +1,6 @@
 {
   "appName": "sherry-browser",
-  "displayName": "Sherry Browser",
+  "displayName": "Sherry",
   "vendor": "Sherry",
   "channel": "release",
   "engine": "gecko",

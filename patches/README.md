@@ -55,7 +55,7 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 
 ### 앱 메뉴 Sync 배너의 여우 아이콘
 
-- 앱 메뉴(`#appMenu-fxa-sign-in-promo`)와 계정 패널(`#PanelUI-fxa-menu-sign-in-promo`)이 같은 `browser/base/content/kit-signed-out.svg`를 씁니다. 이 파일을 모노크롬 아이콘으로 교체하면 둘 다 바뀝니다.
+- 앱 메뉴(`#appMenu-fxa-sign-in-promo`)와 계정 패널(`#PanelUI-fxa-menu-sign-in-promo`)의 여우 그림은 `sherry-panels.css`가 모노크롬 `sync.svg`로 바꿉니다. 패치는 필요 없습니다.
 - 계정 버튼에는 여우 변형(`browser/themes/shared/fxa/avatar-fox.svg`, `avatar-fox-circle.svg`)도 있습니다. `fxa-avatar-icon-variant` 속성이 있을 때만 나타납니다.
 - 기본 브라우저 안내는 `browser/components/asrouter/content/assets/fox-with-checkmark.svg`를 씁니다.
 
@@ -65,14 +65,12 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - 문구는 `toolkit/locales/en-US/toolkit/branding/brandings.ftl`의 `-firefox-suggest-brand-name`입니다. 다른 언어는 언어별 l10n 저장소에서 따로 바꿔야 합니다(한국어: "Firefox 제안").
 - 권장: `UrlbarView.mjs`에서 이 그룹의 라벨만 제거합니다. `browser.urlbar.groupLabels.enabled=false`는 간단하지만 검색 제안 등 다른 그룹의 라벨까지 숨깁니다.
 
-### 앱 이름과 아이콘
+### 앱 아이콘과 로고
 
-오버레이 스크립트는 `browser/branding/unofficial`을 복사한 뒤 `branding/sherry/`를 덮어씁니다. 아래 파일을 추가하기 전까지 앱은 "Nightly" 이름과 아이콘으로 표시됩니다.
+오버레이 스크립트는 `browser/branding/unofficial`을 복사한 뒤 `branding/sherry/`를 덮어씁니다. 이름은 `configure.sh`와 `locales/en-US/`에서 "Sherry"로 바꿨습니다. 아래 파일을 추가하기 전까지 아이콘과 로고, Windows 설치 프로그램은 Nightly 것을 씁니다.
 
 | `branding/sherry/`에 추가할 파일 | 내용 |
 | :--- | :--- |
-| `configure.sh` | `MOZ_APP_DISPLAYNAME`, `MOZ_MACBUNDLE_ID` |
-| `locales/en-US/brand.ftl`, `brand.properties` | 앱 이름, 제작사, 상표 문구 |
 | `firefox.icns`, `document.icns`, `disk.icns`, `Assets.car` | macOS 아이콘 |
 | `firefox.ico`, `firefox64.ico`, `document.ico`, `VisualElements_*.png`, `msix/` | Windows 아이콘 |
 | `default16.png` ~ `default256.png` | Linux 및 `chrome://branding` 아이콘 |

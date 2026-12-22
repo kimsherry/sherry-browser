@@ -1,5 +1,7 @@
 # Sherry Browser
 
+> 앱에 표시되는 이름은 **Sherry**입니다. "Sherry Browser"는 프로젝트 이름으로만 씁니다.
+
 **Gecko(Firefox Release) 엔진 기반 크로스 플랫폼 웹 브라우저**  
 디자인 시스템: [`TheTechclip/UIKit`](https://github.com/TheTechclip/UIKit) (`@musecat/uikit` v0.3.3, MIT) 기반 토큰·스타일 독립 추출.
 

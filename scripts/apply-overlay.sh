@@ -74,8 +74,8 @@ fi
 echo "target: $target"
 echo "os:     $os"
 
-# branding/sherry only holds what Sherry changes. Everything else a branding
-# directory needs (moz.build, icons, locales) starts as a copy of unofficial.
+# branding/sherry only holds what Sherry changes: names (configure.sh, locales) and
+# prefs. The rest (moz.build, icons, installer) starts as a copy of unofficial.
 echo "branding:"
 unofficial="$target/browser/branding/unofficial"
 if [ ! -f "$target/browser/branding/sherry/moz.build" ]; then

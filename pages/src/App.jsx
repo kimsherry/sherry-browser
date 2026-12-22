@@ -226,7 +226,7 @@ export default function App() {
                   </div>
                   <div className="card-value">{activeTab.title}</div>
                   <div className="card-meta">
-                    실제 Sherry Browser 빌드 시 이 영역을 Gecko 엔진이 렌더링합니다.
+                    실제 Sherry 빌드 시 이 영역을 Gecko 엔진이 렌더링합니다.
                   </div>
                   <div style={{ marginTop: 8 }}>
                     <button
