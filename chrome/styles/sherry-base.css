@@ -67,16 +67,40 @@
   padding: var(--sherry-gap-sm) var(--sherry-gap-md) !important;
 }
 
+/* Keep macOS traffic lights cleanly separated from the sidebar toggle pill */
+@media (-moz-platform: macos) {
+  :root[data-sherry-tab-layout="vertical"] #nav-bar .titlebar-buttonbox-container {
+    margin-inline-end: var(--sherry-gap-md) !important;
+  }
+}
+
 #nav-bar :is(#sidebar-button, #back-button, #forward-button, #stop-reload-button, #nav-bar-overflow-button, #PanelUI-button),
 #nav-bar #stop-reload-button + #home-button,
 #urlbar-container ~ :is(toolbarbutton, toolbaritem):not(#search-container) {
   box-sizing: border-box;
   height: var(--sherry-pill-height);
   align-items: center;
+  margin-inline: 0 !important;
   border: 0 solid var(--mono-border) !important;
   border-block-width: var(--sherry-border-width-regular) !important;
+  border-inline-width: 0 !important;
+  border-radius: 0 !important;
   background-color: var(--mono-glass) !important;
   backdrop-filter: var(--sherry-backdrop-blur);
+}
+
+/* Remove inner borders/separators around extension buttons (e.g. uBlock Origin) inside the right pill */
+#urlbar-container ~ toolbaritem:not(#search-container) > toolbarbutton,
+#urlbar-container ~ .unified-extensions-item .unified-extensions-item-action-button {
+  border: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#urlbar-container ~ toolbaritem:not(#search-container)::before,
+#urlbar-container ~ toolbaritem:not(#search-container)::after,
+#urlbar-container ~ toolbarseparator {
+  display: none !important;
 }
 
 /* Leading slices */
