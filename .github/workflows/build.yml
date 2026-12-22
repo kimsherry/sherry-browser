@@ -1,0 +1,93 @@
+name: Build Sherry Browser
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build mode"
+        required: true
+        default: "artifact"
+        type: choice
+        options:
+          - artifact
+          - full
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os_name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os_name: macos
+            runner: macos-15
+            artifact_pattern: ".engine/firefox/obj-sherry-macos/dist/sherry-*.dmg"
+          - os_name: linux
+            runner: ubuntu-24.04
+            artifact_pattern: ".engine/firefox/obj-sherry-linux/dist/sherry-*.tar.xz"
+          - os_name: windows
+            runner: windows-2022
+            artifact_pattern: ".engine/firefox/obj-sherry-win64/dist/install/sea/*.exe"
+
+    steps:
+      - name: Checkout sherry-browser
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Build Start Page (pages/)
+        working-directory: pages
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Fetch signed uBlock Origin XPI
+        shell: bash
+        run: ./scripts/fetch-ublock.sh
+
+      - name: Checkout Firefox 162.0.2 Release
+        shell: bash
+        run: |
+          git clone --depth 1 --branch FIREFOX_162_0_2_RELEASE \
+            https://github.com/mozilla-firefox/firefox.git .engine/firefox
+
+      - name: Apply Sherry overlay & patches
+        shell: bash
+        run: |
+          ./scripts/apply-overlay.sh .engine/firefox
+          if [ "${{ matrix.os_name }}" = "macos" ] && [ "${{ inputs.mode }}" = "full" ]; then
+            cp build/mozconfig.full.macos .engine/firefox/mozconfig
+          fi
+          git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
+
+      - name: Bootstrap Firefox toolchain
+        shell: bash
+        working-directory: .engine/firefox
+        run: |
+          if [ "${{ inputs.mode }}" = "full" ]; then
+            ./mach --no-interactive bootstrap --application-choice="Firefox for Desktop"
+          else
+            ./mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
+          fi
+
+      - name: Build & package
+        shell: bash
+        working-directory: .engine/firefox
+        run: |
+          ./mach build
+          ./mach package
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherry-${{ matrix.os_name }}-${{ inputs.mode || 'release' }}
+          path: ${{ matrix.artifact_pattern }}
+          if-no-files-found: warn
