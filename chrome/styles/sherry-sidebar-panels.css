@@ -172,6 +172,54 @@
   }
 }
 
+/* Expanded launcher: every icon on one row under a hairline. Gecko wraps the row in
+ * reverse, which leaves the settings gear alone on a line above the tools. Icons that
+ * do not fit go to Gecko's overflow menu. */
+@media -moz-pref("sidebar.verticalTabs") {
+  :host([expanded]) .wrapper > .buttons-wrapper {
+    /* Gecko restores a dragged height here, and one row has nothing to resize */
+    height: auto !important;
+    min-height: 0;
+    margin-inline: var(--tab-margin-inline-inner);
+    border-block-start: 1px solid var(--mono-border);
+    /* Same as the panel's padding below the row */
+    padding-block-start: var(--tab-margin-inline-inner);
+  }
+
+  :host([expanded]) .wrapper > #sidebar-tools-and-extensions-splitter {
+    display: none;
+  }
+
+  :host([expanded]) .buttons-wrapper > .tools-and-extensions.actions-list {
+    margin-block: 0;
+    padding: 0;
+
+    &[orientation="horizontal"] {
+      flex: 1;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0;
+
+      /* On a narrow sidebar the hit areas give way before an icon gets clipped */
+      > moz-button {
+        flex: 0 1 var(--button-size-icon);
+        min-width: 28px;
+
+        &::part(button) {
+          width: 100%;
+        }
+      }
+    }
+
+    > moz-button {
+      --button-outer-padding-inline: 0px;
+      --button-outer-padding-inline-end: 0px;
+      --button-outer-padding-block-start: 0px;
+      --button-outer-padding-block-end: 0px;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .customize-group > moz-checkbox,
   .customize-group .extension-item,

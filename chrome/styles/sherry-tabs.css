@@ -112,3 +112,26 @@
   font-size: 13px;
   font-weight: 500;
 }
+
+/* New Tab is an outlined pill on the same box as a tab. The collapsed rail keeps the bare icon. */
+:root[data-sherry-tab-layout="vertical"] #tabbrowser-tabs[expanded] :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
+  box-sizing: border-box;
+  border: var(--sherry-border-width-regular) dashed var(--mono-border) !important;
+  /* Less the border, so the plus lines up with the favicons */
+  padding-inline: calc(
+    var(--tab-padding-inline) - var(--tab-margin-inline-inner) - var(--sherry-border-width-regular)
+  ) !important;
+  transition:
+    var(--transition-paint),
+    transform var(--transition-press-duration) var(--sherry-enter-easing) !important;
+
+  &:hover {
+    border-style: solid !important;
+    background-color: var(--mono-glass-hover) !important;
+  }
+
+  &:hover:active {
+    background-color: var(--mono-glass-active) !important;
+    transform: scale(0.96);
+  }
+}
