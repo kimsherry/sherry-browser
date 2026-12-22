@@ -1,0 +1,22 @@
+Require macOS 13 in Info.plist
+
+LSMinimumSystemVersion is hardcoded to 10.15.0, but Sherry is compiled with
+--enable-macos-target=13.0 and does not support older systems. With the right value
+macOS shows its "requires macOS 13.0" message instead of launching the app.
+Keep it in sync with build/mozconfig.full.macos.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/app/macbuild/Contents/Info.plist.in b/browser/app/macbuild/Contents/Info.plist.in
+index 32f717fb38898c0bc2c2de500ef576677cec60b0..d52d398f26e5f4f1825d4dcc73b9d95e90e50ae3 100644
+--- a/browser/app/macbuild/Contents/Info.plist.in
++++ b/browser/app/macbuild/Contents/Info.plist.in
+@@ -255,7 +255,7 @@
+ 	<key>LSFileQuarantineEnabled</key>
+ 	<true/>
+ 	<key>LSMinimumSystemVersion</key>
+-	<string>10.15.0</string>
++	<string>13.0</string>
+   <key>NSSupportsAutomaticGraphicsSwitching</key>
+   <true/>
+   <key>NSRequiresAquaSystemAppearance</key>

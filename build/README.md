@@ -86,7 +86,7 @@ cd .engine/firefox
 ./mach run
 ```
 
-- Full Compile Build로 전환할 때는 `mozconfig.base`에서 `--enable-artifact-builds`를 제거하고 `--with-app-name=sherry`, `--with-distribution-id=app.sherry.browser`를 지정합니다.
+- Full Compile Build로 전환할 때는 `mozconfig.base`에서 `--enable-artifact-builds`를 제거하고 `--with-app-name=sherry`, `--with-distribution-id=app.sherry`를 지정합니다.
 - 패키징: `./mach package` (ZIP 아카이브 / 설치 프로그램 생성). Windows용 `.ico`와 `branding.nsi` 문구는 배포 전 추가 교체가 필요합니다.
 
 ---

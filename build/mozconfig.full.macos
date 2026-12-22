@@ -13,8 +13,8 @@ ac_add_options --with-app-name=sherry
 ac_add_options --with-app-basename=Sherry
 ac_add_options --with-branding=browser/branding/sherry
 # Prefix only: configure appends MOZ_MACBUNDLE_ID from branding/sherry/configure.sh,
-# so the bundle ID is app.sherry.browser.sherry.
-ac_add_options --with-distribution-id=app.sherry.browser
+# so the bundle ID is app.sherry.browser.
+ac_add_options --with-distribution-id=app.sherry
 
 ac_add_options --enable-optimize
 ac_add_options --disable-debug

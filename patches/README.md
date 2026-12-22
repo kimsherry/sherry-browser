@@ -24,7 +24,9 @@
 | `0009-sherry-feature-names.patch` | `toolkit/locales/en-US/toolkit/branding/brandings.ftl` | Labs, Suggest, Home, View의 "Firefox"를 "Sherry"로 변경(영어) |
 | | `toolkit/components/extensions/Extension.sys.mjs`, `browser/base/jar.mn` | 한국어 언어팩보다 `chrome/l10n/ko/`의 `brandings.ftl`을 우선 적용 |
 | `0010-package-distribution.patch` | `browser/installer/package-manifest.in` | `mach package`에 `distribution/`(정책, uBlock Origin) 포함 |
+| | `browser/base/jar.mn` | `0007`의 `brand.ftl` 항목을 별도 섹션으로 분리해 `mach package`의 en-US 언어팩 단계 오류(`Unknown type browser`) 해결 |
 | `0011-sherry-app-vendor.patch` | `browser/moz.configure` | `application.ini`의 `Vendor`를 `Sherry`로 변경 |
+| `0012-macos-min-version-13.patch` | `browser/app/macbuild/Contents/Info.plist.in` | `LSMinimumSystemVersion`을 `13.0`으로 변경. `--enable-macos-target`과 맞춰 유지 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 
@@ -41,7 +43,7 @@ scripts/apply-overlay.sh
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ```
 
-- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`, `0002`, `0005`, `0007`, `0008`, `0009`는 모두 `jar.mn`을 고치므로 번호가 큰 것부터 되돌립니다.
+- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`, `0002`, `0005`, `0007`, `0008`, `0009`, `0010`은 모두 `jar.mn`을 고치므로 번호가 큰 것부터 되돌립니다.
 - `pages/`만 고쳤다면 `bun run build` → `scripts/apply-overlay.sh` → `./mach build` 순서로 반영합니다. 패치는 다시 적용하지 않습니다.
 - 오버레이는 여러 번 실행해도 되지만 패치는 한 번만 적용합니다.
 - 새 Firefox 버전에서 충돌하면 체크아웃에서 해결한 뒤 `git diff --full-index HEAD -- <수정 파일>`로 diff를 다시 만들고, 패치 머리말의 기준 버전을 갱신합니다.
