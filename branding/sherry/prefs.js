@@ -37,3 +37,37 @@ pref("browser.newtabpage.activity-stream.telemetry.privatePing.enabled", false);
 /* Mozilla-run remote experiments off */
 pref("app.normandy.enabled", false);
 pref("app.shield.optoutstudies.enabled", false);
+pref("nimbus.rollouts.enabled", false);
+
+/* Memory: unload background tabs when the system runs low. Firefox leaves this off
+ * on Linux, and on macOS Release builds the response mask is 0, which ignores the
+ * memory pressure signal even with unloading on. 3 = unload tabs + trim caches. */
+pref("browser.tabs.unloadOnLowMemory", true);
+pref("browser.lowMemoryResponseMask", 3); // read on macOS only
+
+/* Back/forward entries kept per tab (Firefox: 50) */
+pref("browser.sessionhistory.max_entries", 15);
+
+/* No speculative traffic for links nobody clicked */
+pref("network.prefetch-next", false);
+pref("network.dns.disablePrefetch", true);
+
+/* Activity Stream keeps running behind Sherry's Start Page. Despite its name, the
+ * testing pref works in release builds: it leaves only the feeds for prefs and top
+ * sites, which the address bar uses. The rest keeps ads off if a feed comes back. */
+pref("browser.newtabpage.activity-stream.testing.shouldInitializeFeeds", false);
+pref("browser.newtabpage.activity-stream.showSponsored", false);
+pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
+pref("browser.newtabpage.activity-stream.unifiedAds.endpoint", ""); // MARS, ads.mozilla.org
+
+/* Tracking protection: Strict. It turns on fingerprinting protection, social
+ * tracker blocking and query stripping by itself. Do not add those here: Standard
+ * resets them to their defaults, so it could no longer turn them off.
+ * Sticky, and applied to new profiles by patches/0003-default-etp-strict.patch. */
+sticky_pref("browser.contentblocking.category", "strict");
+/* Otherwise new profiles are migrated as old Strict users, which turns off the
+ * exceptions that keep major sites working */
+pref("privacy.trackingprotection.allow_list.hasMigratedCategoryPrefs", true);
+
+/* Tell sites not to sell or share data (Sec-GPC header) */
+pref("privacy.globalprivacycontrol.enabled", true);

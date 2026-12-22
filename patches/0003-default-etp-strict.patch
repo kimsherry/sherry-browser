@@ -1,0 +1,34 @@
+Start new profiles in ETP Strict
+
+browser.contentblocking.category only works as a user value, so setting it in
+branding/sherry/pref/firefox-branding.js is not enough. On first start this
+stores the branding default as the user value and applies its prefs, the same
+way as picking the category in Settings. Later choices are left alone.
+
+The branding default has to be a sticky_pref. Otherwise a user value equal to the
+default is dropped.
+
+Independent of 0001 and 0002. Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/components/protections/ContentBlockingPrefs.sys.mjs b/browser/components/protections/ContentBlockingPrefs.sys.mjs
+index 4b709b747631e586e5516b06532b20bcdb08effd..3110fa14c8921d215844069ce3943ae7cb99fdc9 100644
+--- a/browser/components/protections/ContentBlockingPrefs.sys.mjs
++++ b/browser/components/protections/ContentBlockingPrefs.sys.mjs
+@@ -517,6 +517,17 @@ export let ContentBlockingPrefs = {
+   },
+ 
+   init() {
++    // Sherry's default category. A default value alone does nothing: the prefs
++    // only follow a user value, and matchCBCategory() would store "standard".
++    if (!Services.prefs.prefHasUserValue(this.PREF_CB_CATEGORY)) {
++      Services.prefs.setStringPref(
++        this.PREF_CB_CATEGORY,
++        Services.prefs.getStringPref(this.PREF_CB_CATEGORY, "standard")
++      );
++      this.setPrefExpectations();
++      this.updateCBCategory(false);
++    }
++
+     this.setPrefExpectationsAndUpdate();
+     this.matchCBCategory();
+ 

@@ -30,7 +30,8 @@ sherry-browser/
 ├── scripts/
 │   └── apply-overlay.sh      # 브랜딩·크롬·페이지·mozconfig를 체크아웃에 복사
 ├── docs/
-│   └── ARCHITECTURE.md       # 아키텍처 및 로드맵 요약
+│   ├── ARCHITECTURE.md       # 아키텍처 및 로드맵 요약
+│   └── PRIVACY-AND-PERFORMANCE.md  # 기본 보호·절약 설정, 광고 차단 로드맵, 메모리 실측
 └── LICENSE
 ```
 

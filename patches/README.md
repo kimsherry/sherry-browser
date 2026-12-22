@@ -11,6 +11,7 @@
 | | `browser/components/newtab/AboutNewTabRedirector.sys.mjs` | `about:newtab`과 `about:home`을 Sherry 시작 페이지로 연결하고 Activity Stream 스크립트 주입을 중단 |
 | | `browser/actors/AboutNewTabParent.sys.mjs` | 최근 7일 차단 수 조회, `about:protections` 열기 |
 | | `toolkit/modules/RemotePageAccessManager.sys.mjs`, `AsyncPrefs.sys.mjs` | 시작 페이지에 pref 3개의 읽기·쓰기 허용 |
+| `0003-default-etp-strict.patch` | `browser/components/protections/ContentBlockingPrefs.sys.mjs` | 새 프로필의 추적 방지를 엄격(Strict)으로 시작 |
 
 기준 버전은 `FIREFOX_162_0_2_RELEASE`입니다.
 
@@ -27,7 +28,7 @@ scripts/apply-overlay.sh
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ```
 
-- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. 둘 다 `jar.mn`을 고치므로 `0002`를 먼저 되돌립니다.
+- 되돌리기: `git -C .engine/firefox apply -R "$PWD"/patches/<패치>`. `0001`과 `0002`는 둘 다 `jar.mn`을 고치므로 `0002`를 먼저 되돌립니다.
 - `pages/`만 고쳤다면 `bun run build` → `scripts/apply-overlay.sh` → `./mach build` 순서로 반영합니다. 패치는 다시 적용하지 않습니다.
 - 오버레이는 여러 번 실행해도 되지만 패치는 한 번만 적용합니다.
 - 새 Firefox 버전에서 충돌하면 체크아웃에서 해결한 뒤 `git diff --full-index HEAD -- <수정 파일>`로 diff를 다시 만들고, 패치 머리말의 기준 버전을 갱신합니다.
@@ -46,7 +47,7 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - **CSP**: 스크립트·스타일·이미지는 `chrome:`만 허용합니다. Vite가 붙이는 `crossorigin` 속성은 Gecko가 `chrome://` 스타일시트를 차단하게 만들므로 빌드에서 제거합니다.
 - **권한**: 페이지는 `privilegedabout` 프로세스의 비특권 문서입니다. `RPM*` 함수로 `sherry.theme`, `sherry.blur.enabled`, `sidebar.verticalTabs`만 읽고 쓸 수 있습니다.
 - **시작 캐시**: `browser.startup.homepage.abouthome_cache.enabled`는 `false`여야 합니다. 켜면 `about:home`이 캐시된 Mozilla 페이지로 열립니다.
-- **남은 작업**: Activity Stream은 화면에만 나오지 않을 뿐 백그라운드에서 계속 실행되며, 상단 사이트 피드가 Mozilla 광고 서버(MARS)에 요청을 보냅니다.
+- **Activity Stream**: 백그라운드에서 계속 실행되지만 pref로 설정·상단 사이트 피드만 남기고, Mozilla 광고 서버(MARS) 요청을 껐습니다. [`docs/PRIVACY-AND-PERFORMANCE.md`](../docs/PRIVACY-AND-PERFORMANCE.md)를 참고하세요.
 
 ## 2. 남은 브랜딩 정리
 
