@@ -109,6 +109,12 @@
     transform var(--transition-press-duration) ease;
 
   --sherry-press-scale: scale(0.94);
+
+  /* Entrances animate transform and opacity only */
+  --sherry-enter-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --sherry-enter-panel-duration: 150ms;
+  --sherry-enter-sidebar-duration: 200ms;
+  --sherry-enter-urlbar-duration: 140ms;
 }
 
 /* Light Mode (White) */
@@ -161,5 +167,8 @@
   :root {
     --transition-paint-duration: 0ms;
     --transition-press-duration: 0ms;
+    --sherry-enter-panel-duration: 0ms;
+    --sherry-enter-sidebar-duration: 0ms;
+    --sherry-enter-urlbar-duration: 0ms;
   }
 }

@@ -81,3 +81,8 @@
   color: var(--mono-text-secondary) !important;
   opacity: 1 !important;
 }
+
+/* Results fade in once per opening: the view stays displayed while typing */
+#urlbar > .urlbarView {
+  animation: sherry-fade-in var(--sherry-enter-urlbar-duration) var(--sherry-enter-easing);
+}

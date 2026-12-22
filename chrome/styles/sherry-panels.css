@@ -40,6 +40,38 @@ panel[type="arrow"]:is([side="top"], [side="bottom"]):not([id$="-preview-panel"]
   margin-block: calc(8px + var(--sherry-gap-xs) - var(--panel-box-shadow-margin)) !important;
 }
 
+/* Gecko already animates arrow panels and holds popupshown until its transition ends,
+ * so this only retunes that motion. A second animation on the panel would fight it. */
+panel[type="arrow"]:is([side="top"], [side="bottom"]) {
+  --panel-motion-duration-enter: var(--sherry-enter-panel-duration) !important;
+  --panel-motion-duration-fade: var(--sherry-enter-panel-duration) !important;
+  --panel-motion-easing: var(--sherry-enter-easing) !important;
+  --panel-motion-scale: 0.985 !important;
+  --panel-motion-translate-y: -4px !important;
+  --panel-animation-origin-x: 50% !important;
+  /* Gecko drops the slide on macOS */
+  --panel-animation-direction-y: 1 !important;
+}
+
+panel[type="arrow"][side="bottom"] {
+  --panel-animation-direction-y: -1 !important;
+}
+
+@keyframes sherry-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fading the window itself loses its native shadow on macOS (bug 1672091), so there
+ * the content fades in on the opaque surface. Without a fill mode it always ends at
+ * its own opacity. */
+@media (-moz-platform: macos) and (-moz-mac-big-sur-theme) {
+  panel[type="arrow"][side="top"][animate="open"] > * {
+    animation: sherry-fade-in var(--sherry-enter-panel-duration) var(--sherry-enter-easing);
+  }
+}
+
 /* Tab previews anchor to the tab itself. Vertical tabs open them alongside: no gap. */
 :root[data-sherry-tab-layout="horizontal"] panel[id$="-preview-panel"] {
   margin-block: calc(8px - var(--panel-box-shadow-margin)) !important;
@@ -105,6 +137,39 @@ menupopup {
   border-end-start-radius: var(--sidebar-box-start-start-radius);
   border-end-end-radius: var(--sidebar-box-start-end-radius);
   overflow: clip;
+}
+
+/* Entrance. Toggling a panel runs inside a Gecko view transition, which slides a
+ * snapshot of the page instead of reflowing it, so there the panel's snapshot is what
+ * animates. Menus and the panel switcher show the box directly. */
+:root {
+  --sherry-sidebar-enter-opacity: 0.6;
+  --sherry-sidebar-enter-x: -8px;
+  --sidebar-panel-motion-duration-enter: var(--sherry-enter-sidebar-duration) !important;
+  --sidebar-motion-easing: var(--sherry-enter-easing) !important;
+}
+
+/* Docked to the right edge */
+:root:is([sidebar-positionend]:dir(ltr), :not([sidebar-positionend]):dir(rtl)) {
+  --sherry-sidebar-enter-x: 8px;
+}
+
+@keyframes sherry-sidebar-enter {
+  from {
+    opacity: var(--sherry-sidebar-enter-opacity);
+    transform: translateX(var(--sherry-sidebar-enter-x));
+  }
+}
+
+#sidebar-box,
+:root:active-view-transition-type(panel-open)::view-transition-new(sidebar-box) {
+  animation: sherry-sidebar-enter var(--sherry-enter-sidebar-duration) var(--sherry-enter-easing) !important;
+}
+
+/* Still runs, but as a no-op: removing it would replay it after the view transition */
+:root:active-view-transition #sidebar-box {
+  --sherry-sidebar-enter-opacity: 1;
+  --sherry-sidebar-enter-x: 0px;
 }
 
 #sidebar-panel-header {

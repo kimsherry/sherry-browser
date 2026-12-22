@@ -596,6 +596,13 @@ input {
   transform: scale(0.94);
 }
 
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 .favorite-dialog {
   width: 320px;
   max-width: calc(100vw - 32px);
@@ -605,6 +612,7 @@ input {
   background: var(--mono-popover);
   color: var(--mono-text);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+  animation: dialog-enter 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .favorite-dialog::backdrop {
@@ -689,13 +697,14 @@ input {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-card:hover {
   background: var(--mono-glass-strong);
   border-color: var(--mono-border-strong);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .card-top {
@@ -756,6 +765,13 @@ input {
   transform: scale(0.96);
 }
 
+@keyframes popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
 .customize-popover {
   position: absolute;
   right: 22px;
@@ -767,6 +783,8 @@ input {
   border: 1px solid var(--mono-border-strong);
   background: var(--mono-popover);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+  transform-origin: bottom right;
+  animation: popover-enter 160ms cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
   gap: 14px;

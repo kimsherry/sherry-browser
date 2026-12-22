@@ -156,6 +156,20 @@
       --button-icon-fill: var(--mono-text);
     }
   }
+
+  /* Press feedback. The durations are 0ms under reduced motion, see uikit-tokens.css */
+  .actions-list > moz-button[view] {
+    &::part(button) {
+      transition:
+        transform var(--transition-press-duration) var(--sherry-enter-easing),
+        opacity var(--transition-press-duration) var(--sherry-enter-easing);
+    }
+
+    &:active::part(button) {
+      opacity: 0.85;
+      transform: scale(0.96);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
