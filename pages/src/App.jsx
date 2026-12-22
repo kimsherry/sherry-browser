@@ -212,8 +212,6 @@ export default function App() {
                 onOpenPrivacyReport={() =>
                   openOrFocus({ url: "about:protections", name: "Privacy Report", icon: "shield" })
                 }
-                onAddFavorite={addNewTab}
-                onCustomize={() => setShowCustomize(true)}
               />
             ) : (
               <section className="page-placeholder">

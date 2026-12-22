@@ -7,6 +7,7 @@ import { SHERRY_DEFAULT_PREFS } from "@chrome/scripts/sherry-prefs.mjs";
 
 const PREF_THEME = "sherry.theme";
 const PREF_BLUR = "sherry.blur.enabled";
+const PREF_FAVORITES = "sherry.favorites";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
 
 const hasBridge = typeof window.RPMSetPref === "function";
@@ -32,6 +33,20 @@ export async function writePref(key, value) {
   if (key === "theme") await window.RPMSetPref(PREF_THEME, value);
   if (key === "blurEnabled") await window.RPMSetPref(PREF_BLUR, value);
   if (key === "tabLayout") await window.RPMSetPref(PREF_VERTICAL_TABS, value === "vertical");
+}
+
+/**
+ * Favorites as JSON, empty when there are none. Gecko has no localStorage on about:
+ * pages, so Firefox keeps them in a pref, which about:home and about:newtab share.
+ */
+export function readFavoritesJson() {
+  if (hasBridge) return window.RPMGetStringPref(PREF_FAVORITES);
+  return localStorage.getItem(PREF_FAVORITES) ?? "";
+}
+
+export async function writeFavoritesJson(json) {
+  if (hasBridge) await window.RPMSetPref(PREF_FAVORITES, json);
+  else localStorage.setItem(PREF_FAVORITES, json);
 }
 
 export async function fetchTrackersBlocked() {

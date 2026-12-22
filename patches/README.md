@@ -45,7 +45,7 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - **진입점**: `pages/newtab.html`이 Firefox용, `pages/index.html`이 브라우저 셸 미리보기용입니다. 둘 다 `src/main.jsx`를 쓰고, `about:`·`chrome:`·`resource:` 주소이거나 `?embedded=1`이면 시작 페이지만 렌더링합니다.
 - **경로**: 문서 주소가 `about:newtab`이라 상대 경로를 해석할 수 없습니다. `newtab.html`의 `<base>`가 `chrome://browser/content/sherry/newtab/`을 가리킵니다.
 - **CSP**: 스크립트·스타일·이미지는 `chrome:`만 허용합니다. Vite가 붙이는 `crossorigin` 속성은 Gecko가 `chrome://` 스타일시트를 차단하게 만들므로 빌드에서 제거합니다.
-- **권한**: 페이지는 `privilegedabout` 프로세스의 비특권 문서입니다. `RPM*` 함수로 `sherry.theme`, `sherry.blur.enabled`, `sidebar.verticalTabs`만 읽고 쓸 수 있습니다.
+- **권한**: 페이지는 `privilegedabout` 프로세스의 비특권 문서입니다. `RPM*` 함수로 `sherry.theme`, `sherry.blur.enabled`, `sherry.favorites`, `sidebar.verticalTabs`만 읽고 쓸 수 있습니다.
 - **시작 캐시**: `browser.startup.homepage.abouthome_cache.enabled`는 `false`여야 합니다. 켜면 `about:home`이 캐시된 Mozilla 페이지로 열립니다.
 - **Activity Stream**: 백그라운드에서 계속 실행되지만 pref로 설정·상단 사이트 피드만 남기고, Mozilla 광고 서버(MARS) 요청을 껐습니다. [`docs/PRIVACY-AND-PERFORMANCE.md`](../docs/PRIVACY-AND-PERFORMANCE.md)를 참고하세요.
 

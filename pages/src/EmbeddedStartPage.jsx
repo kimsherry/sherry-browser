@@ -38,11 +38,7 @@ export default function EmbeddedStartPage() {
     <div className="embedded">
       <Backdrop />
       <main className="viewport">
-        <StartPage
-          trackersBlocked={trackersBlocked}
-          onOpenPrivacyReport={openPrivacyReport}
-          onCustomize={() => setShowCustomize(true)}
-        />
+        <StartPage trackersBlocked={trackersBlocked} onOpenPrivacyReport={openPrivacyReport} />
       </main>
       <CustomizeStartPage
         open={showCustomize}

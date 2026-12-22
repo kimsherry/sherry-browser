@@ -194,6 +194,7 @@ input {
 :root[data-sherry-blur="true"] .glass-card,
 :root[data-sherry-blur="true"] .customize-fab,
 :root[data-sherry-blur="true"] .customize-popover,
+:root[data-sherry-blur="true"] .favorite-dialog,
 :root[data-sherry-blur="true"] .sidebar {
   backdrop-filter: blur(26px) saturate(140%);
   -webkit-backdrop-filter: blur(26px) saturate(140%);
@@ -504,11 +505,6 @@ input {
   gap: 14px;
 }
 
-/* Embedded pages have no "Add Favorite" tile */
-.embedded .favorites-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
 .fav-item {
   display: flex;
   flex-direction: column;
@@ -564,6 +560,121 @@ input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fav-letter {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Edit mode: the tile opens the dialog, the badge removes it */
+.fav-cell {
+  position: relative;
+  min-width: 0;
+}
+
+.fav-cell .fav-item {
+  width: 100%;
+}
+
+.fav-remove {
+  position: absolute;
+  top: -8px;
+  left: calc(50% + 20px);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--mono-border-strong);
+  background: var(--mono-popover);
+  color: var(--mono-text);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+
+.fav-remove:hover {
+  background: var(--mono-accent);
+  color: var(--mono-accent-fg);
+}
+
+.fav-remove:active {
+  transform: scale(0.94);
+}
+
+.favorite-dialog {
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border-radius: 20px;
+  border: 1px solid var(--mono-border-strong);
+  background: var(--mono-popover);
+  color: var(--mono-text);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+}
+
+.favorite-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.favorite-form {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.favorite-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mono-text-secondary);
+}
+
+.favorite-field input {
+  height: 40px;
+  padding-inline: 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--mono-border);
+  background: var(--mono-glass);
+  color: var(--mono-text);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.favorite-field input::placeholder {
+  color: var(--mono-text-muted);
+  opacity: 1;
+}
+
+.favorite-field input[aria-invalid="true"] {
+  border-color: var(--mono-text);
+}
+
+.favorite-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mono-text);
+}
+
+.favorite-error:empty {
+  display: none;
+}
+
+.favorite-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.subtle-pill.primary,
+.subtle-pill.primary:hover {
+  border-color: var(--mono-accent);
+  background: var(--mono-accent);
+  color: var(--mono-accent-fg);
 }
 
 /* Summary Glass Cards (Privacy Report / Reading List) */
@@ -755,8 +866,7 @@ input {
     border-radius: 0;
     border: 0;
   }
-  .favorites-grid,
-  .embedded .favorites-grid {
+  .favorites-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .summary-grid {

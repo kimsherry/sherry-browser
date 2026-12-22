@@ -5,6 +5,7 @@
 /* Sherry chrome — read by chrome/scripts/sherry-bootstrap.mjs */
 pref("sherry.theme", "dark"); // "dark" | "light" | "system"
 pref("sherry.blur.enabled", true);
+pref("sherry.favorites", ""); // Start Page favorites as JSON, empty = built-in list
 
 /* Native vertical tabs; needs the revamped sidebar */
 pref("sidebar.revamp", true);

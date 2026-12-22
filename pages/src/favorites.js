@@ -1,0 +1,85 @@
+import { readFavoritesJson, writeFavoritesJson } from "./firefox.js";
+
+const DEFAULT_FAVORITES = [
+  { name: "Apple Developer", url: "developer.apple.com", icon: "code" },
+  { name: "Wikipedia", url: "wikipedia.org", icon: "book" },
+  { name: "The Verge", url: "theverge.com", icon: "article" },
+  { name: "Unsplash", url: "unsplash.com", icon: "image" },
+  { name: "Are.na", url: "are.na", icon: "grid" },
+];
+
+/** URLs are stored without "https://", see normalizeUrl. */
+export function toHref(url) {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
+/**
+ * Turns user input into a stored URL: https is implied and left out, http is kept.
+ * Returns null for anything that is not a web address, such as javascript: URLs.
+ */
+export function normalizeUrl(input) {
+  const value = String(input ?? "").trim();
+  const hasWebScheme = /^https?:\/\//i.test(value);
+  // "name:" is a scheme unless a port follows, as in localhost:3000
+  if (!value || (!hasWebScheme && /^[a-z][a-z\d+.-]*:(?!\d+(?:[/?#]|$))/i.test(value))) return null;
+
+  let url;
+  try {
+    url = new URL(toHref(value));
+  } catch {
+    return null;
+  }
+  const isHost = /[.[]/.test(url.hostname) || url.hostname === "localhost";
+  // user@host is more likely an email address, and passwords do not belong here
+  if (url.username || url.password || (!hasWebScheme && !isHost)) return null;
+
+  const isBareHost = url.pathname === "/" && !url.search && !url.hash;
+  return (isBareHost ? url.origin : url.href).replace(/^https:\/\//, "");
+}
+
+export function defaultName(url) {
+  return new URL(toHref(url)).hostname.replace(/^www\./, "");
+}
+
+function parse(json) {
+  let stored;
+  try {
+    stored = JSON.parse(json);
+  } catch {
+    return DEFAULT_FAVORITES;
+  }
+  if (!Array.isArray(stored)) return DEFAULT_FAVORITES;
+
+  const byUrl = new Map();
+  for (const item of stored) {
+    const url = normalizeUrl(item?.url);
+    if (!url || byUrl.has(url)) continue;
+    const name = typeof item.name === "string" && item.name.trim();
+    byUrl.set(url, { name: name || defaultName(url), url, icon: item.icon });
+  }
+  return byUrl.size ? [...byUrl.values()] : DEFAULT_FAVORITES;
+}
+
+export function loadFavorites() {
+  try {
+    return parse(readFavoritesJson());
+  } catch {
+    // Storage is blocked
+    return DEFAULT_FAVORITES;
+  }
+}
+
+/** Returns the list to show: an empty one brings the defaults back. */
+export function saveFavorites(favorites) {
+  writeFavoritesJson(favorites.length ? JSON.stringify(favorites) : "").catch(console.error);
+  return favorites.length ? favorites : DEFAULT_FAVORITES;
+}
+
+/** Another tab may have changed the list, or this one was preloaded before it did. */
+export function watchFavorites(onChange) {
+  const listener = () => {
+    if (document.visibilityState === "visible") onChange(loadFavorites());
+  };
+  document.addEventListener("visibilitychange", listener);
+  return () => document.removeEventListener("visibilitychange", listener);
+}
