@@ -1,7 +1,7 @@
 /**
  * Sherry Browser Chrome Bootstrap
  * Binds Firefox preferences to the data-sherry-* attributes of a browser window.
- * Load from browser.xhtml as <html:script type="module">, next to sherry-prefs.mjs.
+ * Imported into each browser window by patches/0001-load-sherry-chrome.patch.
  */
 
 import {

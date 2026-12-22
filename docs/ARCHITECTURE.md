@@ -6,7 +6,8 @@
    - Firefox XUL/XHTML 크롬에 `chrome/tokens/uikit-tokens.css` 및 `chrome/styles/*.css`를 적용합니다.
    - `data-sherry-theme`(`dark` / `light` / `system`, 기본값 `dark`), `data-sherry-tab-layout`(`vertical` / `horizontal`), `data-sherry-blur`(`true` / `false`) 속성으로 실시간 전환합니다.
    - `[data-focus-modality="pointer"]` 추적으로 마우스 클릭 시 불필요한 포커스 아웃라인을 억제하고, 키보드 탐색 시에만 고대비 모노크롬 포커스 링을 표시합니다.
-   - `chrome/scripts/sherry-bootstrap.mjs`를 `browser.xhtml`에 `<html:script type="module">`로 로드해 Firefox pref와 위 속성을 동기화합니다. 기본값은 `branding/sherry/prefs.js`에 있습니다.
+   - `patches/0001-load-sherry-chrome.patch`가 `browser.xhtml`에 `sherry-chrome.css`를 연결하고 `browser-main.js`에서 `sherry-bootstrap.mjs`를 동기 로드해, 첫 레이아웃 전에 Firefox pref와 위 속성을 동기화합니다.
+   - 기본값은 `branding/sherry/pref/firefox-branding.js`로 배포됩니다. `branding/sherry/prefs.js`는 그중 Sherry가 바꾼 값만 모은 목록입니다.
 
 2. **계층 2 — 내부 웹 페이지 (`pages/`, 예정)**
    - `about:newtab`, `about:sherry-settings` 등은 표준 HTML/JS/CSS 환경에서 React 19 + Vite로 번들링해 탑재합니다.

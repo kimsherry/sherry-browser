@@ -1,0 +1,4 @@
+# Consumed by bash, git apply and the Mozilla build: CRLF breaks all three
+*.sh text eol=lf
+*.patch text eol=lf
+build/mozconfig.* text eol=lf

@@ -25,6 +25,9 @@ sherry-browser/
 │   ├── tokens/               # UIKit에서 추출한 디자인 토큰
 │   ├── styles/               # 베이스, 듀얼 탭, URL 바, 패널 스타일
 │   └── scripts/              # 테마/탭 레이아웃/포커스 모달리티 헬퍼, Firefox pref 부트스트랩
+├── patches/                  # Firefox 소스에 적용하는 패치
+├── scripts/
+│   └── apply-overlay.sh      # 브랜딩·크롬·mozconfig를 체크아웃에 복사
 ├── docs/
 │   └── ARCHITECTURE.md       # 아키텍처 및 로드맵 요약
 └── LICENSE

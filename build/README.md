@@ -15,13 +15,16 @@ Sherry Browser는 Firefox **Release** 소스를 저장소 내부에 직접 커�
 
 ```bash
 # 1) Firefox Release 소스 체크아웃 (별도 위치 또는 .engine/)
-git clone --depth 1 https://github.com/mozilla-firefox/firefox.git .engine/firefox
+git clone --depth 1 --branch FIREFOX_162_0_2_RELEASE https://github.com/mozilla-firefox/firefox.git .engine/firefox
 
-# 2) OS에 맞는 mozconfig 연결 (macOS / Windows / Linux)
-cp build/mozconfig.base .engine/firefox/mozconfig.base
-cp build/mozconfig.macos .engine/firefox/mozconfig   # macOS 기준
+# 2) 브랜딩·크롬·현재 OS의 mozconfig 복사 (--dry-run으로 미리 확인)
+scripts/apply-overlay.sh --dry-run
+scripts/apply-overlay.sh
 
-# 3) 부트스트랩 및 빌드
+# 3) 패치 적용 (patches/README.md 참고)
+git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
+
+# 4) 부트스트랩 및 빌드
 cd .engine/firefox
 ./mach bootstrap --application-choice="Firefox for Desktop Artifact Mode"
 ./mach build

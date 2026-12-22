@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+#
+# Copies the Sherry overlay into a Firefox Release checkout.
+# Runs on macOS, Linux and Windows (Git Bash / MozillaBuild).
+#
+#   scripts/apply-overlay.sh [--dry-run] [FIREFOX_DIR]
+#
+# FIREFOX_DIR defaults to .engine/firefox. Patches are a separate step, see
+# patches/README.md.
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: scripts/apply-overlay.sh [--dry-run] [FIREFOX_DIR]"
+}
+
+die() {
+  echo "error: $*" >&2
+  exit 1
+}
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+target=""
+dry_run=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=true ;;
+    -h | --help) usage; exit 0 ;;
+    -*) usage >&2; die "unknown option: $arg" ;;
+    *)
+      [ -z "$target" ] || die "more than one target directory given"
+      [ -n "$arg" ] || die "target directory is empty"
+      target="$arg"
+      ;;
+  esac
+done
+target="${target:-$root/.engine/firefox}"
+
+case "$(uname -s)" in
+  Darwin) os=macos ;;
+  Linux) os=linux ;;
+  MINGW* | MSYS* | CYGWIN*) os=windows ;;
+  *) die "unsupported OS: $(uname -s)" ;;
+esac
+
+[ -d "$target" ] || die "no such directory: $target"
+target="$(cd "$target" && pwd)"
+
+if [ ! -f "$target/browser/base/content/browser.xhtml" ]; then
+  $dry_run || die "not a Firefox checkout: $target"
+  echo "warning: not a Firefox checkout, showing the mapping only: $target"
+fi
+
+copy_file() { # <source> <path in checkout>
+  echo "  ${1#"$root"/} -> $2"
+  $dry_run && return
+  mkdir -p "$(dirname "$target/$2")"
+  cp "$1" "$target/$2"
+}
+
+copy_tree() { # <source dir> <dir in checkout>
+  local file
+  while IFS= read -r file; do
+    copy_file "$file" "$2/${file#"$1"/}"
+  done < <(find "$1" -type f ! -name .DS_Store | LC_ALL=C sort)
+}
+
+echo "target: $target"
+echo "os:     $os"
+
+# branding/sherry only holds what Sherry changes. Everything else a branding
+# directory needs (moz.build, icons, locales) starts as a copy of unofficial.
+echo "branding:"
+unofficial="$target/browser/branding/unofficial"
+if [ ! -f "$target/browser/branding/sherry/moz.build" ]; then
+  echo "  (checkout) browser/branding/unofficial/ -> browser/branding/sherry/"
+  if ! $dry_run; then
+    [ -d "$unofficial" ] || die "missing $unofficial"
+    mkdir -p "$target/browser/branding/sherry"
+    cp -R "$unofficial/." "$target/browser/branding/sherry/"
+  fi
+fi
+copy_tree "$root/branding/sherry" browser/branding/sherry
+
+echo "chrome:"
+copy_tree "$root/chrome" browser/base/content/sherry
+
+echo "mozconfig:"
+copy_file "$root/build/mozconfig.base" mozconfig.base
+copy_file "$root/build/mozconfig.$os" mozconfig
+
+if $dry_run; then
+  echo "dry run: nothing was written"
+else
+  echo "done. Apply patches/ next, see patches/README.md"
+fi
