@@ -36,6 +36,10 @@ pref("sidebar.verticalTabs", true);
 /* Hide the "drag tabs here to pin" promo card above the vertical tabs */
 pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
 
+/* Bookmarks toolbar hidden. By default an empty one shows "Import bookmarks..." on
+ * the Start Page, right below the macOS window buttons. */
+pref("browser.toolbars.bookmarks.visibility", "never");
+
 /* The startup cache would serve Mozilla's page for about:home instead of Sherry's */
 pref("browser.startup.homepage.abouthome_cache.enabled", false);
 

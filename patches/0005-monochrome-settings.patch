@@ -1,6 +1,6 @@
-Use the Sherry palette and glyph in about:preferences
+Use the Sherry palette and glyph in about:preferences and about:addons
 
-Links sherry-settings.css last in preferences.xhtml and replaces the Firefox
+Links sherry-settings.css last in preferences.xhtml and aboutaddons.html, and replaces the Firefox
 glyph that settings and the sidebar share. Apply after 0001 and 0002: all three
 edit jar.mn.
 
@@ -44,3 +44,19 @@ index fece69447f6eb874ca17c392096b7db1e0065b27..adcad0a198dcc16ca71828d166a4423c
 +<svg width="26" height="26" viewBox="264 264 496 496" fill="context-fill" xmlns="http://www.w3.org/2000/svg">
 +  <path d="M702 264H450A140 140 0 0 0 413.3 539.1L583.4 585.3A36 36 0 0 1 574 656H322L322 760H574A140 140 0 0 0 610.7 484.9L440.6 438.7A36 36 0 0 1 450 368H702Z"/>
  </svg>
+diff --git a/toolkit/mozapps/extensions/content/aboutaddons.html b/toolkit/mozapps/extensions/content/aboutaddons.html
+index 4e6097945f840ecf34a4d4c4d256f3b33ae77e12..01be5ca04a83c0e56a2840bac602b81636dd3714 100644
+--- a/toolkit/mozapps/extensions/content/aboutaddons.html
++++ b/toolkit/mozapps/extensions/content/aboutaddons.html
+@@ -31,6 +31,11 @@
+       href="chrome://mozapps/content/extensions/components/addon-mlmodel-details.css"
+       rel="stylesheet"
+     />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+ 
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="toolkit/branding/brandings.ftl" />

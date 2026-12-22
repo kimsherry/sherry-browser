@@ -8,6 +8,7 @@ import {
   watchFavorites,
 } from "./favorites.js";
 import Icon from "./Icon.jsx";
+import { t } from "./strings.js";
 
 const READING_LIST_ITEM = {
   name: "Designing for the web",
@@ -59,11 +60,11 @@ function FavoriteDialog({ favorite, favorites, onSave, onClose }) {
     event.preventDefault();
     const normalized = normalizeUrl(url);
     if (!normalized) {
-      setError("Enter a web address, like example.com");
+      setError(t.invalidUrl);
       return;
     }
     if (favorites.some((fav) => fav.url !== favorite?.url && fav.url === normalized)) {
-      setError("This address is already in Favorites");
+      setError(t.duplicateUrl);
       return;
     }
     onSave({
@@ -88,20 +89,20 @@ function FavoriteDialog({ favorite, favorites, onSave, onClose }) {
     >
       <form className="favorite-form" noValidate onSubmit={submit}>
         <h2 id="favorite-dialog-title" className="popover-title">
-          {favorite ? "Edit Favorite" : "Add Favorite"}
+          {favorite ? t.editFavorite : t.addFavorite}
         </h2>
         <label className="favorite-field">
-          Name
+          {t.name}
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Optional"
+            placeholder={t.optional}
             maxLength={60}
             autoComplete="off"
           />
         </label>
         <label className="favorite-field">
-          URL
+          {t.url}
           <input
             value={url}
             onChange={(event) => {
@@ -122,10 +123,10 @@ function FavoriteDialog({ favorite, favorites, onSave, onClose }) {
         </p>
         <div className="favorite-actions">
           <button type="button" className="subtle-pill" onClick={onClose}>
-            Cancel
+            {t.cancel}
           </button>
           <button type="submit" className="subtle-pill primary">
-            {favorite ? "Save" : "Add"}
+            {favorite ? t.save : t.add}
           </button>
         </div>
       </form>
@@ -169,9 +170,9 @@ function Favorites({ onOpen }) {
   return (
     <div>
       <div className="favorites-header">
-        <span className="favorites-title">Favorites</span>
+        <span className="favorites-title">{t.favorites}</span>
         <button type="button" className="subtle-pill" onClick={() => setEditing((v) => !v)}>
-          {editing ? "Done" : "Edit"}
+          {editing ? t.done : t.edit}
         </button>
       </div>
 
@@ -182,7 +183,7 @@ function Favorites({ onOpen }) {
               <button
                 type="button"
                 className="fav-item"
-                aria-label={`Edit ${fav.name}`}
+                aria-label={t.editItem(fav.name)}
                 onClick={() => setDialog({ favorite: fav })}
               >
                 <FavoriteTile favorite={fav} />
@@ -190,7 +191,7 @@ function Favorites({ onOpen }) {
               <button
                 type="button"
                 className="fav-remove"
-                aria-label={`Remove ${fav.name}`}
+                aria-label={t.removeItem(fav.name)}
                 onClick={() => update(favorites.filter((other) => other !== fav))}
               >
                 <Icon name="close" size={12} />
@@ -206,7 +207,7 @@ function Favorites({ onOpen }) {
           <span className="fav-tile add">
             <Icon name="plus" size={24} />
           </span>
-          <span className="fav-label">Add Favorite</span>
+          <span className="fav-label">{t.addFavorite}</span>
         </button>
       </div>
 
@@ -227,7 +228,7 @@ export function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
     <section className="start-page">
       <div className="start-hero">
         <h1 className="start-title">Sherry</h1>
-        <p className="start-subtitle">Pick up where you left off.</p>
+        <p className="start-subtitle">{t.subtitle}</p>
       </div>
 
       <Favorites onOpen={onOpen} />
@@ -237,22 +238,19 @@ export function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
           <div className="card-top">
             <span className="card-top-left">
               <Icon name="shield" size={14} />
-              Privacy Report
+              {t.privacyReport}
             </span>
             <Icon name="chevron" size={14} />
           </div>
-          <div className="card-value">
-            {trackersBlocked.toLocaleString()} {trackersBlocked === 1 ? "tracker" : "trackers"}{" "}
-            prevented
-          </div>
-          <div className="card-meta">In the last 7 days</div>
+          <div className="card-value">{t.trackersPrevented(trackersBlocked)}</div>
+          <div className="card-meta">{t.last7Days}</div>
         </button>
 
         <SiteLink site={READING_LIST_ITEM} onOpen={onOpen} className="glass-card">
           <div className="card-top">
             <span className="card-top-left">
               <Icon name="glasses" size={14} />
-              Reading List
+              {t.readingList}
             </span>
             <Icon name="chevron" size={14} />
           </div>
@@ -286,15 +284,15 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
   return (
     <>
       {open && (
-        <div className="customize-popover" role="dialog" aria-label="Customize Sherry">
-          <h2 className="popover-title">Customize Sherry</h2>
+        <div className="customize-popover" role="dialog" aria-label={t.customize}>
+          <h2 className="popover-title">{t.customize}</h2>
 
           <div className="popover-row">
-            <span>Appearance</span>
+            <span>{t.appearance}</span>
             <Segmented
               options={[
-                ["dark", "Dark"],
-                ["light", "White"],
+                ["dark", t.dark],
+                ["light", t.light],
               ]}
               value={prefs.theme}
               onChange={(value) => onChange("theme", value)}
@@ -302,11 +300,11 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
           </div>
 
           <div className="popover-row">
-            <span>Tab Layout</span>
+            <span>{t.tabLayout}</span>
             <Segmented
               options={[
-                ["horizontal", "Top"],
-                ["vertical", "Side"],
+                ["horizontal", t.top],
+                ["vertical", t.side],
               ]}
               value={prefs.tabLayout}
               onChange={(value) => onChange("tabLayout", value)}
@@ -314,12 +312,12 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
           </div>
 
           <div className="popover-row">
-            <span>Glass Blur</span>
+            <span>{t.glassBlur}</span>
             <button
               type="button"
               role="switch"
               aria-checked={prefs.blurEnabled}
-              aria-label="Glass Blur"
+              aria-label={t.glassBlur}
               className={`mono-toggle ${prefs.blurEnabled ? "on" : ""}`}
               onClick={() => onChange("blurEnabled", !prefs.blurEnabled)}
             >
@@ -331,7 +329,7 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
 
       <button type="button" className="customize-fab" aria-expanded={open} onClick={onToggle}>
         <Icon name="sliders" size={14} />
-        Customize Sherry
+        {t.customize}
       </button>
     </>
   );

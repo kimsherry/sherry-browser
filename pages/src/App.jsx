@@ -5,6 +5,7 @@ import {
 } from "@chrome/scripts/sherry-prefs.mjs";
 import Icon from "./Icon.jsx";
 import { Backdrop, CustomizeStartPage, StartPage } from "./StartPage.jsx";
+import { t } from "./strings.js";
 
 const INITIAL_TABS = [
   { id: "start", title: "Sherry", url: "about:newtab", icon: "compass" },
@@ -23,7 +24,7 @@ export default function App() {
   const [urlInput, setUrlInput] = useState("");
   const [showCustomize, setShowCustomize] = useState(false);
 
-  const activeTab = tabs.find((t) => t.id === activeId) ?? tabs[0];
+  const activeTab = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
   const isStartPage = activeTab.url === "about:newtab";
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function App() {
   };
 
   const openOrFocus = ({ url, name, icon }) => {
-    const existing = tabs.find((t) => t.url === url);
+    const existing = tabs.find((tab) => tab.url === url);
     if (existing) {
       setActiveId(existing.id);
       return;
@@ -62,7 +63,7 @@ export default function App() {
   const closeTab = (event, id) => {
     event.stopPropagation();
     if (tabs.length === 1) return;
-    const next = tabs.filter((t) => t.id !== id);
+    const next = tabs.filter((tab) => tab.id !== id);
     setTabs(next);
     if (activeId === id) {
       setActiveId(next[next.length - 1].id);
@@ -86,7 +87,7 @@ export default function App() {
       {tabs.length > 1 && (
         <span
           role="button"
-          aria-label={`Close ${tab.title}`}
+          aria-label={t.closeTab(tab.title)}
           className="tab-close"
           onClick={(e) => closeTab(e, tab.id)}
         >
@@ -108,7 +109,7 @@ export default function App() {
               <button
                 type="button"
                 className={`pill-btn ${prefs.tabLayout === "vertical" ? "active" : ""}`}
-                title="Toggle sidebar tabs"
+                title={t.toggleSidebar}
                 onClick={() =>
                   updatePref(
                     "tabLayout",
@@ -121,10 +122,10 @@ export default function App() {
             </div>
 
             <div className="pill-cluster">
-              <button type="button" className="pill-btn" title="Back">
+              <button type="button" className="pill-btn" title={t.back}>
                 <Icon name="back" size={16} />
               </button>
-              <button type="button" className="pill-btn" title="Forward">
+              <button type="button" className="pill-btn" title={t.forward}>
                 <Icon name="forward" size={16} />
               </button>
             </div>
@@ -136,15 +137,15 @@ export default function App() {
                 const value = urlInput.trim();
                 if (!value) return;
                 setTabs((prev) =>
-                  prev.map((t) =>
-                    t.id === activeId
+                  prev.map((tab) =>
+                    tab.id === activeId
                       ? {
-                          ...t,
+                          ...tab,
                           url: value,
                           title: value.replace(/^https?:\/\//, ""),
                           icon: "article",
                         }
-                      : t,
+                      : tab,
                   ),
                 );
               }}
@@ -155,8 +156,8 @@ export default function App() {
               <input
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="Search or enter website name"
-                aria-label="Search or enter website name"
+                placeholder={t.search}
+                aria-label={t.search}
               />
               <span className="urlbar-icon">
                 <Icon name="mic" size={15} />
@@ -164,16 +165,16 @@ export default function App() {
             </form>
 
             <div className="pill-cluster">
-              <button type="button" className="pill-btn" title="Share">
+              <button type="button" className="pill-btn" title={t.share}>
                 <Icon name="share" size={15} />
               </button>
-              <button type="button" className="pill-btn" title="New tab" onClick={addNewTab}>
+              <button type="button" className="pill-btn" title={t.newTab} onClick={addNewTab}>
                 <Icon name="plus" size={16} />
               </button>
               <button
                 type="button"
                 className={`pill-btn ${showCustomize ? "active" : ""}`}
-                title="Tab overview / Customize"
+                title={t.tabOverview}
                 onClick={() => setShowCustomize((v) => !v)}
               >
                 <Icon name="tabs" size={15} />
@@ -183,7 +184,7 @@ export default function App() {
 
           {/* Horizontal Full-Width Pill Tab Bar */}
           {prefs.tabLayout === "horizontal" && (
-            <nav className="tab-strip" role="tablist" aria-label="Open tabs">
+            <nav className="tab-strip" role="tablist" aria-label={t.openTabs}>
               {tabs.map(renderTab)}
             </nav>
           )}
@@ -192,13 +193,13 @@ export default function App() {
         {/* Main Body */}
         <div className="browser-body">
           {prefs.tabLayout === "vertical" && (
-            <aside className="sidebar" aria-label="Sidebar tabs">
-              <div className="sidebar-label">TABS</div>
+            <aside className="sidebar" aria-label={t.sidebarTabs}>
+              <div className="sidebar-label">{t.tabs}</div>
               <div className="sidebar-tabs" role="tablist">
                 {tabs.map(renderTab)}
                 <button type="button" className="sidebar-new-tab" onClick={addNewTab}>
                   <Icon name="plus" size={14} />
-                  New Tab
+                  {t.newTab}
                 </button>
               </div>
             </aside>
@@ -210,7 +211,7 @@ export default function App() {
                 trackersBlocked={24}
                 onOpen={openOrFocus}
                 onOpenPrivacyReport={() =>
-                  openOrFocus({ url: "about:protections", name: "Privacy Report", icon: "shield" })
+                  openOrFocus({ url: "about:protections", name: t.privacyReport, icon: "shield" })
                 }
               />
             ) : (
@@ -223,9 +224,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className="card-value">{activeTab.title}</div>
-                  <div className="card-meta">
-                    실제 Sherry 빌드 시 이 영역을 Gecko 엔진이 렌더링합니다.
-                  </div>
+                  <div className="card-meta">{t.geckoNote}</div>
                   <div style={{ marginTop: 8 }}>
                     <button
                       type="button"
@@ -234,7 +233,7 @@ export default function App() {
                         openOrFocus({ url: "about:newtab", name: "Sherry", icon: "compass" })
                       }
                     >
-                      Back to Sherry
+                      {t.backToStart}
                     </button>
                   </div>
                 </div>

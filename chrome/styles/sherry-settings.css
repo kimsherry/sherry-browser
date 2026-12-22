@@ -1,8 +1,8 @@
 /**
- * about:preferences — monochrome palette
+ * about:preferences and about:addons — monochrome palette
  *
- * Settings is its own document, so sherry-chrome.css never reaches it. Linked from
- * preferences.xhtml by patches/0005. Gecko's tokens live in cascade layers, so plain
+ * Both are their own documents, so sherry-chrome.css never reaches them. Linked from
+ * preferences.xhtml and aboutaddons.html by patches/0005. Gecko's tokens live in cascade layers, so plain
  * :root rules win without !important. light-dark() follows the page's color-scheme.
  */
 
@@ -38,4 +38,9 @@
     --color-violet-desaturated-80: #242426;
     --color-violet-desaturated-90: #131315;
   }
+}
+
+/* about:addons: no room for the Firefox mascot in the promo card */
+addons-promo {
+  --addons-promo-image-size: 0;
 }
