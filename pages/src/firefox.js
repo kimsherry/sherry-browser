@@ -10,6 +10,7 @@ const PREF_BLUR = "sherry.blur.enabled";
 const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
 const PREF_BLUR_OPACITY = "sherry.blur.opacity";
 const PREF_TOR = "sherry.tor.enabled";
+const PREF_UPDATE_CHECK = "sherry.updates.check.enabled";
 const PREF_FAVORITES = "sherry.favorites";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
 
@@ -30,6 +31,10 @@ export function readPrefs() {
     blurIntensity: window.RPMGetIntPref(PREF_BLUR_INTENSITY, SHERRY_DEFAULT_PREFS.blurIntensity),
     blurOpacity: window.RPMGetIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
     torEnabled: window.RPMGetBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled),
+    updateCheckEnabled: window.RPMGetBoolPref(
+      PREF_UPDATE_CHECK,
+      SHERRY_DEFAULT_PREFS.updateCheckEnabled,
+    ),
     tabLayout: window.RPMGetBoolPref(PREF_VERTICAL_TABS, true) ? "vertical" : "horizontal",
   };
 }
@@ -61,6 +66,7 @@ export async function writePref(key, value) {
   if (key === "blurIntensity") writeSliderPref(PREF_BLUR_INTENSITY, value);
   if (key === "blurOpacity") writeSliderPref(PREF_BLUR_OPACITY, value);
   if (key === "torEnabled") await window.RPMSetPref(PREF_TOR, value);
+  if (key === "updateCheckEnabled") await window.RPMSetPref(PREF_UPDATE_CHECK, value);
   if (key === "tabLayout") await window.RPMSetPref(PREF_VERTICAL_TABS, value === "vertical");
 }
 
@@ -94,6 +100,11 @@ export async function fetchTrackersBlocked() {
     });
   }
   return trackersQuery;
+}
+
+/** { version, url } or null. The parent process decides whether to ask GitHub. */
+export async function fetchUpdate() {
+  return hasBridge ? window.RPMSendQuery("Sherry:FetchUpdate") : null;
 }
 
 export function openPrivacyReport() {

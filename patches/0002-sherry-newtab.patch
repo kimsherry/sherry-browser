@@ -5,17 +5,17 @@ points AboutNewTabRedirector at it. The AboutNewTab actor no longer injects the
 activity stream scripts.
 
 The page keeps its unprivileged about: principal. RemotePageAccessManager and
-AsyncPrefs open exactly seven prefs to it, and AboutNewTabParent answers two
-messages for the Privacy Report card.
+AsyncPrefs open exactly eight prefs to it, and AboutNewTabParent answers three
+messages: two for the Privacy Report card, one for the update check.
 
 Applies after 0001. The sources come from scripts/apply-overlay.sh, which has to
 run first. Generated against FIREFOX_162_0_2_RELEASE.
 
 diff --git a/browser/actors/AboutNewTabParent.sys.mjs b/browser/actors/AboutNewTabParent.sys.mjs
-index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..bbcecbe5b76eb45d50549be3611f51b111ff300d 100644
+index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..315adfe568dbc2983f3a12ea019194a0c54d1884 100644
 --- a/browser/actors/AboutNewTabParent.sys.mjs
 +++ b/browser/actors/AboutNewTabParent.sys.mjs
-@@ -2,8 +2,17 @@
+@@ -2,10 +2,21 @@
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  
@@ -32,8 +32,12 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..bbcecbe5b76eb45d50549be3611f51b1
 +
  ChromeUtils.defineESModuleGetters(lazy, {
    AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
++  getAvailableUpdate:
++    "chrome://browser/content/sherry/scripts/sherry-update.mjs",
    ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
-@@ -154,6 +163,27 @@ export class AboutNewTabParent extends JSWindowActorParent {
+ });
+ 
+@@ -154,6 +165,30 @@ export class AboutNewTabParent extends JSWindowActorParent {
          );
          return rendererActor.assignRenderer();
        }
@@ -52,6 +56,9 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..bbcecbe5b76eb45d50549be3611f51b1
 +        );
 +      }
 +
++      case "Sherry:FetchUpdate":
++        return lazy.getAvailableUpdate();
++
 +      case "Sherry:OpenPrivacyReport": {
 +        // Not linkable from content, so the page cannot open it itself
 +        let browser = this.browsingContext.top.embedderElement;
@@ -62,10 +69,18 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..bbcecbe5b76eb45d50549be3611f51b1
      return null;
    }
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 1953e0bf4de8bd73074759613b4a701a06939462..dbb73be67214d5a12014e1654d3f2ef9bd1d28cf 100644
+index 1953e0bf4de8bd73074759613b4a701a06939462..2ce1397f0f2504532783fcbacd9a96332b91faed 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -97,6 +97,8 @@ browser.jar:
+@@ -89,6 +89,7 @@ browser.jar:
+         content/browser/navigator-toolbox.js                (content/navigator-toolbox.js)
+         content/browser/nsContextMenu.sys.mjs               (content/nsContextMenu.sys.mjs)
+         content/browser/contentTheme.js                     (content/contentTheme.js)
++        content/browser/sherry/scripts/sherry-update.mjs    (content/sherry/scripts/sherry-update.mjs)
+         content/browser/sherry/sherry-chrome.css            (content/sherry/sherry-chrome.css)
+         content/browser/sherry/tokens/uikit-tokens.css      (content/sherry/tokens/uikit-tokens.css)
+         content/browser/sherry/styles/sherry-base.css       (content/sherry/styles/sherry-base.css)
+@@ -97,6 +98,8 @@ browser.jar:
          content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
          content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
          content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
@@ -118,10 +133,10 @@ index 33ebe5111a15dcfba5c446efd1292cce4b29af34..fe4c9ed3eb32fd867719c4cc67a95319
            unload: { capture: true },
            pageshow: {},
 diff --git a/toolkit/modules/AsyncPrefs.sys.mjs b/toolkit/modules/AsyncPrefs.sys.mjs
-index f5bd0ad0277e3e797ee0ff73d60013e244ceb41c..a741e5d75ab03c7f4faf5bf76d980fd69773e7c9 100644
+index f5bd0ad0277e3e797ee0ff73d60013e244ceb41c..e9cca58e1b17df836fb5f01eae680b8b9cab76a8 100644
 --- a/toolkit/modules/AsyncPrefs.sys.mjs
 +++ b/toolkit/modules/AsyncPrefs.sys.mjs
-@@ -16,6 +16,13 @@ const kPrivilegedAboutPrefs = new Set([
+@@ -16,6 +16,14 @@ const kPrivilegedAboutPrefs = new Set([
    "browser.contentblocking.report.hide_vpn_banner",
    "browser.contentblocking.report.show_mobile_app",
    "browser.privatebrowsing.introAnimationShown",
@@ -131,15 +146,16 @@ index f5bd0ad0277e3e797ee0ff73d60013e244ceb41c..a741e5d75ab03c7f4faf5bf76d980fd6
 +  "sherry.favorites",
 +  "sherry.theme",
 +  "sherry.tor.enabled",
++  "sherry.updates.check.enabled",
 +  "sidebar.verticalTabs",
  ]);
  
  /**
 diff --git a/toolkit/modules/RemotePageAccessManager.sys.mjs b/toolkit/modules/RemotePageAccessManager.sys.mjs
-index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e64c65c777 100644
+index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..0f34badfb334eaa7cd72b4b9956de039a75fab42 100644
 --- a/toolkit/modules/RemotePageAccessManager.sys.mjs
 +++ b/toolkit/modules/RemotePageAccessManager.sys.mjs
-@@ -70,9 +70,29 @@ export let RemotePageAccessManager = {
+@@ -70,9 +70,31 @@ export let RemotePageAccessManager = {
        RPMIsSSLKeyLoggingEnabled: ["*"],
      },
      "about:home": {
@@ -148,12 +164,13 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e6
 +        "ActivityStream:ContentToMain",
 +        "Sherry:OpenPrivacyReport",
 +      ],
-+      RPMSendQuery: ["Sherry:FetchTrackersBlocked"],
++      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
        RPMAddMessageListener: ["ActivityStream:MainToContent"],
        RPMGetFormatURLPref: ["app.support.baseURL"],
 +      RPMGetBoolPref: [
 +        "sherry.blur.enabled",
 +        "sherry.tor.enabled",
++        "sherry.updates.check.enabled",
 +        "sidebar.verticalTabs",
 +      ],
 +      RPMGetIntPref: ["sherry.blur.intensity", "sherry.blur.opacity"],
@@ -165,12 +182,13 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e6
 +        "sherry.favorites",
 +        "sherry.theme",
 +        "sherry.tor.enabled",
++        "sherry.updates.check.enabled",
 +        "sidebar.verticalTabs",
 +      ],
      },
      "about:httpsonlyerror": {
        RPMGetFormatURLPref: ["app.support.baseURL"],
-@@ -163,9 +183,29 @@ export let RemotePageAccessManager = {
+@@ -163,9 +185,31 @@ export let RemotePageAccessManager = {
        RPMGetIntPref: ["network.trr.mode", "security.dialog_enable_delay"],
      },
      "about:newtab": {
@@ -179,12 +197,13 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e6
 +        "ActivityStream:ContentToMain",
 +        "Sherry:OpenPrivacyReport",
 +      ],
-+      RPMSendQuery: ["Sherry:FetchTrackersBlocked"],
++      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
        RPMAddMessageListener: ["ActivityStream:MainToContent"],
        RPMGetFormatURLPref: ["app.support.baseURL"],
 +      RPMGetBoolPref: [
 +        "sherry.blur.enabled",
 +        "sherry.tor.enabled",
++        "sherry.updates.check.enabled",
 +        "sidebar.verticalTabs",
 +      ],
 +      RPMGetIntPref: ["sherry.blur.intensity", "sherry.blur.opacity"],
@@ -196,6 +215,7 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..21019ac28c0ac7bfa31fca3181f680e6
 +        "sherry.favorites",
 +        "sherry.theme",
 +        "sherry.tor.enabled",
++        "sherry.updates.check.enabled",
 +        "sidebar.verticalTabs",
 +      ],
      },

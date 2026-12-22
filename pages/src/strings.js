@@ -32,6 +32,8 @@ const en = {
   glassOpacity: "Glass Opacity",
   torProxy: "Tor Proxy (127.0.0.1:9050)",
   torNote: "Needs Tor running on this computer. Not as anonymous as Tor Browser.",
+  checkForUpdates: "Check for Updates",
+  updateAvailable: (version) => `Sherry v${version} available · Download →`,
   // Browser shell preview only
   closeTab: (title) => `Close ${title}`,
   toggleSidebar: "Toggle sidebar tabs",
@@ -81,6 +83,8 @@ const ko = {
   glassOpacity: "유리 불투명도",
   torProxy: "Tor 프록시 (127.0.0.1:9050)",
   torNote: "이 컴퓨터에서 Tor가 실행 중이어야 합니다. Tor Browser 수준의 익명성은 제공하지 않습니다.",
+  checkForUpdates: "업데이트 확인",
+  updateAvailable: (version) => `Sherry v${version} 출시 · 다운로드 →`,
   closeTab: (title) => `${title} 닫기`,
   toggleSidebar: "사이드바 탭 전환",
   back: "뒤로",

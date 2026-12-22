@@ -224,12 +224,22 @@ function Favorites({ onOpen }) {
   );
 }
 
-export const StartPage = memo(function StartPage({ trackersBlocked, onOpen, onOpenPrivacyReport }) {
+export const StartPage = memo(function StartPage({
+  trackersBlocked,
+  update,
+  onOpen,
+  onOpenPrivacyReport,
+}) {
   return (
     <section className="start-page">
       <div className="start-hero">
         <h1 className="start-title">Sherry Browser</h1>
         <p className="start-subtitle">{t.subtitle}</p>
+        {update && (
+          <a className="subtle-pill update-pill" href={update.url} rel="noreferrer">
+            {t.updateAvailable(update.version)}
+          </a>
+        )}
       </div>
 
       <Favorites onOpen={onOpen} />
@@ -421,6 +431,15 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
             <p id="tor-note" className="popover-note">
               {t.torNote}
             </p>
+          </div>
+
+          <div className="popover-row">
+            <span>{t.checkForUpdates}</span>
+            <Toggle
+              label={t.checkForUpdates}
+              checked={prefs.updateCheckEnabled}
+              onChange={(value) => onChange("updateCheckEnabled", value)}
+            />
           </div>
         </div>
       )}

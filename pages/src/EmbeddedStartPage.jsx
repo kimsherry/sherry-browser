@@ -3,6 +3,7 @@ import { applySherryPrefs, attachFocusModalityTracker } from "@chrome/scripts/sh
 import { Backdrop, CustomizeStartPage, StartPage } from "./StartPage.jsx";
 import {
   fetchTrackersBlocked,
+  fetchUpdate,
   flushSliderPrefs,
   openPrivacyReport,
   readPrefs,
@@ -18,6 +19,7 @@ const samePrefs = (a, b) => Object.keys(b).every((key) => Object.is(a[key], b[ke
 export default function EmbeddedStartPage() {
   const [prefs, setPrefs] = useState(readPrefs);
   const [trackersBlocked, setTrackersBlocked] = useState(0);
+  const [update, setUpdate] = useState(null);
   const [showCustomize, setShowCustomize] = useState(false);
 
   useLayoutEffect(() => {
@@ -37,6 +39,7 @@ export default function EmbeddedStartPage() {
 
   useEffect(() => {
     const loadTrackers = () => fetchTrackersBlocked().then(setTrackersBlocked, console.error);
+    const loadUpdate = () => fetchUpdate().then(setUpdate, console.error);
     // Firefox preloads the next new tab in the background, so by the time it is
     // shown the prefs and the count may be out of date
     const refresh = () => {
@@ -44,22 +47,34 @@ export default function EmbeddedStartPage() {
       const next = readPrefs();
       setPrefs((prev) => (samePrefs(prev, next) ? prev : next));
       loadTrackers();
+      loadUpdate();
     };
     loadTrackers();
+    loadUpdate();
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
   }, []);
 
   const updatePref = (key, value) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
-    writePref(key, value).catch(console.error);
+    const written = writePref(key, value);
+    // The parent process reads the pref, so ask only once it is written
+    if (key === "updateCheckEnabled" && value) {
+      written.then(fetchUpdate).then(setUpdate).catch(console.error);
+    } else {
+      written.catch(console.error);
+    }
   };
 
   return (
     <div className="embedded">
       <Backdrop />
       <main className="viewport">
-        <StartPage trackersBlocked={trackersBlocked} onOpenPrivacyReport={openPrivacyReport} />
+        <StartPage
+          trackersBlocked={trackersBlocked}
+          update={prefs.updateCheckEnabled && !prefs.torEnabled ? update : null}
+          onOpenPrivacyReport={openPrivacyReport}
+        />
       </main>
       <CustomizeStartPage
         open={showCustomize}

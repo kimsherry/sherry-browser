@@ -9,6 +9,7 @@ pref("sherry.blur.intensity", 26); // blur radius in px, 0..48
 pref("sherry.blur.opacity", 72); // glass surface alpha in %, 10..100
 pref("sherry.tor.enabled", false); // route through a local Tor daemon, docs/TOR-MODE.md
 pref("sherry.favorites", ""); // Start Page favorites as JSON, empty = built-in list
+pref("sherry.updates.check.enabled", true); // ask GitHub for a newer release once a day, never in Tor mode
 
 /* Native vertical tabs; needs the revamped sidebar */
 pref("sidebar.revamp", true);

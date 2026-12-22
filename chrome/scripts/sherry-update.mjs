@@ -1,0 +1,80 @@
+/**
+ * Sherry Browser Update Check
+ * Asks GitHub for the latest release at most once a day. Runs in the parent process,
+ * called by AboutNewTabParent (patches/0002-sherry-newtab.patch). Never downloads.
+ */
+
+// Same as "version" in branding/sherry/branding.json and the v* release tag
+export const SHERRY_VERSION = "0.1.0";
+
+const LATEST_RELEASE_API =
+  "https://api.github.com/repos/kimsherry/sherry-browser/releases/latest";
+const RELEASE_PAGE = "https://github.com/kimsherry/sherry-browser/releases/tag/";
+
+const PREF_ENABLED = "sherry.updates.check.enabled";
+const PREF_TOR = "sherry.tor.enabled";
+const PREF_LAST_CHECK = "sherry.updates.lastCheck"; // seconds, int prefs are 32-bit
+const PREF_LATEST_TAG = "sherry.updates.latestTag";
+
+const CHECK_INTERVAL_S = 24 * 60 * 60;
+const TIMEOUT_MS = 10_000;
+
+/** "v1.2.3" or "1.2.3" as numbers, null for anything else, pre-releases included. */
+function parseVersion(tag) {
+  const match = /^v?(\d{1,9})\.(\d{1,9})\.(\d{1,9})$/.exec(tag);
+  return match && match.slice(1).map(Number);
+}
+
+export function isNewerVersion(latest, current = SHERRY_VERSION) {
+  const a = parseVersion(latest);
+  const b = parseVersion(current);
+  if (!a || !b) return false;
+  const i = a.findIndex((part, index) => part !== b[index]);
+  return i !== -1 && a[i] > b[i];
+}
+
+async function refreshLatestTag(prefs, request) {
+  try {
+    const response = await request(LATEST_RELEASE_API, {
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      // The browser would send the user's languages
+      headers: { Accept: "application/vnd.github+json", "Accept-Language": "en" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (response.status === 404) prefs.clearUserPref(PREF_LATEST_TAG); // no releases
+    if (!response.ok) return;
+    const { tag_name: tag } = await response.json();
+    if (parseVersion(tag)) prefs.setStringPref(PREF_LATEST_TAG, tag);
+  } catch {
+    // Offline, timed out or not JSON: the next check is a day away
+  }
+}
+
+/** Resolves to { version, url } when a newer release is out, otherwise to null. */
+export async function getAvailableUpdate({
+  prefs = Services.prefs,
+  request = (url, init) => fetch(url, init),
+  now = Date.now(),
+} = {}) {
+  // No request over Tor: it could link the Tor session to this browser
+  const isAllowed = () =>
+    prefs.getBoolPref(PREF_ENABLED, true) && !prefs.getBoolPref(PREF_TOR, false);
+  if (!isAllowed()) return null;
+
+  const nowS = Math.floor(now / 1000);
+  const elapsed = nowS - prefs.getIntPref(PREF_LAST_CHECK, 0);
+  // Negative when the clock was set back
+  if (elapsed < 0 || elapsed >= CHECK_INTERVAL_S) {
+    // Before the request, so failures and other new tabs count as checked too
+    prefs.setIntPref(PREF_LAST_CHECK, nowS);
+    await refreshLatestTag(prefs, request);
+    if (!isAllowed()) return null;
+  }
+
+  const tag = prefs.getStringPref(PREF_LATEST_TAG, "");
+  if (!isNewerVersion(tag)) return null;
+  // Built here instead of taken from the response, so it can only be Sherry's page
+  return { version: tag.replace(/^v/, ""), url: RELEASE_PAGE + tag };
+}
