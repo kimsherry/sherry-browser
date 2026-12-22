@@ -228,7 +228,7 @@ export const StartPage = memo(function StartPage({ trackersBlocked, onOpen, onOp
   return (
     <section className="start-page">
       <div className="start-hero">
-        <h1 className="start-title">Sherry</h1>
+        <h1 className="start-title">Sherry Browser</h1>
         <p className="start-subtitle">{t.subtitle}</p>
       </div>
 
