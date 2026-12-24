@@ -129,5 +129,8 @@ pref("media.peerconnection.ice.default_address_only", true);
  * (network.trr.default_provider_uri, Cloudflare). */
 pref("network.trr.mode", 2);
 
+/* No Firefox mascot on the network error pages */
+pref("browser.netError.illustration.enabled", false);
+
 /* Mozilla's AI chatbot sidebar off */
 pref("browser.ml.chat.enabled", false);

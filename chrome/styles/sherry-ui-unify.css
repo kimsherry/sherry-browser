@@ -1,0 +1,228 @@
+/**
+ * Remaining stock surfaces of the browser window: notification bars, find bar, status
+ * panel, dialogs, permission popups, download progress and the fullscreen warning.
+ *
+ * Colors come from the tokens that sherry-base.css bridges, so this file mostly sets
+ * shape and replaces what Gecko hard-codes. High contrast mode keeps Gecko's own rules.
+ */
+
+@media not (forced-colors) {
+  /* Stock blue/violet, amber and green. The critical red stays: it marks insecure
+   * connections and blocked downloads. */
+  :root {
+    --icon-color-information: var(--mono-text) !important;
+    --icon-color-warning: var(--mono-text) !important;
+    --icon-color-success: var(--mono-text) !important;
+    --link-color: var(--mono-text) !important;
+    --link-color-hover: var(--mono-text-secondary) !important;
+    --link-color-active: var(--mono-text-secondary) !important;
+    --link-color-visited: var(--mono-text) !important;
+  }
+
+  /* Buttons of every surface below. <moz-button> reads the variables. */
+  notification-message,
+  popupnotification,
+  .pointerlockfswarning {
+    --button-border-radius: var(--sherry-radius-pill);
+    --button-background-color: var(--mono-glass);
+    --button-background-color-hover: var(--mono-glass-hover);
+    --button-background-color-active: var(--mono-glass-active);
+    --button-text-color: var(--mono-text);
+    --button-text-color-hover: var(--mono-text);
+    --button-text-color-active: var(--mono-text);
+    /* The shorthand is resolved on :root, so its color has to be set again here */
+    --button-border: var(--sherry-border-width-regular) solid var(--mono-border-strong);
+    --button-border-color-hover: var(--mono-border-strong);
+    --button-border-color-active: var(--mono-border-strong);
+    font-family: var(--font-sans-serif);
+  }
+
+  /* ==========================================================================
+   * Notification bars: session restore, crash, default browser, updates, blocked
+   * popups. Rules on the host win over the :host rules of infobar.css.
+   * ========================================================================== */
+  notification-message {
+    --message-bar-icon-color: var(--mono-text);
+    --message-bar-text-color: var(--mono-text);
+    --info-bar-text-color: var(--mono-text);
+    --message-bar-container-padding-inline: 14px 8px;
+
+    /* Gecko measures the margins for its slide, so they animate along */
+    margin: 4px var(--sherry-gap-md) 8px;
+    border: var(--sherry-border-width-regular) solid var(--mono-border);
+    border-radius: 14px;
+    background-color: var(--mono-glass-strong);
+    color: var(--mono-text);
+    font-size: 13px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    notification-message.animated,
+    .pointerlockfswarning {
+      transition: none;
+    }
+  }
+
+  /* ==========================================================================
+   * Find bar. Its sheet loads with the first find bar, after this one, so every rule
+   * needs one selector more than Gecko's.
+   * ========================================================================== */
+  :root findbar {
+    border-top-color: var(--mono-border);
+    background-color: var(--mono-canvas);
+    color: var(--mono-text);
+    font-family: var(--font-sans-serif);
+    font-size: 13px;
+  }
+
+  findbar .findbar-textbox {
+    padding-inline: 14px;
+    border-color: var(--mono-border);
+    border-radius: var(--sherry-radius-pill);
+    font: inherit;
+    transition: var(--transition-paint);
+
+    &:focus {
+      border-color: var(--mono-border-strong);
+    }
+
+    &::selection {
+      background-color: var(--mono-glass-active);
+      color: var(--mono-text);
+    }
+
+    /* Red and yellow by default. The status text next to it says "not found". */
+    &:is([status="notfound"], [flash="true"]) {
+      border-color: var(--mono-text-secondary);
+      background-color: var(--mono-glass-active);
+    }
+  }
+
+  findbar :is(.findbar-find-previous, .findbar-find-next):not([disabled]):hover {
+    fill: var(--mono-text);
+  }
+
+  findbar :is(.findbar-find-status, .found-matches) {
+    color: var(--mono-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Highlight all, match case, diacritics, whole words: toggle pills */
+  findbar .findbar-container > checkbox {
+    margin-inline: 0 var(--sherry-gap-xs);
+    padding: 3px 10px;
+    border: var(--sherry-border-width-regular) solid var(--mono-border);
+    border-radius: var(--sherry-radius-pill);
+    color: var(--mono-text-secondary);
+    transition: var(--transition-paint);
+
+    > .checkbox-check {
+      display: none;
+    }
+
+    &:hover {
+      background-color: var(--mono-glass-hover);
+      color: var(--mono-text);
+    }
+
+    &[checked] {
+      border-color: transparent;
+      background-color: var(--mono-accent);
+      color: var(--mono-accent-fg);
+    }
+
+    /* Gecko draws the ring on the hidden check mark */
+    &:focus-visible {
+      outline: var(--sherry-border-width-bold) solid var(--mono-text);
+      outline-offset: 1px;
+    }
+  }
+
+  /* ==========================================================================
+   * Status panel: link target on hover and loading status. Gecko positions it per
+   * side and direction with ID selectors, hence !important.
+   * ========================================================================== */
+  #statuspanel-label {
+    margin: 0 8px 8px !important;
+    padding: 4px 12px !important;
+    border: var(--sherry-border-width-regular) solid var(--mono-border-strong) !important;
+    border-radius: var(--sherry-radius-pill) !important;
+    font-family: var(--font-sans-serif);
+    font-size: 12px;
+  }
+
+  #statuspanel-label,
+  address-footer {
+    border-color: var(--mono-border-strong);
+    background-color: var(--mono-popover);
+    color: var(--mono-text);
+  }
+
+  /* ==========================================================================
+   * Tab and window dialogs. Their contents are documents of their own, see
+   * :root[subdialog] in sherry-settings.css.
+   * ========================================================================== */
+  .dialogBox:not(.spotlightBox) {
+    --dialog-background-color: var(--mono-canvas);
+    --dialog-border-color: var(--mono-border-strong);
+    --dialog-border-radius: var(--sherry-radius-popover);
+  }
+
+  /* ==========================================================================
+   * Downloads: panel progress bars. The toolbar ring follows
+   * --toolbarbutton-icon-fill-attention from sherry-base.css.
+   * ========================================================================== */
+  :root {
+    --download-progress-fill-color: var(--mono-accent) !important;
+    --download-progress-paused-color: var(--mono-text-muted) !important;
+    /* The sweep of an indeterminate bar is white, invisible on a white fill */
+    --download-progress-flare-color: color-mix(in srgb, var(--mono-accent-fg) 45%, transparent) !important;
+  }
+
+  #downloads-indicator-progress-inner {
+    background: conic-gradient(var(--mono-accent) var(--download-progress-pcent), transparent var(--download-progress-pcent));
+  }
+
+  .downloadProgress {
+    background-color: var(--mono-glass-active);
+  }
+
+  /* ==========================================================================
+   * Fullscreen and pointer lock warning
+   * ========================================================================== */
+  .pointerlockfswarning {
+    padding: 10px 18px;
+    border: var(--sherry-border-width-regular) solid var(--mono-border-strong);
+    border-radius: var(--sherry-radius-pill);
+    background-color: var(--mono-popover);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    color: var(--mono-text);
+    color-scheme: inherit;
+    font-size: 14px;
+
+    /* Gecko tucks the top edge of its square box under the screen edge */
+    :root:not([macOSNativeFullscreen]) &[ontop] {
+      translate: 0 12px;
+    }
+  }
+
+  #fullscreen-exit-button {
+    appearance: none;
+    padding: 5px 14px;
+    border: var(--sherry-border-width-regular) solid var(--mono-border-strong);
+    border-radius: var(--sherry-radius-pill);
+    background-color: var(--mono-glass);
+    color: var(--mono-text);
+    font: inherit;
+    font-size: 13px;
+    transition: var(--transition-paint);
+
+    &:hover {
+      background-color: var(--mono-glass-hover);
+    }
+
+    &:hover:active {
+      background-color: var(--mono-glass-active);
+    }
+  }
+}

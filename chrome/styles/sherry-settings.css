@@ -1,9 +1,10 @@
 /**
  * Internal pages — monochrome palette
  *
- * about:preferences, about:addons, about:protections, about:support and the private
- * window page are documents of their own, so sherry-chrome.css never reaches them.
- * Linked last by patches/0005, 0008 and 0013; sherry-sidebar-panels.css imports it too. Gecko's tokens live
+ * about:preferences, about:addons, about:protections, about:support, about:downloads,
+ * session restore, the error pages, dialogs and the private window page are documents of
+ * their own, so sherry-chrome.css never reaches them. Linked last by patches/0005, 0008,
+ * 0013 and 0014; sherry-sidebar-panels.css imports it too. Gecko's tokens live
  * in cascade layers, so plain :root rules win without !important. light-dark() follows
  * the page's color-scheme.
  */
@@ -155,6 +156,27 @@
   security-privacy-card,
   #etpBannerEl {
     filter: grayscale(1);
+  }
+
+  /* ==========================================================================
+   * Dialogs, session restore, error pages and about:downloads
+   * ========================================================================== */
+  :root:is([subdialog], #contentAreaDownloadsView, :has(#tabList, .title-text, net-error-card)) {
+    --background-color-canvas: var(--mono-canvas);
+    --button-border-radius: 9999px;
+    --button-border: 1px solid var(--mono-border-strong);
+    --icon-color-information: var(--mono-text);
+    --icon-color-warning: var(--mono-text);
+  }
+
+  #contentAreaDownloadsView {
+    --download-progress-fill-color: var(--mono-accent);
+    --download-progress-flare-color: color-mix(in srgb, var(--mono-accent-fg) 45%, transparent);
+  }
+
+  /* Certificate errors: amber warning sign */
+  body.certerror {
+    --warning-color: var(--mono-text);
   }
 
   /* ==========================================================================

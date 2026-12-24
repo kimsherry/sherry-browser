@@ -41,7 +41,7 @@ sherry-browser/
 ├── build/                       # OS별 mozconfig (Artifact & Full Compile Build)
 ├── chrome/                      # 브라우저 크롬 CSS/JS, 디자인 토큰, 한국어 l10n
 ├── pages/                       # React 19 + Vite 시작 페이지 & 단독 프리뷰
-├── patches/                     # FIREFOX_162_0_2_RELEASE 패치 시리즈 (0001~0013)
+├── patches/                     # FIREFOX_162_0_2_RELEASE 패치 시리즈 (0001~0014)
 ├── scripts/
 │   ├── apply-overlay.sh         # 브랜딩·크롬·페이지·uBlock·mozconfig 적용 (--dry-run 지원)
 │   ├── build-icons.sh           # SVG -> .icns / Assets.car / PNG 재생성
@@ -75,6 +75,7 @@ sherry-browser/
 | `0011` | `MOZ_APP_VENDOR`를 `Sherry`로 변경 |
 | `0012` | macOS `Info.plist` `LSMinimumSystemVersion`을 `13.0`으로 상향 |
 | `0013` | `about:support` 모노크롬 스타일 연결 |
+| `0014` | 세션 복원·탭 충돌·네트워크 오류·`about:downloads`·탭/창 다이얼로그 모노크롬 스타일 연결 |
 
 ---
 

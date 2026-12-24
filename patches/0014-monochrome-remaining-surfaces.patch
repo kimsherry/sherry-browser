@@ -1,0 +1,134 @@
+Monochrome session restore, error pages, dialogs and about:downloads
+
+Links sherry-settings.css last in about:sessionrestore, about:welcomeback,
+about:tabcrashed, about:downloads, the network and HTTPS-only error pages, and in every
+tab or window dialog through SubDialog. Packages sherry-ui-unify.css, which covers the
+rest of the browser window.
+
+Generated against FIREFOX_162_0_2_RELEASE.
+
+diff --git a/browser/base/content/aboutTabCrashed.xhtml b/browser/base/content/aboutTabCrashed.xhtml
+index 96fb6e06eaa9572214522548039f684b49035361..e9b31080654018d111a376142193624020986b60 100644
+--- a/browser/base/content/aboutTabCrashed.xhtml
++++ b/browser/base/content/aboutTabCrashed.xhtml
+@@ -31,6 +31,11 @@
+       media="all"
+       href="chrome://browser/skin/aboutTabCrashed.css"
+     />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="browser/aboutTabCrashed.ftl" />
+ 
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 95a72d36b8961f863c78e0a9793d7a89d263b224..a885eebc60bdd547b264399a99e4d3bbbb70db73 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -96,6 +96,7 @@ browser.jar:
+         content/browser/sherry/styles/sherry-tabs.css       (content/sherry/styles/sherry-tabs.css)
+         content/browser/sherry/styles/sherry-urlbar.css     (content/sherry/styles/sherry-urlbar.css)
+         content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
++        content/browser/sherry/styles/sherry-ui-unify.css   (content/sherry/styles/sherry-ui-unify.css)
+         content/browser/sherry/styles/sherry-settings.css   (content/sherry/styles/sherry-settings.css)
+         content/browser/sherry/styles/sherry-sidebar-panels.css (content/sherry/styles/sherry-sidebar-panels.css)
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+diff --git a/browser/components/downloads/content/contentAreaDownloadsView.xhtml b/browser/components/downloads/content/contentAreaDownloadsView.xhtml
+index f930f32ca98bb486e71a6b1beb0ec6c71b83a1ac..10f0ed075389f1b16289ecee67f970259ac7d125 100644
+--- a/browser/components/downloads/content/contentAreaDownloadsView.xhtml
++++ b/browser/components/downloads/content/contentAreaDownloadsView.xhtml
+@@ -32,6 +32,11 @@
+       href="chrome://browser/skin/downloads/allDownloadsView.css"
+     />
+ 
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <html:link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <html:link rel="localization" href="toolkit/global/textActions.ftl"/>
+     <html:link rel="localization" href="browser/downloads.ftl" />
+   </linkset>
+diff --git a/browser/components/migration/content/aboutWelcomeBack.xhtml b/browser/components/migration/content/aboutWelcomeBack.xhtml
+index 29095ff27884cf3ad76371d94d5b5748fc8ea1e5..391b28043cc384090f33a68668ff456ec9872f0b 100644
+--- a/browser/components/migration/content/aboutWelcomeBack.xhtml
++++ b/browser/components/migration/content/aboutWelcomeBack.xhtml
+@@ -28,6 +28,11 @@
+       href="chrome://browser/skin/aboutWelcomeBack.css"
+       media="all"
+     />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="icon" href="chrome://global/skin/icons/info-filled.svg" />
+     <link rel="localization" href="browser/aboutSessionRestore.ftl" />
+     <link rel="localization" href="branding/brand.ftl" />
+diff --git a/browser/components/sessionstore/content/aboutSessionRestore.xhtml b/browser/components/sessionstore/content/aboutSessionRestore.xhtml
+index c04f0a8488a95cd81865562243f11f054ba23257..261622a43b206a51b49cae7be2de37fe7c2c8258 100644
+--- a/browser/components/sessionstore/content/aboutSessionRestore.xhtml
++++ b/browser/components/sessionstore/content/aboutSessionRestore.xhtml
+@@ -16,6 +16,11 @@
+     <title data-l10n-id="restore-page-tab-title"></title>
+     <link rel="stylesheet" href="chrome://global/skin/in-content/info-pages.css" type="text/css" media="all"/>
+     <link rel="stylesheet" href="chrome://browser/skin/aboutSessionRestore.css" type="text/css" media="all"/>
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="icon" href="chrome://global/skin/icons/info.svg"/>
+     <link rel="localization" href="browser/aboutSessionRestore.ftl"/>
+     <link rel="localization" href="branding/brand.ftl"/>
+diff --git a/toolkit/components/httpsonlyerror/content/errorpage.html b/toolkit/components/httpsonlyerror/content/errorpage.html
+index 1cfd46594a020d4a15a47925cb237ab814dee948..437b036a2dc90cca4006a6590feb132cf87dc115 100644
+--- a/toolkit/components/httpsonlyerror/content/errorpage.html
++++ b/toolkit/components/httpsonlyerror/content/errorpage.html
+@@ -19,6 +19,11 @@
+       rel="stylesheet"
+       href="chrome://global/skin/aboutHttpsOnlyError.css"
+     />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="toolkit/about/aboutHttpsOnlyError.ftl" />
+     <!-- If the location of the favicon is changed here, the FAVICON_ERRORPAGE_URL symbol in
+diff --git a/toolkit/content/aboutNetError.html b/toolkit/content/aboutNetError.html
+index 730d93cf9889eff4af506c0363846ae2936f903f..8318b555759f95a2168614e0286e47cd7318bc16 100644
+--- a/toolkit/content/aboutNetError.html
++++ b/toolkit/content/aboutNetError.html
+@@ -16,6 +16,11 @@
+       type="text/css"
+       media="all"
+     />
++    <!-- Sherry: monochrome palette instead of Firefox violet -->
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/sherry/styles/sherry-settings.css"
++    />
+     <link rel="icon" id="favicon" />
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="toolkit/neterror/certError.ftl" />
+diff --git a/toolkit/modules/SubDialog.sys.mjs b/toolkit/modules/SubDialog.sys.mjs
+index 0510d773678da6ee7409cd74fe5ebff2f21bd9c9..e55f77d7ed9ec75269862f90288aa47d491db39e 100644
+--- a/toolkit/modules/SubDialog.sys.mjs
++++ b/toolkit/modules/SubDialog.sys.mjs
+@@ -115,7 +115,11 @@ SubDialog.prototype = {
+   _overlay: null,
+   _box: null,
+   _openedURL: null,
+-  _injectedStyleSheets: ["chrome://global/skin/in-content/common.css"],
++  _injectedStyleSheets: [
++    "chrome://global/skin/in-content/common.css",
++    // Sherry: monochrome palette instead of Firefox violet
++    "chrome://browser/content/sherry/styles/sherry-settings.css",
++  ],
+   _resizeObserver: null,
+   _template: null,
+   _id: null,

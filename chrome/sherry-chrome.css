@@ -1,9 +1,10 @@
 /**
  * Sherry Browser Chrome Entry Point
- * Import order: UIKit tokens -> base -> tabs -> urlbar -> panels
+ * Import order: UIKit tokens -> base -> tabs -> urlbar -> panels -> remaining surfaces
  */
 @import url("./tokens/uikit-tokens.css");
 @import url("./styles/sherry-base.css");
 @import url("./styles/sherry-tabs.css");
 @import url("./styles/sherry-urlbar.css");
 @import url("./styles/sherry-panels.css");
+@import url("./styles/sherry-ui-unify.css");
