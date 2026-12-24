@@ -148,8 +148,12 @@
 
 /* ============================================================================
  * Switching sides. Gecko moves the tabs in one frame; the strip that appears glides
- * in and the page fades back, so the jump reads as a shift. Transform and opacity
- * only. data-sherry-tab-switching comes from sherry-bootstrap.mjs.
+ * in and the page fades back. Transform and opacity only. data-sherry-tab-switching
+ * comes from sherry-bootstrap.mjs.
+ *
+ * The page area moves and resizes at once, but the content process repaints 30-65ms
+ * later. Until then its old frame shows at the new offset, shoved sideways and clipped.
+ * The page therefore stays at opacity 0 for the first 40% (96ms) and only then fades in.
  *
  * No fill mode: whatever interrupts these, elements rest at their own style. The page
  * has one name per direction, because a name that stays the same would not restart.
@@ -174,15 +178,17 @@
   }
 }
 
-@keyframes sherry-viewport-settle-horizontal {
-  from {
-    opacity: 0.92;
+@keyframes sherry-viewport-enter-horizontal {
+  0%,
+  40% {
+    opacity: 0;
   }
 }
 
-@keyframes sherry-viewport-settle-vertical {
-  from {
-    opacity: 0.92;
+@keyframes sherry-viewport-enter-vertical {
+  0%,
+  40% {
+    opacity: 0;
   }
 }
 
@@ -210,11 +216,11 @@
     animation: sherry-tabs-enter-side var(--sherry-enter-tabs-duration) var(--sherry-enter-easing);
   }
 
-  :root[data-sherry-tab-switching="horizontal"] #browser {
-    animation: sherry-viewport-settle-horizontal var(--sherry-enter-viewport-duration) var(--sherry-enter-easing);
+  :root[data-sherry-tab-switching="horizontal"] #tabbrowser-tabbox {
+    animation: sherry-viewport-enter-horizontal var(--sherry-enter-viewport-duration) var(--sherry-enter-easing);
   }
 
-  :root[data-sherry-tab-switching="vertical"] #browser {
-    animation: sherry-viewport-settle-vertical var(--sherry-enter-viewport-duration) var(--sherry-enter-easing);
+  :root[data-sherry-tab-switching="vertical"] #tabbrowser-tabbox {
+    animation: sherry-viewport-enter-vertical var(--sherry-enter-viewport-duration) var(--sherry-enter-easing);
   }
 }

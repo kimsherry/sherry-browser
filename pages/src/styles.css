@@ -133,13 +133,18 @@ input {
   position: relative;
   height: 100%;
   display: flex;
-  overflow: hidden;
+  overflow: clip;
   background: var(--mono-canvas);
 }
 
 .embedded .viewport {
   position: relative;
   z-index: 1;
+}
+
+/* Anchored to the real viewport. In the preview they stay absolute, inside its window */
+.embedded :is(.customize-fab, .customize-popover) {
+  position: fixed;
 }
 
 /* Subtle Monochrome Wave Backdrop */

@@ -116,7 +116,7 @@
   --sherry-enter-sidebar-duration: 200ms;
   --sherry-enter-urlbar-duration: 140ms;
   --sherry-enter-tabs-duration: 240ms;
-  --sherry-enter-viewport-duration: 200ms;
+  --sherry-enter-viewport-duration: 240ms;
 }
 
 /* Light Mode (White) */
