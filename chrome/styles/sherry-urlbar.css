@@ -77,6 +77,11 @@
   outline: none;
 }
 
+.urlbar-input::selection {
+  background-color: var(--mono-glass-active) !important;
+  color: var(--mono-text) !important;
+}
+
 .urlbar-input::placeholder {
   color: var(--mono-text-secondary) !important;
   opacity: 1 !important;

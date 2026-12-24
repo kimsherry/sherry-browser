@@ -19,6 +19,16 @@
   --tab-attention-dot-color: var(--mono-text) !important;
 }
 
+/* Unloaded / sleeping background tabs dim subtly to show freed memory */
+.tabbrowser-tab[pending]:not([selected]) {
+  opacity: 0.55;
+  transition: opacity 180ms ease;
+}
+
+.tabbrowser-tab[pending]:not([selected]):hover {
+  opacity: 0.85;
+}
+
 /* Shared tab pill */
 .tabbrowser-tab .tab-background {
   border: var(--sherry-border-width-regular) solid transparent !important;

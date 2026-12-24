@@ -153,6 +153,18 @@
   transform: var(--sherry-press-scale);
 }
 
+/* Keep bundled uBlock Origin icon monochrome at rest to match the toolbar */
+#nav-bar toolbaritem[data-extensionid="uBlock0@raymondhill.net"] .toolbarbutton-icon {
+  filter: grayscale(1);
+  opacity: 0.85;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+#nav-bar toolbaritem[data-extensionid="uBlock0@raymondhill.net"]:hover .toolbarbutton-icon {
+  filter: grayscale(0);
+  opacity: 1;
+}
+
 /* Focus Modality: outlines are for keyboard navigation only */
 :where(button, input, [tabindex]):focus-visible {
   outline: var(--sherry-border-width-bold) solid var(--mono-text);

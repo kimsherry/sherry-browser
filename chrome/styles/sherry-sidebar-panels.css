@@ -202,11 +202,13 @@
 
       /* On a narrow sidebar the hit areas give way before an icon gets clipped */
       > moz-button {
-        flex: 0 1 var(--button-size-icon);
-        min-width: 28px;
+        flex: 1 1 0;
+        min-width: 24px;
+        max-width: var(--button-size-icon);
 
         &::part(button) {
           width: 100%;
+          padding-inline: 0;
         }
       }
     }

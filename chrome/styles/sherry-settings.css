@@ -199,6 +199,11 @@ addons-promo {
   --addons-promo-image-size: 0;
 }
 
+/* about:addons: default theme preview should match Sherry's monochrome look */
+addon-card[addon-id="default-theme@mozilla.org"] .card-heading-image {
+  filter: grayscale(1);
+}
+
 /* about:preferences: no Firefox mascot in the default browser and AI cards */
 moz-promo[imagesrc*="/kit-"] {
   --promo-image-size: 0;

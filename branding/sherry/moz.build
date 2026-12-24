@@ -13,8 +13,6 @@ include("../branding-common.mozbuild")
 FirefoxBranding()
 
 # Gecko reads distribution/ next to the engine files, one level above DIST_SUBDIR.
-FINAL_TARGET_FILES[".."].distribution += ["distribution/policies.json"]
-
 # Filled by scripts/apply-overlay.sh when the XPI was fetched. A wildcard may match
 # nothing, so the build also works without it. Keep the path rooted: the make backends
 # disagree on where a relative wildcard lands.
