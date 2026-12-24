@@ -11,12 +11,6 @@ import {
 import Icon from "./Icon.jsx";
 import { t } from "./strings.js";
 
-const READING_LIST_ITEM = {
-  name: "Designing for the web",
-  url: "developer.apple.com",
-  icon: "glasses",
-};
-
 // A real link, unless the browser shell preview handles the navigation itself
 function SiteLink({ site, onOpen, ...props }) {
   if (onOpen) return <button type="button" onClick={() => onOpen(site)} {...props} />;
@@ -256,18 +250,6 @@ export const StartPage = memo(function StartPage({
           <div className="card-value">{t.trackersPrevented(trackersBlocked)}</div>
           <div className="card-meta">{t.last7Days}</div>
         </button>
-
-        <SiteLink site={READING_LIST_ITEM} onOpen={onOpen} className="glass-card">
-          <div className="card-top">
-            <span className="card-top-left">
-              <Icon name="glasses" size={14} />
-              {t.readingList}
-            </span>
-            <Icon name="chevron" size={14} />
-          </div>
-          <div className="card-value">{READING_LIST_ITEM.name}</div>
-          <div className="card-meta">{READING_LIST_ITEM.url}</div>
-        </SiteLink>
       </div>
     </section>
   );
