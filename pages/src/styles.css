@@ -517,6 +517,21 @@ input {
   background: var(--mono-glass-strong);
 }
 
+.subtle-pill:disabled,
+.subtle-pill:disabled:hover {
+  background: var(--mono-glass);
+  color: var(--mono-text-secondary);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.subtle-pill.compact {
+  height: 24px;
+  padding-inline: 8px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
 .update-pill {
   align-self: center;
   display: inline-flex;
@@ -812,7 +827,7 @@ input {
   right: 22px;
   bottom: 66px;
   z-index: 12;
-  width: 288px;
+  width: 296px;
   padding: 18px;
   border-radius: 20px;
   border: 1px solid var(--mono-border-strong);
@@ -860,6 +875,18 @@ input {
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--mono-text-secondary);
+}
+
+/* Cancels the gap above it while there is nothing to say */
+.update-status:empty {
+  margin-top: -8px;
+}
+
+.update-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
 }
 
 /* The filled part of the track comes from --fill, which works in every engine */

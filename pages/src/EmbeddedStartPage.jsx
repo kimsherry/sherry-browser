@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { applySherryPrefs, attachFocusModalityTracker } from "@chrome/scripts/sherry-prefs.mjs";
 import { Backdrop, CustomizeStartPage, StartPage } from "./StartPage.jsx";
 import {
+  checkForUpdateNow,
   fetchTrackersBlocked,
   fetchUpdate,
   flushSliderPrefs,
@@ -20,6 +21,8 @@ export default function EmbeddedStartPage() {
   const [prefs, setPrefs] = useState(readPrefs);
   const [trackersBlocked, setTrackersBlocked] = useState(0);
   const [update, setUpdate] = useState(null);
+  // The last Check Now: null, { status: "checking" } or its result
+  const [updateCheck, setUpdateCheck] = useState(null);
   const [showCustomize, setShowCustomize] = useState(false);
 
   useLayoutEffect(() => {
@@ -58,11 +61,26 @@ export default function EmbeddedStartPage() {
   const updatePref = (key, value) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
     const written = writePref(key, value);
+    // "Skipped in Tor mode" and the like no longer describe the new mode
+    if (key === "torEnabled") setUpdateCheck((prev) => (prev?.status === "checking" ? prev : null));
     // The parent process reads the pref, so ask only once it is written
     if (key === "updateCheckEnabled" && value) {
       written.then(fetchUpdate).then(setUpdate).catch(console.error);
     } else {
       written.catch(console.error);
+    }
+  };
+
+  const checkNow = async () => {
+    setUpdateCheck({ status: "checking" });
+    try {
+      const result = await checkForUpdateNow();
+      setUpdateCheck(result);
+      if (result.status === "available") setUpdate(result);
+      if (result.status === "latest") setUpdate(null);
+    } catch (error) {
+      console.error(error);
+      setUpdateCheck({ status: "error" });
     }
   };
 
@@ -81,6 +99,8 @@ export default function EmbeddedStartPage() {
         onToggle={() => setShowCustomize((v) => !v)}
         prefs={prefs}
         onChange={updatePref}
+        updateCheck={updateCheck}
+        onCheckUpdate={checkNow}
       />
     </div>
   );

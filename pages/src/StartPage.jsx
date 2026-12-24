@@ -315,8 +315,34 @@ function Slider({ label, unit, range: { min, max }, value, disabled, onChange })
   );
 }
 
-/* Floating bottom-right pill and its popover */
-export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
+function UpdateStatus({ check }) {
+  switch (check?.status) {
+    case "latest":
+      return t.updateLatest(check.version);
+    case "available":
+      return (
+        <a className="subtle-pill update-pill compact" href={check.url} rel="noreferrer">
+          {t.updateFound(check.version)}
+        </a>
+      );
+    case "tor":
+      return t.updateSkippedTor;
+    case "error":
+      return t.updateError;
+    default:
+      return null;
+  }
+}
+
+/* Floating bottom-right pill and its popover. The shell preview has no onCheckUpdate */
+export function CustomizeStartPage({
+  open,
+  onToggle,
+  prefs,
+  onChange,
+  updateCheck,
+  onCheckUpdate,
+}) {
   const buttonRef = useRef(null);
 
   // On window, because a click on the popover's empty space leaves focus on the body
@@ -415,13 +441,31 @@ export function CustomizeStartPage({ open, onToggle, prefs, onChange }) {
             </p>
           </div>
 
-          <div className="popover-row">
-            <span>{t.checkForUpdates}</span>
-            <Toggle
-              label={t.checkForUpdates}
-              checked={prefs.updateCheckEnabled}
-              onChange={(value) => onChange("updateCheckEnabled", value)}
-            />
+          <div className="popover-field">
+            <div className="popover-row">
+              <span>{t.checkForUpdates}</span>
+              <div className="update-controls">
+                {onCheckUpdate && (
+                  <button
+                    type="button"
+                    className="subtle-pill compact"
+                    disabled={updateCheck?.status === "checking"}
+                    onClick={onCheckUpdate}
+                  >
+                    {updateCheck?.status === "checking" ? t.checking : t.checkNow}
+                  </button>
+                )}
+                <Toggle
+                  label={t.checkForUpdates}
+                  checked={prefs.updateCheckEnabled}
+                  onChange={(value) => onChange("updateCheckEnabled", value)}
+                />
+              </div>
+            </div>
+            {/* Always there, so screen readers announce the result */}
+            <p className="popover-note update-status" role="status">
+              <UpdateStatus check={updateCheck} />
+            </p>
           </div>
         </div>
       )}

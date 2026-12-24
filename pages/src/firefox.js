@@ -107,6 +107,12 @@ export async function fetchUpdate() {
   return hasBridge ? window.RPMSendQuery("Sherry:FetchUpdate") : null;
 }
 
+/** Asks GitHub now. Resolves to { status, version, url }, see sherry-update.mjs. */
+export async function checkForUpdateNow() {
+  if (!hasBridge) return { status: "error" };
+  return window.RPMSendQuery("Sherry:FetchUpdate", { force: true });
+}
+
 export function openPrivacyReport() {
   if (hasBridge) window.RPMSendAsyncMessage("Sherry:OpenPrivacyReport");
 }

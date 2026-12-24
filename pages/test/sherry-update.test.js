@@ -102,3 +102,56 @@ test.each([
   expect(await getAvailableUpdate({ prefs, request, now: NOW + HOUR })).toBeNull();
   expect(request.calls).toHaveLength(1);
 });
+
+const forced = (prefs, request) => getAvailableUpdate({ force: true, prefs, request, now: NOW });
+
+test("force asks again within 24 hours, even with the daily check off", async () => {
+  const prefs = fakePrefs({
+    "sherry.updates.check.enabled": false,
+    "sherry.updates.lastCheck": NOW / 1000,
+  });
+  const request = release(NEWER);
+  expect(await forced(prefs, request)).toEqual({
+    status: "available",
+    version: "999.0.0",
+    url: `https://github.com/kimsherry/sherry-browser/releases/tag/${NEWER}`,
+  });
+  await forced(prefs, request);
+  expect(request.calls).toHaveLength(2);
+  expect(request.calls[0][1]).toMatchObject({ credentials: "omit", cache: "no-store" });
+});
+
+test("force reports the installed version as the latest", async () => {
+  expect(await forced(fakePrefs(), release(`v${SHERRY_VERSION}`))).toEqual({
+    status: "latest",
+    version: SHERRY_VERSION,
+  });
+});
+
+test("force sends nothing in Tor mode", async () => {
+  const prefs = fakePrefs({ "sherry.tor.enabled": true, "sherry.updates.latestTag": NEWER });
+  const before = { ...prefs.values };
+  const request = release(NEWER);
+  expect(await forced(prefs, request)).toEqual({ status: "tor" });
+  expect(request.calls).toHaveLength(0);
+  expect(prefs.values).toEqual(before);
+});
+
+test("force reports Tor mode turned on during the request", async () => {
+  const prefs = fakePrefs();
+  const request = fakeRequest(() => {
+    prefs.values["sherry.tor.enabled"] = true;
+    return Response.json({ tag_name: NEWER });
+  });
+  expect(await forced(prefs, request)).toEqual({ status: "tor" });
+});
+
+test.each([
+  ["404", () => new Response("{}", { status: 404 })],
+  ["rate limit", () => new Response("{}", { status: 403 })],
+  ["invalid tag", () => Response.json({ tag_name: "nightly" })],
+  ["network error", () => Promise.reject(new TypeError("NetworkError"))],
+])("force reports an error after %s, not a cached tag", async (_name, respond) => {
+  const prefs = fakePrefs({ "sherry.updates.latestTag": NEWER });
+  expect(await forced(prefs, fakeRequest(respond))).toEqual({ status: "error" });
+});

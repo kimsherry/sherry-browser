@@ -1,7 +1,8 @@
 /**
  * Sherry Browser Update Check
- * Asks GitHub for the latest release at most once a day. Runs in the parent process,
- * called by AboutNewTabParent (patches/0002-sherry-newtab.patch). Never downloads.
+ * Asks GitHub for the latest release at most once a day, or when the user clicks
+ * Check Now. Runs in the parent process, called by AboutNewTabParent
+ * (patches/0002-sherry-newtab.patch). Never downloads.
  */
 
 // Same as "version" in branding/sherry/branding.json and the v* release tag
@@ -33,6 +34,7 @@ export function isNewerVersion(latest, current = SHERRY_VERSION) {
   return i !== -1 && a[i] > b[i];
 }
 
+/** Resolves to true only when GitHub named a valid latest release. */
 async function refreshLatestTag(prefs, request) {
   try {
     const response = await request(LATEST_RELEASE_API, {
@@ -46,35 +48,50 @@ async function refreshLatestTag(prefs, request) {
     if (response.status === 404) prefs.clearUserPref(PREF_LATEST_TAG); // no releases
     if (!response.ok) return;
     const { tag_name: tag } = await response.json();
-    if (parseVersion(tag)) prefs.setStringPref(PREF_LATEST_TAG, tag);
+    if (parseVersion(tag)) {
+      prefs.setStringPref(PREF_LATEST_TAG, tag);
+      return true;
+    }
   } catch {
     // Offline, timed out or not JSON: the next check is a day away
   }
+  return false;
 }
 
-/** Resolves to { version, url } when a newer release is out, otherwise to null. */
+/**
+ * Resolves to { version, url } when a newer release is out, otherwise to null.
+ *
+ * With force, for a click on Check Now, it asks GitHub right away, even when the daily
+ * check is off, and resolves to { status, version, url }. The status is "available",
+ * "latest" (version is the installed one), "tor" (not checked) or "error".
+ */
 export async function getAvailableUpdate({
+  force = false,
   prefs = Services.prefs,
   request = (url, init) => fetch(url, init),
   now = Date.now(),
 } = {}) {
   // No request over Tor: it could link the Tor session to this browser
-  const isAllowed = () =>
-    prefs.getBoolPref(PREF_ENABLED, true) && !prefs.getBoolPref(PREF_TOR, false);
-  if (!isAllowed()) return null;
+  const isTor = () => prefs.getBoolPref(PREF_TOR, false);
+  const isAllowed = () => (force || prefs.getBoolPref(PREF_ENABLED, true)) && !isTor();
+  const skipped = force ? { status: "tor" } : null;
+  if (!isAllowed()) return skipped;
 
   const nowS = Math.floor(now / 1000);
   const elapsed = nowS - prefs.getIntPref(PREF_LAST_CHECK, 0);
   // Negative when the clock was set back
-  if (elapsed < 0 || elapsed >= CHECK_INTERVAL_S) {
+  if (force || elapsed < 0 || elapsed >= CHECK_INTERVAL_S) {
     // Before the request, so failures and other new tabs count as checked too
     prefs.setIntPref(PREF_LAST_CHECK, nowS);
-    await refreshLatestTag(prefs, request);
-    if (!isAllowed()) return null;
+    const refreshed = await refreshLatestTag(prefs, request);
+    if (!isAllowed()) return skipped;
+    // A cached tag must not pass for a fresh answer
+    if (force && !refreshed) return { status: "error" };
   }
 
   const tag = prefs.getStringPref(PREF_LATEST_TAG, "");
-  if (!isNewerVersion(tag)) return null;
+  if (!isNewerVersion(tag)) return force ? { status: "latest", version: SHERRY_VERSION } : null;
   // Built here instead of taken from the response, so it can only be Sherry's page
-  return { version: tag.replace(/^v/, ""), url: RELEASE_PAGE + tag };
+  const update = { version: tag.replace(/^v/, ""), url: RELEASE_PAGE + tag };
+  return force ? { status: "available", ...update } : update;
 }

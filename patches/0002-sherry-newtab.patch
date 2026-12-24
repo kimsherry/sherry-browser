@@ -57,7 +57,7 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..315adfe568dbc2983f3a12ea019194a0
 +      }
 +
 +      case "Sherry:FetchUpdate":
-+        return lazy.getAvailableUpdate();
++        return lazy.getAvailableUpdate({ force: message.data?.force === true });
 +
 +      case "Sherry:OpenPrivacyReport": {
 +        // Not linkable from content, so the page cannot open it itself
