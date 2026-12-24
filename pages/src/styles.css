@@ -268,6 +268,21 @@ input {
   color: var(--mono-text-secondary);
 }
 
+/* Switching sides mounts the other strip, so its entrance plays by itself */
+@keyframes tabs-enter-top {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes tabs-enter-side {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
 /* Full-width Translucent Tab Strip Pill */
 .tab-strip {
   display: flex;
@@ -280,6 +295,7 @@ input {
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
   overflow-x: auto;
+  animation: tabs-enter-top 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tab-strip .tab-item {
@@ -311,6 +327,7 @@ input {
   border: 1px solid var(--mono-border);
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
+  animation: tabs-enter-side 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sidebar-label {

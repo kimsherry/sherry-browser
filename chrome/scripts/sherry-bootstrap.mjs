@@ -71,6 +71,30 @@ function enforceTorProxy() {
   if (isTorEnabled()) syncTorProxy();
 }
 
+// Outlasts the entrances in sherry-tabs.css. Late removal is harmless, early would cut
+// them short.
+const TAB_SWITCH_CLEANUP_MS = 500;
+
+// Marks the window while the tabs change sides, so only a switch animates and not a
+// new window. The keyframes have no fill mode and are named per direction: they end at
+// the resting style whatever happens here, and a toggle midway starts the other ones.
+function createTabSwitchMarker(win, root) {
+  let current = root.getAttribute("data-sherry-tab-layout");
+  let timer = 0;
+  const clear = () => {
+    win.clearTimeout(timer);
+    root.removeAttribute("data-sherry-tab-switching");
+  };
+  const mark = (layout) => {
+    if (layout === current) return;
+    current = layout;
+    win.clearTimeout(timer);
+    root.setAttribute("data-sherry-tab-switching", layout);
+    timer = win.setTimeout(clear, TAB_SWITCH_CLEANUP_MS);
+  };
+  return { mark, clear };
+}
+
 function readPrefs() {
   const { prefs } = Services;
   const vertical = prefs.getBoolPref(
@@ -101,12 +125,14 @@ export function bootstrapSherry(win = window) {
   const layoutObserver = new win.MutationObserver(() => {
     const layout = root.getAttribute("data-sherry-tab-layout");
     if (layout !== "vertical" && layout !== "horizontal") return;
+    tabSwitch.mark(layout);
     if (layout !== readPrefs().tabLayout) {
       Services.prefs.setBoolPref(PREF_VERTICAL_TABS, layout === "vertical");
     }
   });
 
   sync();
+  const tabSwitch = createTabSwitchMarker(win, root);
   for (const pref of OBSERVED_PREFS) Services.prefs.addObserver(pref, sync);
   // At startup only when on: off must not reset a proxy set in Settings
   enforceTorProxy();
@@ -123,6 +149,7 @@ export function bootstrapSherry(win = window) {
     for (const [pref] of TOR_PROXY_PREFS) Services.prefs.removeObserver(pref, enforceTorProxy);
     win.removeEventListener("windowlwthemeupdate", sync);
     layoutObserver.disconnect();
+    tabSwitch.clear();
     detachFocusTracker();
   };
   win.addEventListener("unload", teardown, { once: true });

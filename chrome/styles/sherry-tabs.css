@@ -145,3 +145,76 @@
     transform: scale(0.96);
   }
 }
+
+/* ============================================================================
+ * Switching sides. Gecko moves the tabs in one frame; the strip that appears glides
+ * in and the page fades back, so the jump reads as a shift. Transform and opacity
+ * only. data-sherry-tab-switching comes from sherry-bootstrap.mjs.
+ *
+ * No fill mode: whatever interrupts these, elements rest at their own style. The page
+ * has one name per direction, because a name that stays the same would not restart.
+ * ============================================================================ */
+@keyframes sherry-tabs-enter-top {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes sherry-tabs-settle-top {
+  from {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes sherry-tabs-enter-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--sherry-tabs-enter-x));
+  }
+}
+
+@keyframes sherry-viewport-settle-horizontal {
+  from {
+    opacity: 0.92;
+  }
+}
+
+@keyframes sherry-viewport-settle-vertical {
+  from {
+    opacity: 0.92;
+  }
+}
+
+:root {
+  --sherry-tabs-enter-x: -14px;
+}
+
+/* Docked to the right edge */
+:root:is([sidebar-positionend]:dir(ltr), :not([sidebar-positionend]):dir(rtl)) {
+  --sherry-tabs-enter-x: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Not #TabsToolbar itself: it holds the native window buttons, which macOS places
+   * from the transformed position and would leave 8px off until the end */
+  :root[data-sherry-tab-switching="horizontal"] #TabsToolbar > .toolbar-items {
+    animation: sherry-tabs-enter-top var(--sherry-enter-tabs-duration) var(--sherry-enter-easing);
+  }
+
+  :root[data-sherry-tab-switching="horizontal"] #tabbrowser-arrowscrollbox {
+    animation: sherry-tabs-settle-top var(--sherry-enter-tabs-duration) var(--sherry-enter-easing);
+  }
+
+  :root[data-sherry-tab-switching="vertical"] #sidebar-container {
+    animation: sherry-tabs-enter-side var(--sherry-enter-tabs-duration) var(--sherry-enter-easing);
+  }
+
+  :root[data-sherry-tab-switching="horizontal"] #browser {
+    animation: sherry-viewport-settle-horizontal var(--sherry-enter-viewport-duration) var(--sherry-enter-easing);
+  }
+
+  :root[data-sherry-tab-switching="vertical"] #browser {
+    animation: sherry-viewport-settle-vertical var(--sherry-enter-viewport-duration) var(--sherry-enter-easing);
+  }
+}
