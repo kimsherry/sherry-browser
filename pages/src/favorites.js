@@ -1,5 +1,8 @@
 import { readFavoritesJson, writeFavoritesJson } from "./firefox.js";
 
+const MAX_FAVORITES = 100;
+const MAX_NAME_LENGTH = 60;
+
 const DEFAULT_FAVORITES = [
   { name: "Apple Developer", url: "developer.apple.com", icon: "code" },
   { name: "Wikipedia", url: "wikipedia.org", icon: "book" },
@@ -52,10 +55,12 @@ function parse(json) {
 
   const byUrl = new Map();
   for (const item of stored) {
+    if (byUrl.size >= MAX_FAVORITES) break;
     const url = normalizeUrl(item?.url);
     if (!url || byUrl.has(url)) continue;
-    const name = typeof item.name === "string" && item.name.trim();
-    byUrl.set(url, { name: name || defaultName(url), url, icon: item.icon });
+    const rawName = typeof item.name === "string" ? item.name.trim() : "";
+    const name = rawName ? rawName.slice(0, MAX_NAME_LENGTH) : defaultName(url);
+    byUrl.set(url, { name, url, icon: item.icon });
   }
   return byUrl.size ? [...byUrl.values()] : DEFAULT_FAVORITES;
 }
@@ -75,9 +80,10 @@ export function loadFavorites() {
 
 /** Returns the list to show: an empty one brings the defaults back. */
 export function saveFavorites(favorites) {
-  shownJson = favorites.length ? JSON.stringify(favorites) : "";
+  const list = favorites.slice(0, MAX_FAVORITES);
+  shownJson = list.length ? JSON.stringify(list) : "";
   writeFavoritesJson(shownJson).catch(console.error);
-  return favorites.length ? favorites : DEFAULT_FAVORITES;
+  return list.length ? list : DEFAULT_FAVORITES;
 }
 
 /** Another tab may have changed the list, or this one was preloaded before it did. */

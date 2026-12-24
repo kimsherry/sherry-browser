@@ -18,7 +18,10 @@ export const SHERRY_DEFAULT_PREFS = Object.freeze({
 export const BLUR_INTENSITY_RANGE = Object.freeze({ min: 0, max: 48 });
 export const BLUR_OPACITY_RANGE = Object.freeze({ min: 10, max: 100 });
 
-const clamp = (value, { min, max }) => Math.min(max, Math.max(min, value));
+const clamp = (value, { min, max }, fallback = min) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+};
 
 export function applySherryPrefs(root = document.documentElement, prefs = {}) {
   const next = { ...SHERRY_DEFAULT_PREFS, ...prefs };
@@ -30,11 +33,15 @@ export function applySherryPrefs(root = document.documentElement, prefs = {}) {
   root.setAttribute("data-sherry-tab-layout", layout);
 
   // A 0px blur would still cost a backdrop-filter layer
-  const intensity = clamp(next.blurIntensity, BLUR_INTENSITY_RANGE);
+  const intensity = clamp(
+    next.blurIntensity,
+    BLUR_INTENSITY_RANGE,
+    SHERRY_DEFAULT_PREFS.blurIntensity,
+  );
   root.setAttribute("data-sherry-blur", String(Boolean(next.blurEnabled) && intensity > 0));
   root.style.setProperty("--sherry-blur-radius", `${intensity}px`);
 
-  const opacity = clamp(next.blurOpacity, BLUR_OPACITY_RANGE);
+  const opacity = clamp(next.blurOpacity, BLUR_OPACITY_RANGE, SHERRY_DEFAULT_PREFS.blurOpacity);
   root.style.setProperty("--sherry-glass-alpha", String(opacity / 100));
 
   return next;

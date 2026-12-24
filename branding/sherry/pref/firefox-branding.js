@@ -30,6 +30,7 @@ pref("sherry.blur.enabled", true);
 pref("sherry.blur.intensity", 26); // blur radius in px, 0..48
 pref("sherry.blur.opacity", 72); // glass surface alpha in %, 10..100
 pref("sherry.tor.enabled", false); // route through a local Tor daemon, docs/TOR-MODE.md
+pref("sherry.tor.savedPrefs", ""); // internal: user prefs saved while Tor mode is on
 pref("sherry.favorites", ""); // Start Page favorites as JSON, empty = built-in list
 pref("sherry.updates.check.enabled", true); // ask GitHub for a newer release once a day, never in Tor mode
 
@@ -134,3 +135,32 @@ pref("browser.netError.illustration.enabled", false);
 
 /* Mozilla's AI chatbot sidebar off */
 pref("browser.ml.chat.enabled", false);
+
+/* Security hardening beyond Firefox defaults */
+/* WebRTC: do not expose host candidates (local IPs) */
+pref("media.peerconnection.ice.no_host", true);
+/* TLS 0-RTT has replay risk */
+pref("security.tls.enable_0rtt_data", false);
+/* Require RFC 5746 secure renegotiation */
+pref("security.ssl.require_safe_negotiation", true);
+/* Block mixed passive content (images, etc.) */
+pref("security.mixed_content.block_display_content", true);
+/* Trim same-origin referrers to scheme+host+port too */
+pref("network.http.referer.trimmingPolicy", 2);
+/* Do not send a background HTTP request while upgrading to HTTPS */
+pref("dom.security.https_only_mode_send_http_background_request", false);
+/* Ask before handling unknown file types */
+pref("browser.download.always_ask_before_handling_new_types", true);
+/* PDF.js: no JavaScript, no XFA, no ML model download */
+pref("pdfjs.enableScripting", false);
+pref("pdfjs.enableXfa", false);
+pref("pdfjs.enableAltTextModelDownload", false);
+/* Fingerprinting surface reductions */
+pref("dom.battery.enabled", false);
+pref("beacon.enabled", false);
+pref("privacy.resistFingerprinting.pbmode", true);
+/* Remote suggestions and recommendations off */
+pref("browser.urlbar.trending.featureGate", false);
+pref("browser.urlbar.suggest.trending", false);
+pref("browser.search.update", false);
+pref("extensions.htmlaboutaddons.recommendations.enabled", false);

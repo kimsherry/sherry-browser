@@ -19,6 +19,7 @@ const PREF_LATEST_TAG = "sherry.updates.latestTag";
 
 const CHECK_INTERVAL_S = 24 * 60 * 60;
 const TIMEOUT_MS = 10_000;
+const MAX_RESPONSE_CHARS = 64 * 1024;
 
 /** "v1.2.3" or "1.2.3" as numbers, null for anything else, pre-releases included. */
 function parseVersion(tag) {
@@ -41,13 +42,18 @@ async function refreshLatestTag(prefs, request) {
       credentials: "omit",
       cache: "no-store",
       referrerPolicy: "no-referrer",
+      redirect: "error",
       // The browser would send the user's languages
       headers: { Accept: "application/vnd.github+json", "Accept-Language": "en" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (response.status === 404) prefs.clearUserPref(PREF_LATEST_TAG); // no releases
     if (!response.ok) return;
-    const { tag_name: tag } = await response.json();
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("json")) return;
+    const text = await response.text();
+    if (text.length > MAX_RESPONSE_CHARS) return;
+    const { tag_name: tag } = JSON.parse(text);
     if (parseVersion(tag)) {
       prefs.setStringPref(PREF_LATEST_TAG, tag);
       return true;

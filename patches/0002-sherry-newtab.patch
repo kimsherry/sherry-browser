@@ -62,7 +62,7 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..315adfe568dbc2983f3a12ea019194a0
 +      case "Sherry:OpenPrivacyReport": {
 +        // Not linkable from content, so the page cannot open it itself
 +        let browser = this.browsingContext.top.embedderElement;
-+        browser?.documentGlobal.gProtectionsHandler.openProtections(true);
++        browser?.documentGlobal?.gProtectionsHandler?.openProtections(true);
 +        break;
 +      }
      }

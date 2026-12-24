@@ -15,6 +15,7 @@ const PREF_BLUR = "sherry.blur.enabled";
 const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
 const PREF_BLUR_OPACITY = "sherry.blur.opacity";
 const PREF_TOR = "sherry.tor.enabled";
+const PREF_TOR_SAVED = "sherry.tor.savedPrefs";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
 const OBSERVED_PREFS = [
   PREF_THEME,
@@ -43,30 +44,105 @@ const TOR_PROXY_PREFS = [
   ["network.proxy.http", ""],
   ["network.proxy.ssl", ""],
   ["network.proxy.no_proxies_on", ""],
+  // DoH would bypass Tor's resolver; Tor resolves names through SOCKS5.
+  ["network.trr.mode", 5],
+  ["network.predictor.enabled", false],
   ["network.proxy.type", 1], // last, once the address is in place
 ];
 
-function isTorEnabled() {
-  return Services.prefs.getBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled);
+function readPref(pref, type, fallback) {
+  const { prefs } = Services;
+  try {
+    if (type === "bool") return prefs.getBoolPref(pref, fallback);
+    if (type === "int") return prefs.getIntPref(pref, fallback);
+    return prefs.getStringPref(pref, fallback);
+  } catch {
+    // A pref with an unexpected type must not break the whole bootstrap.
+    return fallback;
+  }
 }
 
-// Off goes back to Firefox's defaults: system proxy (type 5), WebRTC on. Every
-// window runs this, which is harmless because the result is the same.
-function syncTorProxy() {
+function setPref(pref, value) {
   const { prefs } = Services;
+  const type =
+    typeof value === "boolean"
+      ? prefs.PREF_BOOL
+      : typeof value === "number"
+        ? prefs.PREF_INT
+        : prefs.PREF_STRING;
+  try {
+    if (prefs.getPrefType(pref) !== prefs.PREF_INVALID && prefs.getPrefType(pref) !== type) {
+      prefs.clearUserPref(pref);
+    }
+    if (type === prefs.PREF_BOOL) prefs.setBoolPref(pref, value);
+    else if (type === prefs.PREF_INT) prefs.setIntPref(pref, value);
+    else prefs.setStringPref(pref, value);
+  } catch (error) {
+    console.error(`Sherry: failed to set ${pref}`, error);
+  }
+}
+
+function isTorEnabled() {
+  return readPref(PREF_TOR, "bool", SHERRY_DEFAULT_PREFS.torEnabled);
+}
+
+function readSavedTorPrefs() {
+  try {
+    const raw = Services.prefs.getStringPref(PREF_TOR_SAVED, "");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Remembers the user's own values before Tor mode overwrites them, so turning
+// Tor off restores them instead of clearing them.
+function saveTorPrefs() {
+  if (readSavedTorPrefs()) return;
+  const { prefs } = Services;
+  const saved = {};
+  for (const [pref] of TOR_PROXY_PREFS) {
+    if (!prefs.prefHasUserValue(pref)) continue;
+    const type = prefs.getPrefType(pref);
+    if (type === prefs.PREF_BOOL) saved[pref] = { type: "bool", value: prefs.getBoolPref(pref) };
+    else if (type === prefs.PREF_INT) saved[pref] = { type: "int", value: prefs.getIntPref(pref) };
+    else if (type === prefs.PREF_STRING) {
+      saved[pref] = { type: "string", value: prefs.getStringPref(pref) };
+    }
+  }
+  setPref(PREF_TOR_SAVED, JSON.stringify(saved));
+}
+
+function restoreTorPrefs() {
+  const saved = readSavedTorPrefs();
+  if (!saved) return;
+  const { prefs } = Services;
+  for (const [pref] of TOR_PROXY_PREFS) {
+    const entry = saved[pref];
+    if (!entry) {
+      prefs.clearUserPref(pref);
+      continue;
+    }
+    if (entry.type === "bool") setPref(pref, Boolean(entry.value));
+    else if (entry.type === "int") setPref(pref, Number(entry.value));
+    else setPref(pref, String(entry.value));
+  }
+  prefs.clearUserPref(PREF_TOR_SAVED);
+}
+
+// Off restores the user's own values (or Firefox's defaults). Every window runs
+// this, which is harmless because the saved state is shared through a pref.
+function syncTorProxy() {
   if (!isTorEnabled()) {
-    for (const [pref] of TOR_PROXY_PREFS.toReversed()) prefs.clearUserPref(pref);
+    restoreTorPrefs();
     return;
   }
-  for (const [pref, value] of TOR_PROXY_PREFS) {
-    if (typeof value === "boolean") prefs.setBoolPref(pref, value);
-    else if (typeof value === "number") prefs.setIntPref(pref, value);
-    else prefs.setStringPref(pref, value);
-  }
+  saveTorPrefs();
+  for (const [pref, value] of TOR_PROXY_PREFS) setPref(pref, value);
 }
 
 // Undoes changes made in Settings or about:config while the mode is on. Equal values
-// never notify, so this settles. Off must leave the user's own proxy alone.
+// never notify, so this settles.
 function enforceTorProxy() {
   if (isTorEnabled()) syncTorProxy();
 }
@@ -96,16 +172,16 @@ function createTabSwitchMarker(win, root) {
 }
 
 function readPrefs() {
-  const { prefs } = Services;
-  const vertical = prefs.getBoolPref(
+  const vertical = readPref(
     PREF_VERTICAL_TABS,
+    "bool",
     SHERRY_DEFAULT_PREFS.tabLayout === "vertical",
   );
   return {
-    theme: prefs.getStringPref(PREF_THEME, SHERRY_DEFAULT_PREFS.theme),
-    blurEnabled: prefs.getBoolPref(PREF_BLUR, SHERRY_DEFAULT_PREFS.blurEnabled),
-    blurIntensity: prefs.getIntPref(PREF_BLUR_INTENSITY, SHERRY_DEFAULT_PREFS.blurIntensity),
-    blurOpacity: prefs.getIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
+    theme: readPref(PREF_THEME, "string", SHERRY_DEFAULT_PREFS.theme),
+    blurEnabled: readPref(PREF_BLUR, "bool", SHERRY_DEFAULT_PREFS.blurEnabled),
+    blurIntensity: readPref(PREF_BLUR_INTENSITY, "int", SHERRY_DEFAULT_PREFS.blurIntensity),
+    blurOpacity: readPref(PREF_BLUR_OPACITY, "int", SHERRY_DEFAULT_PREFS.blurOpacity),
     tabLayout: vertical ? "vertical" : "horizontal",
   };
 }
@@ -134,8 +210,9 @@ export function bootstrapSherry(win = window) {
   sync();
   const tabSwitch = createTabSwitchMarker(win, root);
   for (const pref of OBSERVED_PREFS) Services.prefs.addObserver(pref, sync);
-  // At startup only when on: off must not reset a proxy set in Settings
-  enforceTorProxy();
+  // Restores saved values if Tor was turned off while the browser was closed,
+  // and enforces the proxy when it is on.
+  syncTorProxy();
   Services.prefs.addObserver(PREF_TOR, syncTorProxy);
   for (const [pref] of TOR_PROXY_PREFS) Services.prefs.addObserver(pref, enforceTorProxy);
   win.addEventListener("windowlwthemeupdate", sync);

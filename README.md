@@ -27,7 +27,7 @@ Firefox Release(`FIREFOX_162_0_2_RELEASE`, Gecko 162) 기반의 보안·리소�
 
 ### uBlock Origin 번들 주의사항
 - XPI 바이너리는 Git에 커밋하지 않고 `scripts/fetch-ublock.sh`로 내려받습니다 (`third_party/extensions/*.xpi`는 `.gitignore`).
-- `branding/sherry/distribution/policies.json`의 `normal_installed` 때문에 설정 화면에 "조직에서 관리하는 브라우저" 문구가 표시될 수 있습니다. 일반 배포에서 제거하려면 `policies.json`을 빼고 `distribution/extensions/` 방식만 유지하세요.
+- `branding/sherry/distribution/policies.json`의 `force_installed`와 보안 정책 때문에 설정 화면에 "조직에서 관리하는 브라우저" 문구가 표시될 수 있습니다. 일반 배포에서 제거하려면 `policies.json`을 빼고 `distribution/extensions/` 방식만 유지하세요.
 - uBlock Origin은 **GPL-3.0**이므로 외부 배포 시 해당 버전의 소스 제공과 라이선스 고지가 필요합니다.
 
 ---

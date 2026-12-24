@@ -77,13 +77,20 @@ try:
         manifest = json.loads(xpi.read("manifest.json"))
 except (zipfile.BadZipFile, KeyError, ValueError) as e:
     sys.exit(f"error: not a valid XPI with a manifest.json: {e}")
+if not isinstance(manifest, dict):
+    sys.exit("error: manifest.json is not an object")
 settings = manifest.get("browser_specific_settings") or manifest.get("applications") or {}
-found = settings.get("gecko", {}).get("id")
+if not isinstance(settings, dict):
+    sys.exit("error: invalid browser_specific_settings in manifest.json")
+gecko = settings.get("gecko") or {}
+if not isinstance(gecko, dict):
+    sys.exit("error: invalid gecko settings in manifest.json")
+found = gecko.get("id")
 if found != expected_id:
     sys.exit(f"error: unexpected add-on ID {found!r}, wanted {expected_id!r}")
 if "META-INF/mozilla.rsa" not in names:
     sys.exit("error: the XPI is not signed by Mozilla")
-print(f"fetched: {manifest['name']} {manifest['version']}")
+print(f"fetched: {manifest.get('name', '?')} {manifest.get('version', '?')}")
 print(f"sha256:  {sha}")
 PY
 

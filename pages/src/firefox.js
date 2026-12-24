@@ -23,19 +23,40 @@ export function isEmbedded({ protocol, search } = window.location) {
   );
 }
 
+function readStringPref(pref, fallback) {
+  try {
+    return window.RPMGetStringPref(pref);
+  } catch {
+    return fallback;
+  }
+}
+
+function readBoolPref(pref, fallback) {
+  try {
+    return window.RPMGetBoolPref(pref, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+function readIntPref(pref, fallback) {
+  try {
+    return window.RPMGetIntPref(pref, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
 export function readPrefs() {
   if (!hasBridge) return { ...SHERRY_DEFAULT_PREFS };
   return {
-    theme: window.RPMGetStringPref(PREF_THEME),
-    blurEnabled: window.RPMGetBoolPref(PREF_BLUR, SHERRY_DEFAULT_PREFS.blurEnabled),
-    blurIntensity: window.RPMGetIntPref(PREF_BLUR_INTENSITY, SHERRY_DEFAULT_PREFS.blurIntensity),
-    blurOpacity: window.RPMGetIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
-    torEnabled: window.RPMGetBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled),
-    updateCheckEnabled: window.RPMGetBoolPref(
-      PREF_UPDATE_CHECK,
-      SHERRY_DEFAULT_PREFS.updateCheckEnabled,
-    ),
-    tabLayout: window.RPMGetBoolPref(PREF_VERTICAL_TABS, true) ? "vertical" : "horizontal",
+    theme: readStringPref(PREF_THEME, SHERRY_DEFAULT_PREFS.theme),
+    blurEnabled: readBoolPref(PREF_BLUR, SHERRY_DEFAULT_PREFS.blurEnabled),
+    blurIntensity: readIntPref(PREF_BLUR_INTENSITY, SHERRY_DEFAULT_PREFS.blurIntensity),
+    blurOpacity: readIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
+    torEnabled: readBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled),
+    updateCheckEnabled: readBoolPref(PREF_UPDATE_CHECK, SHERRY_DEFAULT_PREFS.updateCheckEnabled),
+    tabLayout: readBoolPref(PREF_VERTICAL_TABS, true) ? "vertical" : "horizontal",
   };
 }
 
