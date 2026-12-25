@@ -1,0 +1,174 @@
+Add heuristic tracker blocking, local CDN emulation and container UI
+
+Packages the new Sherry privacy scripts and bundled CDN files, exposes the
+new prefs to about:newtab/about:home, and answers the Start Page's privacy
+stats and container messages from AboutNewTabParent.
+
+Applies after 0014. The sources come from scripts/apply-overlay.sh, which has
+to run first. Generated against FIREFOX_162_0_2_RELEASE.
+
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -101,6 +101,10 @@
+         content/browser/sherry/styles/sherry-sidebar-panels.css (content/sherry/styles/sherry-sidebar-panels.css)
+         content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
+         content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
++        content/browser/sherry/scripts/sherry-trackers.mjs  (content/sherry/scripts/sherry-trackers.mjs)
++        content/browser/sherry/scripts/sherry-cdn.mjs       (content/sherry/scripts/sherry-cdn.mjs)
++        content/browser/sherry/scripts/sherry-privacy.mjs   (content/sherry/scripts/sherry-privacy.mjs)
++        content/browser/sherry/cdn/                         (content/sherry/cdn/*)
+         content/browser/sherry/l10n-ko/toolkit/branding/brandings.ftl (content/sherry/l10n/ko/toolkit/branding/brandings.ftl)
+         content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
+         content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
+--- a/browser/actors/AboutNewTabParent.sys.mjs
++++ b/browser/actors/AboutNewTabParent.sys.mjs
+@@ -15,8 +15,12 @@
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
+   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
++  ContextualIdentityService:
++    "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
+   getAvailableUpdate:
+     "chrome://browser/content/sherry/scripts/sherry-update.mjs",
++  getPrivacyStats:
++    "chrome://browser/content/sherry/scripts/sherry-privacy.mjs",
+   ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
+ });
+ 
+@@ -182,7 +186,48 @@
+ 
+       case "Sherry:FetchUpdate":
+         return lazy.getAvailableUpdate({ force: message.data?.force === true });
++
++      case "Sherry:FetchPrivacyStats":
++        return lazy.getPrivacyStats();
++
++      case "Sherry:FetchContainers": {
++        let identities = lazy.ContextualIdentityService.getPublicIdentities();
++        return {
++          currentUserContextId:
++            this.browsingContext?.originAttributes?.userContextId || 0,
++          containers: identities.map(identity => ({
++            userContextId: identity.userContextId,
++            name: lazy.ContextualIdentityService.getUserContextLabel(
++              identity.userContextId
++            ),
++            color: identity.color,
++            icon: identity.icon,
++          })),
++        };
++      }
+ 
++      case "Sherry:OpenContainerTab": {
++        let userContextId = message.data?.userContextId;
++        if (
++          !Number.isInteger(userContextId) ||
++          (userContextId !== 0 &&
++            !lazy.ContextualIdentityService.getPublicIdentityFromId(
++              userContextId
++            ))
++        ) {
++          break;
++        }
++        let win = this.browsingContext.topChromeWindow;
++        win?.openTrustedLinkIn("about:newtab", "tab", { userContextId });
++        break;
++      }
++
++      case "Sherry:OpenContainersSettings": {
++        let win = this.browsingContext.topChromeWindow;
++        win?.openTrustedLinkIn("about:preferences#containers", "tab");
++        break;
++      }
++
+       case "Sherry:OpenPrivacyReport": {
+         // Not linkable from content, so the page cannot open it itself
+         let browser = this.browsingContext.top.embedderElement;
+--- a/toolkit/modules/RemotePageAccessManager.sys.mjs
++++ b/toolkit/modules/RemotePageAccessManager.sys.mjs
+@@ -73,13 +73,22 @@
+       RPMSendAsyncMessage: [
+         "ActivityStream:ContentToMain",
+         "Sherry:OpenPrivacyReport",
++        "Sherry:OpenContainerTab",
++        "Sherry:OpenContainersSettings",
+       ],
+-      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
++      RPMSendQuery: [
++        "Sherry:FetchTrackersBlocked",
++        "Sherry:FetchUpdate",
++        "Sherry:FetchPrivacyStats",
++        "Sherry:FetchContainers",
++      ],
+       RPMAddMessageListener: ["ActivityStream:MainToContent"],
+       RPMGetFormatURLPref: ["app.support.baseURL"],
+       RPMGetBoolPref: [
+         "sherry.blur.enabled",
++        "sherry.cdn.local.enabled",
+         "sherry.tor.enabled",
++        "sherry.trackers.heuristic.enabled",
+         "sherry.updates.check.enabled",
+         "sidebar.verticalTabs",
+       ],
+@@ -89,9 +98,11 @@
+         "sherry.blur.enabled",
+         "sherry.blur.intensity",
+         "sherry.blur.opacity",
++        "sherry.cdn.local.enabled",
+         "sherry.favorites",
+         "sherry.theme",
+         "sherry.tor.enabled",
++        "sherry.trackers.heuristic.enabled",
+         "sherry.updates.check.enabled",
+         "sidebar.verticalTabs",
+       ],
+@@ -188,13 +199,22 @@
+       RPMSendAsyncMessage: [
+         "ActivityStream:ContentToMain",
+         "Sherry:OpenPrivacyReport",
++        "Sherry:OpenContainerTab",
++        "Sherry:OpenContainersSettings",
+       ],
+-      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
++      RPMSendQuery: [
++        "Sherry:FetchTrackersBlocked",
++        "Sherry:FetchUpdate",
++        "Sherry:FetchPrivacyStats",
++        "Sherry:FetchContainers",
++      ],
+       RPMAddMessageListener: ["ActivityStream:MainToContent"],
+       RPMGetFormatURLPref: ["app.support.baseURL"],
+       RPMGetBoolPref: [
+         "sherry.blur.enabled",
++        "sherry.cdn.local.enabled",
+         "sherry.tor.enabled",
++        "sherry.trackers.heuristic.enabled",
+         "sherry.updates.check.enabled",
+         "sidebar.verticalTabs",
+       ],
+@@ -204,9 +224,11 @@
+         "sherry.blur.enabled",
+         "sherry.blur.intensity",
+         "sherry.blur.opacity",
++        "sherry.cdn.local.enabled",
+         "sherry.favorites",
+         "sherry.theme",
+         "sherry.tor.enabled",
++        "sherry.trackers.heuristic.enabled",
+         "sherry.updates.check.enabled",
+         "sidebar.verticalTabs",
+       ],
+--- a/toolkit/modules/AsyncPrefs.sys.mjs
++++ b/toolkit/modules/AsyncPrefs.sys.mjs
+@@ -19,9 +19,11 @@
+   "sherry.blur.enabled",
+   "sherry.blur.intensity",
+   "sherry.blur.opacity",
++  "sherry.cdn.local.enabled",
+   "sherry.favorites",
+   "sherry.theme",
+   "sherry.tor.enabled",
++  "sherry.trackers.heuristic.enabled",
+   "sherry.updates.check.enabled",
+   "sidebar.verticalTabs",
+ ]);

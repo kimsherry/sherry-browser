@@ -11,6 +11,8 @@ const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
 const PREF_BLUR_OPACITY = "sherry.blur.opacity";
 const PREF_TOR = "sherry.tor.enabled";
 const PREF_UPDATE_CHECK = "sherry.updates.check.enabled";
+const PREF_TRACKERS = "sherry.trackers.heuristic.enabled";
+const PREF_CDN = "sherry.cdn.local.enabled";
 const PREF_FAVORITES = "sherry.favorites";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
 
@@ -56,6 +58,11 @@ export function readPrefs() {
     blurOpacity: readIntPref(PREF_BLUR_OPACITY, SHERRY_DEFAULT_PREFS.blurOpacity),
     torEnabled: readBoolPref(PREF_TOR, SHERRY_DEFAULT_PREFS.torEnabled),
     updateCheckEnabled: readBoolPref(PREF_UPDATE_CHECK, SHERRY_DEFAULT_PREFS.updateCheckEnabled),
+    trackersHeuristicEnabled: readBoolPref(
+      PREF_TRACKERS,
+      SHERRY_DEFAULT_PREFS.trackersHeuristicEnabled,
+    ),
+    cdnLocalEnabled: readBoolPref(PREF_CDN, SHERRY_DEFAULT_PREFS.cdnLocalEnabled),
     tabLayout: readBoolPref(PREF_VERTICAL_TABS, true) ? "vertical" : "horizontal",
   };
 }
@@ -88,6 +95,8 @@ export async function writePref(key, value) {
   if (key === "blurOpacity") writeSliderPref(PREF_BLUR_OPACITY, value);
   if (key === "torEnabled") await window.RPMSetPref(PREF_TOR, value);
   if (key === "updateCheckEnabled") await window.RPMSetPref(PREF_UPDATE_CHECK, value);
+  if (key === "trackersHeuristicEnabled") await window.RPMSetPref(PREF_TRACKERS, value);
+  if (key === "cdnLocalEnabled") await window.RPMSetPref(PREF_CDN, value);
   if (key === "tabLayout") await window.RPMSetPref(PREF_VERTICAL_TABS, value === "vertical");
 }
 
@@ -136,4 +145,42 @@ export async function checkForUpdateNow() {
 
 export function openPrivacyReport() {
   if (hasBridge) window.RPMSendAsyncMessage("Sherry:OpenPrivacyReport");
+}
+
+const EMPTY_PRIVACY_STATS = Object.freeze({
+  domains: 0,
+  trackers: 0,
+  blockedDomains: 0,
+  cookieBlockedDomains: 0,
+  blockedRequests: 0,
+  cookieBlockedRequests: 0,
+  cdnServed: 0,
+});
+
+/** Heuristic tracker and local CDN counters from the parent process. */
+export async function fetchPrivacyStats() {
+  if (!hasBridge) return { ...EMPTY_PRIVACY_STATS };
+  try {
+    return await window.RPMSendQuery("Sherry:FetchPrivacyStats");
+  } catch {
+    return { ...EMPTY_PRIVACY_STATS };
+  }
+}
+
+/** Containers and the current tab's container id. */
+export async function fetchContainers() {
+  if (!hasBridge) return { currentUserContextId: 0, containers: [] };
+  try {
+    return await window.RPMSendQuery("Sherry:FetchContainers");
+  } catch {
+    return { currentUserContextId: 0, containers: [] };
+  }
+}
+
+export function openContainerTab(userContextId) {
+  if (hasBridge) window.RPMSendAsyncMessage("Sherry:OpenContainerTab", { userContextId });
+}
+
+export function openContainerSettings() {
+  if (hasBridge) window.RPMSendAsyncMessage("Sherry:OpenContainersSettings");
 }

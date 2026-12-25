@@ -21,7 +21,8 @@ export function toHref(url) {
  * Returns null for anything that is not a web address, such as javascript: URLs.
  */
 export function normalizeUrl(input) {
-  const value = String(input ?? "").trim();
+  if (typeof input !== "string") return null;
+  const value = input.trim();
   const hasWebScheme = /^https?:\/\//i.test(value);
   // "name:" is a scheme unless a port follows, as in localhost:3000
   if (!value || (!hasWebScheme && /^[a-z][a-z\d+.-]*:(?!\d+(?:[/?#]|$))/i.test(value))) return null;
@@ -32,9 +33,10 @@ export function normalizeUrl(input) {
   } catch {
     return null;
   }
+  const hasEmptyLabel = url.hostname.startsWith(".") || url.hostname.includes("..");
   const isHost = /[.[]/.test(url.hostname) || url.hostname === "localhost";
   // user@host is more likely an email address, and passwords do not belong here
-  if (url.username || url.password || (!hasWebScheme && !isHost)) return null;
+  if (url.username || url.password || hasEmptyLabel || (!hasWebScheme && !isHost)) return null;
 
   const isBareHost = url.pathname === "/" && !url.search && !url.hash;
   return (isBareHost ? url.origin : url.href).replace(/^https:\/\//, "");
@@ -60,7 +62,8 @@ function parse(json) {
     if (!url || byUrl.has(url)) continue;
     const rawName = typeof item.name === "string" ? item.name.trim() : "";
     const name = rawName ? rawName.slice(0, MAX_NAME_LENGTH) : defaultName(url);
-    byUrl.set(url, { name, url, icon: item.icon });
+    const icon = typeof item.icon === "string" && item.icon ? item.icon : undefined;
+    byUrl.set(url, { name, url, icon });
   }
   return byUrl.size ? [...byUrl.values()] : DEFAULT_FAVORITES;
 }

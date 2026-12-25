@@ -76,6 +76,30 @@ jobs:
           fi
           git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 
+      - name: Install MozillaBuild (Windows)
+        if: matrix.os_name == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installDir = "C:\mozilla-build"
+          if (-not (Test-Path $installDir)) {
+            $installer = Join-Path $env:RUNNER_TEMP "MozillaBuildSetup-Latest.exe"
+            Invoke-WebRequest -Uri "https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe" -OutFile $installer
+            # NSIS /S is case-sensitive; /D= must be the last argument and unquoted.
+            $proc = Start-Process -FilePath $installer -ArgumentList "/S", "/D=$installDir" -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {
+              throw "MozillaBuild installer failed with exit code $($proc.ExitCode)"
+            }
+          }
+          if (-not (Test-Path $installDir)) {
+            throw "MozillaBuild was not found at $installDir after installation"
+          }
+          "MOZILLABUILD=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          if (Test-Path "$installDir\python3\python3.exe") {
+            "$installDir\python3" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            "$installDir\python3\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
       - name: Bootstrap Firefox toolchain
         shell: bash
         working-directory: .engine/firefox

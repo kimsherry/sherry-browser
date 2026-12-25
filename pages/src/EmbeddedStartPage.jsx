@@ -3,9 +3,13 @@ import { applySherryPrefs, attachFocusModalityTracker } from "@chrome/scripts/sh
 import { Backdrop, CustomizeStartPage, StartPage } from "./StartPage.jsx";
 import {
   checkForUpdateNow,
+  fetchContainers,
+  fetchPrivacyStats,
   fetchTrackersBlocked,
   fetchUpdate,
   flushSliderPrefs,
+  openContainerSettings,
+  openContainerTab,
   openPrivacyReport,
   readPrefs,
   writePref,
@@ -20,6 +24,9 @@ const samePrefs = (a, b) => Object.keys(b).every((key) => Object.is(a[key], b[ke
 export default function EmbeddedStartPage() {
   const [prefs, setPrefs] = useState(readPrefs);
   const [trackersBlocked, setTrackersBlocked] = useState(0);
+  const [privacyStats, setPrivacyStats] = useState(null);
+  const [containers, setContainers] = useState([]);
+  const [currentUserContextId, setCurrentUserContextId] = useState(0);
   const [update, setUpdate] = useState(null);
   // The last Check Now: null, { status: "checking" } or its result
   const [updateCheck, setUpdateCheck] = useState(null);
@@ -42,6 +49,12 @@ export default function EmbeddedStartPage() {
 
   useEffect(() => {
     const loadTrackers = () => fetchTrackersBlocked().then(setTrackersBlocked, console.error);
+    const loadPrivacy = () => fetchPrivacyStats().then(setPrivacyStats, console.error);
+    const loadContainers = () =>
+      fetchContainers().then((result) => {
+        setContainers(result?.containers ?? []);
+        setCurrentUserContextId(result?.currentUserContextId ?? 0);
+      }, console.error);
     const loadUpdate = () => fetchUpdate().then(setUpdate, console.error);
     // Firefox preloads the next new tab in the background, so by the time it is
     // shown the prefs and the count may be out of date
@@ -50,9 +63,13 @@ export default function EmbeddedStartPage() {
       const next = readPrefs();
       setPrefs((prev) => (samePrefs(prev, next) ? prev : next));
       loadTrackers();
+      loadPrivacy();
+      loadContainers();
       loadUpdate();
     };
     loadTrackers();
+    loadPrivacy();
+    loadContainers();
     loadUpdate();
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
@@ -90,8 +107,13 @@ export default function EmbeddedStartPage() {
       <main className="viewport">
         <StartPage
           trackersBlocked={trackersBlocked}
+          privacyStats={privacyStats}
+          containers={containers}
+          currentUserContextId={currentUserContextId}
           update={prefs.updateCheckEnabled && !prefs.torEnabled ? update : null}
           onOpenPrivacyReport={openPrivacyReport}
+          onOpenContainer={openContainerTab}
+          onOpenContainerSettings={openContainerSettings}
         />
       </main>
       <CustomizeStartPage

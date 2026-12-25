@@ -13,6 +13,8 @@ export const SHERRY_DEFAULT_PREFS = Object.freeze({
   blurOpacity: 72, // %
   torEnabled: false,
   updateCheckEnabled: true,
+  trackersHeuristicEnabled: true,
+  cdnLocalEnabled: true,
 });
 
 export const BLUR_INTENSITY_RANGE = Object.freeze({ min: 0, max: 48 });

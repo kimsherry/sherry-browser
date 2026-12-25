@@ -33,6 +33,14 @@ pref("sherry.tor.enabled", false); // route through a local Tor daemon, docs/TOR
 pref("sherry.tor.savedPrefs", ""); // internal: user prefs saved while Tor mode is on
 pref("sherry.favorites", ""); // Start Page favorites as JSON, empty = built-in list
 pref("sherry.updates.check.enabled", true); // ask GitHub for a newer release once a day, never in Tor mode
+pref("sherry.trackers.heuristic.enabled", true); // Privacy Badger-like heuristic tracker blocking
+pref("sherry.cdn.local.enabled", true); // Decentraleyes-like local CDN emulation
+
+/* Multi-Account Containers-like defaults: native containers with site associations */
+pref("privacy.userContext.enabled", true);
+pref("privacy.userContext.ui.enabled", true);
+pref("privacy.userContext.newTabContainerOnLeftClick.enabled", true);
+pref("privacy.containers.switchDuringNavigation.enabled", true);
 
 /* Native vertical tabs; needs the revamped sidebar */
 pref("sidebar.revamp", true);

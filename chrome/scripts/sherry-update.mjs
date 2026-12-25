@@ -51,6 +51,8 @@ async function refreshLatestTag(prefs, request) {
     if (!response.ok) return;
     const contentType = response.headers.get("content-type") ?? "";
     if (!contentType.includes("json")) return;
+    const contentLength = response.headers.get("content-length");
+    if (contentLength && Number(contentLength) > MAX_RESPONSE_CHARS) return;
     const text = await response.text();
     if (text.length > MAX_RESPONSE_CHARS) return;
     const { tag_name: tag } = JSON.parse(text);

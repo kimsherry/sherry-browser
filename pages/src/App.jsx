@@ -6,7 +6,7 @@ import {
 } from "@chrome/scripts/sherry-prefs.mjs";
 import Icon from "./Icon.jsx";
 import { Backdrop, CustomizeStartPage, StartPage } from "./StartPage.jsx";
-import { t } from "./strings.js";
+import { lang, t } from "./strings.js";
 
 const INITIAL_TABS = [
   { id: "start", title: "Sherry", url: "about:newtab", icon: "compass" },
@@ -23,6 +23,12 @@ export default function App() {
   const [activeId, setActiveId] = useState("start");
   const [urlInput, setUrlInput] = useState("");
   const [showCustomize, setShowCustomize] = useState(false);
+  const [privacyStats] = useState({ blockedRequests: 18, trackers: 6, cdnServed: 12 });
+  const [containers] = useState([
+    { userContextId: 1, name: lang === "ko" ? "개인" : "Personal", color: "blue" },
+    { userContextId: 2, name: lang === "ko" ? "업무" : "Work", color: "turquoise" },
+    { userContextId: 3, name: lang === "ko" ? "금융" : "Banking", color: "green" },
+  ]);
 
   const activeTab = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
   const isStartPage = activeTab.url === "about:newtab";
@@ -60,6 +66,26 @@ export default function App() {
 
   const openPrivacyReport = useCallback(
     () => openOrFocus({ url: "about:protections", name: t.privacyReport, icon: "shield" }),
+    [openOrFocus],
+  );
+
+  const openContainer = useCallback((userContextId) => {
+    const id = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    const container = containers.find((item) => item.userContextId === userContextId);
+    setTabs((prev) => [
+      ...prev,
+      {
+        id,
+        title: container ? container.name : t.defaultContainer,
+        url: "about:newtab",
+        icon: "compass",
+      },
+    ]);
+    setActiveId(id);
+  }, [containers]);
+
+  const openContainerSettings = useCallback(
+    () => openOrFocus({ url: "about:preferences#containers", name: t.containers, icon: "grid" }),
     [openOrFocus],
   );
 
@@ -218,8 +244,13 @@ export default function App() {
             {isStartPage ? (
               <StartPage
                 trackersBlocked={24}
+                privacyStats={privacyStats}
+                containers={containers}
+                currentUserContextId={0}
                 onOpen={openOrFocus}
                 onOpenPrivacyReport={openPrivacyReport}
+                onOpenContainer={openContainer}
+                onOpenContainerSettings={openContainerSettings}
               />
             ) : (
               <section className="page-placeholder">

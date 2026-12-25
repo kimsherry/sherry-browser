@@ -10,6 +10,11 @@ import {
   attachFocusModalityTracker,
 } from "./sherry-prefs.mjs";
 
+// Shared system global, so AboutNewTabParent sees the same service instance.
+const { ensurePrivacyService } = ChromeUtils.importESModule(
+  "chrome://browser/content/sherry/scripts/sherry-privacy.mjs",
+);
+
 const PREF_THEME = "sherry.theme";
 const PREF_BLUR = "sherry.blur.enabled";
 const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
@@ -35,14 +40,23 @@ const TOR_PROXY_PREFS = [
   ["network.proxy.socks", "127.0.0.1"],
   ["network.proxy.socks_port", 9050],
   ["network.proxy.socks_version", 5],
-  ["network.proxy.socks_remote_dns", true], // SOCKS4 only
+  ["network.proxy.socks_remote_dns", true],
   ["network.proxy.socks5_remote_dns", true],
   ["network.dns.blockDotOnion", false],
+  // QUIC uses UDP and would bypass the SOCKS proxy.
+  ["network.http.http3.enable", false],
   // No direct connections for system requests, and nothing that outranks SOCKS
   ["network.proxy.failover_direct", false],
   ["network.proxy.allow_bypass", false],
   ["network.proxy.http", ""],
+  ["network.proxy.http_port", 0],
   ["network.proxy.ssl", ""],
+  ["network.proxy.ssl_port", 0],
+  ["network.proxy.ftp", ""],
+  ["network.proxy.backup.ssl", ""],
+  ["network.proxy.backup.ssl_port", 0],
+  ["network.proxy.backup.ftp", ""],
+  ["network.proxy.backup.ftp_port", 0],
   ["network.proxy.no_proxies_on", ""],
   // DoH would bypass Tor's resolver; Tor resolves names through SOCKS5.
   ["network.trr.mode", 5],
@@ -114,8 +128,7 @@ function saveTorPrefs() {
 }
 
 function restoreTorPrefs() {
-  const saved = readSavedTorPrefs();
-  if (!saved) return;
+  const saved = readSavedTorPrefs() ?? {};
   const { prefs } = Services;
   for (const [pref] of TOR_PROXY_PREFS) {
     const entry = saved[pref];
@@ -187,6 +200,8 @@ function readPrefs() {
 }
 
 export function bootstrapSherry(win = window) {
+  // Registers the network observers once per process; later windows reuse it.
+  ensurePrivacyService();
   const root = win.document.documentElement;
   const sync = () => {
     applySherryPrefs(root, readPrefs());

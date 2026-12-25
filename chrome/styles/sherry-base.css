@@ -157,7 +157,9 @@
 #nav-bar toolbaritem[data-extensionid="uBlock0@raymondhill.net"] .toolbarbutton-icon {
   filter: grayscale(1);
   opacity: 0.85;
-  transition: filter 160ms ease, opacity 160ms ease;
+  transition:
+    filter var(--transition-paint-duration) ease,
+    opacity var(--transition-paint-duration) ease;
 }
 
 #nav-bar toolbaritem[data-extensionid="uBlock0@raymondhill.net"]:hover .toolbarbutton-icon {

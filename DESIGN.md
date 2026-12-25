@@ -36,7 +36,7 @@ Base tokens adapted from [`TheTechclip/UIKit`](https://github.com/TheTechclip/UI
 | `--mono-border-strong` | `rgba(255, 255, 255, 0.22)` | Focused / elevated border |
 | `--mono-text` | `#f5f5f7` | Primary text & active icons |
 | `--mono-text-secondary` | `rgba(245, 245, 247, 0.62)` | Secondary labels & inactive controls |
-| `--mono-text-muted` | `rgba(245, 245, 247, 0.42)` | Placeholders, section labels, hints |
+| `--mono-text-muted` | `rgba(245, 245, 247, 0.55)` | Placeholders, section labels, hints |
 | `--mono-accent` | `#f5f5f7` | Active segmented control / toggle fill |
 | `--mono-accent-fg` | `#0b0b0c` | Text/thumb on active fill |
 
@@ -53,7 +53,7 @@ Base tokens adapted from [`TheTechclip/UIKit`](https://github.com/TheTechclip/UI
 | `--mono-border-strong` | `rgba(0, 0, 0, 0.16)` | Focused / elevated border |
 | `--mono-text` | `#111113` | Primary text & active icons |
 | `--mono-text-secondary` | `rgba(17, 17, 19, 0.60)` | Secondary labels & inactive controls |
-| `--mono-text-muted` | `rgba(17, 17, 19, 0.42)` | Placeholders, section labels, hints |
+| `--mono-text-muted` | `rgba(17, 17, 19, 0.59)` | Placeholders, section labels, hints |
 | `--mono-accent` | `#111113` | Active segmented control / toggle fill |
 | `--mono-accent-fg` | `#ffffff` | Text/thumb on active fill |
 

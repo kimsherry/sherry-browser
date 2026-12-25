@@ -218,11 +218,55 @@ function Favorites({ onOpen }) {
   );
 }
 
+function Containers({ containers, currentUserContextId, onOpen, onManage }) {
+  return (
+    <div className="containers-section">
+      <div className="favorites-header">
+        <span className="favorites-title">{t.containers}</span>
+        {onManage && (
+          <button type="button" className="subtle-pill" onClick={onManage}>
+            {t.manageContainers}
+          </button>
+        )}
+      </div>
+      <p className="containers-note">{t.containersNote}</p>
+      <div className="containers-row">
+        <button
+          type="button"
+          className={`container-chip ${currentUserContextId === 0 ? "active" : ""}`}
+          onClick={() => onOpen(0)}
+        >
+          <span className="container-dot" />
+          {t.defaultContainer}
+        </button>
+        {containers.map((container) => (
+          <button
+            key={container.userContextId}
+            type="button"
+            className={`container-chip ${
+              currentUserContextId === container.userContextId ? "active" : ""
+            }`}
+            onClick={() => onOpen(container.userContextId)}
+          >
+            <span className="container-dot" data-color={container.color} />
+            {container.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const StartPage = memo(function StartPage({
   trackersBlocked,
+  privacyStats,
+  containers = [],
+  currentUserContextId = 0,
   update,
   onOpen,
   onOpenPrivacyReport,
+  onOpenContainer,
+  onOpenContainerSettings,
 }) {
   return (
     <section className="start-page">
@@ -238,6 +282,15 @@ export const StartPage = memo(function StartPage({
 
       <Favorites onOpen={onOpen} />
 
+      {onOpenContainer && (
+        <Containers
+          containers={containers}
+          currentUserContextId={currentUserContextId}
+          onOpen={onOpenContainer}
+          onManage={onOpenContainerSettings}
+        />
+      )}
+
       <div className="summary-grid">
         <button type="button" className="glass-card" onClick={onOpenPrivacyReport}>
           <div className="card-top">
@@ -250,6 +303,30 @@ export const StartPage = memo(function StartPage({
           <div className="card-value">{t.trackersPrevented(trackersBlocked)}</div>
           <div className="card-meta">{t.last7Days}</div>
         </button>
+
+        <div className="glass-card static">
+          <div className="card-top">
+            <span className="card-top-left">
+              <Icon name="shield" size={14} />
+              {t.learnedTrackers}
+            </span>
+          </div>
+          <div className="card-value">
+            {t.trackersBlockedCount(privacyStats?.blockedRequests ?? 0)}
+          </div>
+          <div className="card-meta">{t.learnedDomains(privacyStats?.trackers ?? 0)}</div>
+        </div>
+
+        <div className="glass-card static">
+          <div className="card-top">
+            <span className="card-top-left">
+              <Icon name="grid" size={14} />
+              {t.localCdn}
+            </span>
+          </div>
+          <div className="card-value">{t.cdnServedCount(privacyStats?.cdnServed ?? 0)}</div>
+          <div className="card-meta">{t.localCdnNote}</div>
+        </div>
       </div>
     </section>
   );
@@ -438,6 +515,36 @@ export function CustomizeStartPage({
             </div>
             <p id="tor-note" className="popover-note">
               {t.torNote}
+            </p>
+          </div>
+
+          <div className="popover-field">
+            <div className="popover-row">
+              <span>{t.heuristicTrackers}</span>
+              <Toggle
+                label={t.heuristicTrackers}
+                describedBy="trackers-note"
+                checked={prefs.trackersHeuristicEnabled}
+                onChange={(value) => onChange("trackersHeuristicEnabled", value)}
+              />
+            </div>
+            <p id="trackers-note" className="popover-note">
+              {t.heuristicTrackersNote}
+            </p>
+          </div>
+
+          <div className="popover-field">
+            <div className="popover-row">
+              <span>{t.localCdnToggle}</span>
+              <Toggle
+                label={t.localCdnToggle}
+                describedBy="cdn-note"
+                checked={prefs.cdnLocalEnabled}
+                onChange={(value) => onChange("cdnLocalEnabled", value)}
+              />
+            </div>
+            <p id="cdn-note" className="popover-note">
+              {t.localCdnToggleNote}
             </p>
           </div>
 

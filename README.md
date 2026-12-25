@@ -15,6 +15,9 @@ Firefox Release(`FIREFOX_162_0_2_RELEASE`, Gecko 162) 기반의 보안·리소�
 | 영역 | 내용 |
 | :--- | :--- |
 | **보안 · 프라이버시** | ETP Strict(FPP 안티 핑거프린팅, 소셜 트래커 차단, URL 쿼리 스트리핑 — `0003`), HTTPS 전용 모드, 교차 출처 리퍼러 경로 절단(`XOriginTrimmingPolicy=2`), WebRTC 로컬 IP 유출 방지, Cloudflare DoH(`mode=2`), GPC 헤더 |
+| **휴리스틱 추적기 차단** | Privacy Badger 유사. 제3자 도메인이 서로 다른 3개 사이트에서 관찰되거나 쿠키/스토리지를 사용하면 점수를 매겨 차단하고, CDN은 쿠키만 차단(`chrome/scripts/sherry-trackers.mjs`, `sherry-privacy.mjs`, `0015`) |
+| **로컬 CDN** | Decentraleyes 유사. jQuery·Lodash·Moment.js·React CDN 요청을 `chrome/cdn/`의 로컬 사본으로 리다이렉트(`chrome/scripts/sherry-cdn.mjs`, `0015`) |
+| **멀티 컨테이너** | Multi-Account Containers 유사. 네이티브 컨테이너·사이트별 컨테이너 자동 전환을 기본 활성화하고, 시작 페이지에서 컨테이너별 새 탭 열기(`0015`) |
 | **광고 차단** | 1단계 내장 ETP Strict + 2단계 서명된 **uBlock Origin XPI** 번들(`scripts/fetch-ublock.sh`, `distribution/policies.json`, `0010`) |
 | **로컬 Tor 모드** | `Sherry 꾸미기`에서 1클릭 전환 (`127.0.0.1:9050` SOCKS5, 원격 DNS `socks_remote_dns`/`socks5_remote_dns`, `.onion` 허용, `failover_direct=false`, `allow_bypass=false`, WebRTC 차단). Tor 데몬 중단 시 직접 연결로 우회하지 않습니다. |
 | **리소스 절약** | 저메모리 탭 자동 언로드(`unloadOnLowMemory=true` + macOS `lowMemoryResponseMask=3`), bfcache 상한(`max_total_viewers=4`), 유휴/미리 연결 차단, Activity Stream·MARS 광고 서버·CFR 추천·Mozilla AI 챗봇 기본 OFF |
@@ -30,6 +33,12 @@ Firefox Release(`FIREFOX_162_0_2_RELEASE`, Gecko 162) 기반의 보안·리소�
 - `branding/sherry/distribution/policies.json`의 `force_installed`와 보안 정책 때문에 설정 화면에 "조직에서 관리하는 브라우저" 문구가 표시될 수 있습니다. 일반 배포에서 제거하려면 `policies.json`을 빼고 `distribution/extensions/` 방식만 유지하세요.
 - uBlock Origin은 **GPL-3.0**이므로 외부 배포 시 해당 버전의 소스 제공과 라이선스 고지가 필요합니다.
 
+### Sherry 프라이버시 기능
+- **휴리스틱 추적기 차단** (`sherry.trackers.heuristic.enabled`): 부모 프로세스가 `http-on-modify-request`를 관찰해 제3자 도메인을 학습합니다. 서로 다른 3개 사이트에서 보이거나 쿠키/스토리지를 쓰면 차단하고, CDN은 쿠키만 지웁니다. 학습 상태는 프로필의 `sherry-trackers.json`에 저장됩니다.
+- **로컬 CDN** (`sherry.cdn.local.enabled`): `chrome/scripts/sherry-cdn.mjs`의 매니페스트에 있는 CDN URL을 `chrome/cdn/`의 로컬 사본으로 리다이렉트합니다. 라이브러리를 추가하려면 파일을 `chrome/cdn/`에 넣고 매니페스트에 URL·SRI 해시를 등록하세요.
+- **멀티 컨테이너**: `privacy.userContext.enabled`, `privacy.userContext.newTabContainerOnLeftClick.enabled`, `privacy.containers.switchDuringNavigation.enabled`를 기본으로 켭니다. 시작 페이지의 컨테이너 칩으로 컨테이너별 새 탭을 열고, `about:preferences#containers`에서 사이트별 컨테이너 연결을 관리합니다.
+- 두 기능 모두 `Sherry 꾸미기` 팝오버에서 끄고 켤 수 있습니다.
+
 ---
 
 ## 저장소 구조
@@ -39,9 +48,9 @@ sherry-browser/
 ├── .github/workflows/build.yml  # macOS(.dmg) · Windows(.exe) · Linux(.tar.xz) 빌드 워크플로
 ├── branding/sherry/             # 아이콘(.icns/.png/Assets.car), brand.ftl, 기본 pref, distribution
 ├── build/                       # OS별 mozconfig (Artifact & Full Compile Build)
-├── chrome/                      # 브라우저 크롬 CSS/JS, 디자인 토큰, 한국어 l10n
+├── chrome/                      # 브라우저 크롬 CSS/JS, 디자인 토큰, 한국어 l10n, 로컬 CDN 사본(cdn/)
 ├── pages/                       # React 19 + Vite 시작 페이지 & 단독 프리뷰
-├── patches/                     # FIREFOX_162_0_2_RELEASE 패치 시리즈 (0001~0014)
+├── patches/                     # FIREFOX_162_0_2_RELEASE 패치 시리즈 (0001~0015)
 ├── scripts/
 │   ├── apply-overlay.sh         # 브랜딩·크롬·페이지·uBlock·mozconfig 적용 (--dry-run 지원)
 │   ├── build-icons.sh           # SVG -> .icns / Assets.car / PNG 재생성
@@ -76,6 +85,7 @@ sherry-browser/
 | `0012` | macOS `Info.plist` `LSMinimumSystemVersion`을 `13.0`으로 상향 |
 | `0013` | `about:support` 모노크롬 스타일 연결 |
 | `0014` | 세션 복원·탭 충돌·네트워크 오류·`about:downloads`·탭/창 다이얼로그 모노크롬 스타일 연결 |
+| `0015` | 휴리스틱 추적기·로컬 CDN 스크립트/에셋 패키징, 시작 페이지 프라이버시 통계·컨테이너 메시지 연결 |
 
 ---
 

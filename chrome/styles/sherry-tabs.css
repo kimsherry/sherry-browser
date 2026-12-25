@@ -19,13 +19,17 @@
   --tab-attention-dot-color: var(--mono-text) !important;
 }
 
-/* Unloaded / sleeping background tabs dim subtly to show freed memory */
-.tabbrowser-tab[pending]:not([selected]) {
+/* Unloaded / sleeping background tabs dim their icon to show freed memory without
+ * dropping tab label contrast below WCAG AA */
+.tabbrowser-tab[pending]:not([selected]) .tab-icon-image {
+  filter: grayscale(1);
   opacity: 0.55;
-  transition: opacity 180ms ease;
+  transition:
+    filter var(--transition-paint-duration) ease,
+    opacity var(--transition-paint-duration) ease;
 }
 
-.tabbrowser-tab[pending]:not([selected]):hover {
+.tabbrowser-tab[pending]:not([selected]):hover .tab-icon-image {
   opacity: 0.85;
 }
 

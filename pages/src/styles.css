@@ -728,6 +728,93 @@ input {
 }
 
 /* Summary Glass Card (Privacy Report) */
+.containers-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.containers-section .favorites-header {
+  margin-bottom: 0;
+}
+
+.containers-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mono-text-secondary);
+}
+
+.containers-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.container-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding-inline: 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--mono-border);
+  background: var(--mono-glass);
+  color: var(--mono-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 140ms ease;
+}
+
+.container-chip:hover {
+  background: var(--mono-glass-hover);
+  border-color: var(--mono-border-strong);
+}
+
+.container-chip:active {
+  transform: scale(0.96);
+}
+
+.container-chip.active {
+  background: var(--mono-glass-strong);
+  border-color: var(--mono-border-strong);
+}
+
+.container-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mono-text-muted);
+}
+
+.container-dot[data-color="blue"] {
+  background: #37adff;
+}
+.container-dot[data-color="turquoise"] {
+  background: #00c79a;
+}
+.container-dot[data-color="green"] {
+  background: #51cd00;
+}
+.container-dot[data-color="yellow"] {
+  background: #ffcb00;
+}
+.container-dot[data-color="orange"] {
+  background: #ff9f00;
+}
+.container-dot[data-color="red"] {
+  background: #ff613d;
+}
+.container-dot[data-color="pink"] {
+  background: #ff4bda;
+}
+.container-dot[data-color="purple"] {
+  background: #af51f5;
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -755,6 +842,16 @@ input {
   background: var(--mono-glass-strong);
   border-color: var(--mono-border-strong);
   transform: translateY(-2px);
+}
+
+.glass-card.static {
+  cursor: default;
+}
+
+.glass-card.static:hover {
+  background: var(--mono-glass);
+  border-color: var(--mono-border);
+  transform: none;
 }
 
 .card-top {
