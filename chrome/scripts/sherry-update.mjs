@@ -21,6 +21,16 @@ const CHECK_INTERVAL_S = 24 * 60 * 60;
 const TIMEOUT_MS = 10_000;
 const MAX_RESPONSE_CHARS = 64 * 1024;
 
+// Gecko shared ES module globals have no Window, so AbortSignal.timeout() throws
+// InvalidStateError and globalThis.setTimeout is undefined.
+const timers =
+  typeof globalThis.setTimeout === "function"
+    ? {
+        setTimeout: globalThis.setTimeout.bind(globalThis),
+        clearTimeout: globalThis.clearTimeout.bind(globalThis),
+      }
+    : ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+
 /** "v1.2.3" or "1.2.3" as numbers, null for anything else, pre-releases included. */
 function parseVersion(tag) {
   const match = /^v?(\d{1,9})\.(\d{1,9})\.(\d{1,9})$/.exec(tag);
@@ -37,6 +47,8 @@ export function isNewerVersion(latest, current = SHERRY_VERSION) {
 
 /** Resolves to true only when GitHub named a valid latest release. */
 async function refreshLatestTag(prefs, request) {
+  const controller = new AbortController();
+  const timer = timers.setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const response = await request(LATEST_RELEASE_API, {
       credentials: "omit",
@@ -45,23 +57,26 @@ async function refreshLatestTag(prefs, request) {
       redirect: "error",
       // The browser would send the user's languages
       headers: { Accept: "application/vnd.github+json", "Accept-Language": "en" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: controller.signal,
     });
     if (response.status === 404) prefs.clearUserPref(PREF_LATEST_TAG); // no releases
-    if (!response.ok) return;
+    if (!response.ok) return false;
     const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.includes("json")) return;
+    if (!contentType.includes("json")) return false;
     const contentLength = response.headers.get("content-length");
-    if (contentLength && Number(contentLength) > MAX_RESPONSE_CHARS) return;
+    if (contentLength && Number(contentLength) > MAX_RESPONSE_CHARS) return false;
     const text = await response.text();
-    if (text.length > MAX_RESPONSE_CHARS) return;
+    if (text.length > MAX_RESPONSE_CHARS) return false;
     const { tag_name: tag } = JSON.parse(text);
     if (parseVersion(tag)) {
       prefs.setStringPref(PREF_LATEST_TAG, tag);
       return true;
     }
-  } catch {
+  } catch (err) {
     // Offline, timed out or not JSON: the next check is a day away
+    console.warn("Sherry update check failed:", err?.message ?? err);
+  } finally {
+    timers.clearTimeout(timer);
   }
   return false;
 }
