@@ -1,0 +1,90 @@
+THIRD-PARTY NOTICES
+===================
+
+Sherry Browser includes or builds upon the following software and resources.
+Each component remains subject to its own license terms listed below.
+
+
+1. Sherry Browser
+-----------------
+License: MIT License (see LICENSE in the repository root)
+Copyright (c) 2026 Sherry
+
+Covers Sherry's own overlay code, patches, build scripts, branding assets, and
+start page sources.
+
+
+2. Mozilla Firefox / Gecko
+--------------------------
+Version: 162.0.2 (FIREFOX_162_0_2_RELEASE)
+License: Mozilla Public License 2.0 (MPL-2.0)
+URL:     https://www.mozilla.org/MPL/2.0/
+Source:  https://hg.mozilla.org/releases/mozilla-release
+
+Files in this repository under patches/ modify Mozilla Firefox sources. Those
+modifications and any MPL-2.0-covered files remain available under the MPL-2.0.
+
+
+3. TheTechclip/UIKit Design Tokens
+----------------------------------
+License: MIT License
+Source:  https://github.com/TheTechclip/UIKit
+
+Used as the reference basis for Sherry Browser's monochrome design tokens.
+
+
+4. uBlock Origin
+----------------
+Version:  1.78.0
+Add-on:   uBlock0@raymondhill.net
+License:  GNU General Public License v3.0 (GPL-3.0)
+Source:   https://github.com/gorhill/uBlock
+License:  https://www.gnu.org/licenses/gpl-3.0.html
+
+Fetched at build time by scripts/fetch-ublock.sh as an unmodified,
+Mozilla-signed XPI (SHA-256:
+47351e2b1a14e7843153a2b8a7dc16d58b9152348abbf81562b631c818d06c2d) and kept out
+of git.
+
+Written Source Offer (GPL-3.0 Section 6):
+The corresponding source code for uBlock Origin v1.78.0 is available from
+https://github.com/gorhill/uBlock (tag 1.78.0). Where a distribution includes
+the bundled XPI, the unmodified XPI can also be verified against the official
+Mozilla Add-ons download referenced in scripts/fetch-ublock.sh.
+
+
+5. Bundled Local CDN Libraries (chrome/cdn/)
+--------------------------------------------
+These unmodified minified scripts are bundled locally for Sherry's local CDN
+emulation (see chrome/scripts/sherry-cdn.mjs) to preserve compatibility while
+avoiding third-party CDN requests.
+
+- jQuery 3.7.1
+  File:      chrome/cdn/jquery-3.7.1.min.js
+  License:   MIT License (https://jquery.org/license)
+  Copyright: (c) OpenJS Foundation and other contributors
+  Integrity: sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=
+
+- Lodash 4.17.21
+  File:      chrome/cdn/lodash-4.17.21.min.js
+  License:   MIT License (https://lodash.com/license)
+  Copyright: (c) OpenJS Foundation and other contributors (based on Underscore.js 1.8.3)
+  Integrity: sha256-qXBd/EfAdjOA2FGrGAG+b3YBn2tn5A6bhz+LSgYD96k=
+
+- Moment.js 2.30.1
+  File:      chrome/cdn/moment-2.30.1.min.js
+  License:   MIT License (https://github.com/moment/moment/blob/develop/LICENSE)
+  Copyright: (c) JS Foundation and other contributors
+  Integrity: sha256-Wz7vWK+PBRpzNQ+1MMzRgm5qIeqECmDVqbgay204I6A=
+
+- React 18.3.1
+  File:      chrome/cdn/react-18.3.1.production.min.js
+  License:   MIT License (https://github.com/facebook/react/blob/main/LICENSE)
+  Copyright: (c) Facebook, Inc. and its affiliates.
+  Integrity: sha256-2Unxw2h67a3O2shSYYZfKbF80nOZfn9rK/xTsvnUxN0=
+
+- React DOM 18.3.1
+  File:      chrome/cdn/react-dom-18.3.1.production.min.js
+  License:   MIT License (https://github.com/facebook/react/blob/main/LICENSE)
+  Copyright: (c) Facebook, Inc. and its affiliates.
+  Integrity: sha256-NfT5dPSyvNRNpzljNH+JUuNB+DkJ5EmCJ9Tia5j2bw0=

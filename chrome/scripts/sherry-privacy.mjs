@@ -165,11 +165,15 @@ class LocalCdnStreamListener {
 function replaceResponseWithLocalCdn(channel, match) {
   const bytes = readLocalResource(match.localUrl);
   const traceable = channel.QueryInterface(Ci.nsITraceableChannel);
-  channel.setResponseHeader(
-    "Content-Type",
-    "application/javascript; charset=utf-8",
-    false,
-  );
+  // Gecko forbids mutating Content-Type via setResponseHeader (NS_ERROR_ILLEGAL_VALUE).
+  channel.contentType = "application/javascript";
+  channel.contentCharset = "utf-8";
+  // Disable gzip/br decoding so our uncompressed local bytes reach the parser and SRI intact.
+  try {
+    channel.QueryInterface(Ci.nsIEncodedChannel).applyConversion = false;
+  } catch {
+    // Channel may not implement nsIEncodedChannel.
+  }
   try {
     channel.setResponseHeader("Content-Encoding", "", false);
   } catch {
