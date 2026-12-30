@@ -264,15 +264,15 @@ jobs:
             "$installDir\python3\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           }
 
+      # Via scripts/bootstrap-toolchain.sh: the macOS job died here on
+      # the v0.2.0 release run (pip constraint conflict in the system-
+      # changes path) after the toolchains had installed. The script
+      # clears ambient pip constraints, retries with
+      # --no-system-changes, and only proceeds past a double failure
+      # if `mach configure` proves the toolchain usable.
       - name: Bootstrap Firefox toolchain
         shell: bash
-        working-directory: .engine/firefox
-        run: |
-          if [ "$MODE" = "full" ]; then
-            ./mach --no-interactive bootstrap --application-choice="Firefox for Desktop"
-          else
-            ./mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
-          fi
+        run: bash scripts/bootstrap-toolchain.sh .engine/firefox
 
       - name: Build & package
         shell: bash
