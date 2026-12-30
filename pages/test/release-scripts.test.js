@@ -18,6 +18,7 @@ test("workflow and scripts invoke shell scripts through bash", () => {
   expect(workflow).toContain("bash scripts/check-patches.sh");
   expect(workflow).toContain("bash scripts/apply-overlay.sh");
   expect(workflow).toContain("bash scripts/stage-release.sh");
+  expect(workflow).toContain("bash scripts/bootstrap-toolchain.sh");
 
   const overlay = readFileSync(path.join(root, "scripts/apply-overlay.sh"), "utf8");
   expect(overlay).toContain('bash "$root/scripts/fetch-ublock.sh"');
@@ -72,4 +73,58 @@ test("stage-release: windows installer is staged when present", () => {
 test("stage-release: missing package fails", () => {
   expect(() => stage({ "notes.txt": "x" }, "windows")).toThrow();
   expect(() => stage({}, "macos")).toThrow();
+});
+
+// The v0.2.0 macOS job died in `mach bootstrap` (pip pyyaml constraint
+// conflict in the system-changes path) after the toolchains installed.
+// bootstrap-toolchain.sh must retry with --no-system-changes and only
+// proceed past a double failure when `mach configure` proves the
+// toolchain usable. A fake mach records its invocations.
+function bootstrap(machScript, env = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), "sherry-bootstrap-"));
+  const firefox = path.join(dir, "firefox");
+  mkdirSync(firefox, { recursive: true });
+  writeFileSync(path.join(firefox, "mach"), machScript, { mode: 0o755 });
+  const log = path.join(dir, "calls.log");
+  let status = 0;
+  try {
+    execFileSync("bash", [path.join(root, "scripts/bootstrap-toolchain.sh"), firefox], {
+      stdio: "pipe",
+      env: { ...process.env, MODE: "full", CALLS_LOG: log, ...env },
+    });
+  } catch (e) {
+    status = e.status;
+  }
+  return { status, calls: readFileSync(log, "utf8").trim().split("\n") };
+}
+
+const fakeMach = (bootstrapExit, retryExit, configureExit) => `#!/usr/bin/env bash
+echo "$* PIP_CONSTRAINT=\${PIP_CONSTRAINT:-unset}" >> "$CALLS_LOG"
+case "$*" in
+  *--no-system-changes*) exit ${retryExit} ;;
+  *bootstrap*) exit ${bootstrapExit} ;;
+  *configure*) exit ${configureExit} ;;
+esac
+`;
+
+test("bootstrap-toolchain: plain success, ambient pip constraint cleared", () => {
+  const { status, calls } = bootstrap(fakeMach(0, 0, 0), { PIP_CONSTRAINT: "/tmp/c.txt" });
+  expect(status).toBe(0);
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toContain('--application-choice=Firefox for Desktop');
+  expect(calls[0]).toContain("PIP_CONSTRAINT=unset");
+});
+
+test("bootstrap-toolchain: retries with --no-system-changes", () => {
+  const { status, calls } = bootstrap(fakeMach(1, 0, 0));
+  expect(status).toBe(0);
+  expect(calls).toHaveLength(2);
+  expect(calls[1]).toContain("--no-system-changes");
+});
+
+test("bootstrap-toolchain: configure gate decides after double failure", () => {
+  expect(bootstrap(fakeMach(1, 1, 0)).status).toBe(0);
+  const failed = bootstrap(fakeMach(1, 1, 1));
+  expect(failed.status).toBe(1);
+  expect(failed.calls.at(-1)).toContain("configure");
 });
