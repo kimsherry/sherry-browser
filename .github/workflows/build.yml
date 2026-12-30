@@ -151,7 +151,7 @@ jobs:
         # (Xcode 16.4, SDK 15.5) and macos-26 (Xcode 26.6) are both
         # too old, and mach bootstrap's Mozilla SDK download 403s,
         # so use the xcode-27 image (macOS 27, Xcode 27.0-27.2+).
-        runner: xcode-27
+            runner: xcode-27
             dist_dir: ".engine/firefox/obj-sherry-macos/dist"
           - os_name: linux
             runner: ubuntu-24.04
