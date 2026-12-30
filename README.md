@@ -32,7 +32,7 @@ Firefox Release(`FIREFOX_162_0_2_RELEASE`, Gecko 162) 기반의 보안·리소�
 ### uBlock Origin 번들 주의사항
 다운로드·검증·버전 고정 절차는 [`docs/ADBLOCK-BUNDLE.md`](./docs/ADBLOCK-BUNDLE.md)를 참고하세요.
 - XPI 바이너리는 Git에 커밋하지 않고 `scripts/fetch-ublock.sh`로 내려받습니다 (`third_party/extensions/*.xpi`는 `.gitignore`).
-- `branding/sherry/distribution/policies.json`의 `force_installed` 때문에 설정 화면에 "조직에서 관리하는 브라우저" 문구가 표시될 수 있습니다. 이를 없애려면 파일을 손으로 지우지 말고(빌드가 `moz.build`의 `policies.json` 참조 때문에 실패합니다) 오버레이를 `./scripts/apply-overlay.sh --without-policies`로 적용하세요. `policies.json`과 그 `moz.build` 항목이 함께 빠지고, 이전에 복사된 파일도 정리됩니다. 단, 그 경우 uBlock Origin이 강제 설치되지 않고 번들 XPI만으로는 자동 설치되지 않으므로, 사용자는 [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/ublock-origin/)에서 직접 설치해야 합니다.
+- `branding/sherry/distribution/policies.json`의 `force_installed` 때문에 설정 화면에 "조직에서 관리하는 브라우저" 문구가 표시될 수 있습니다. 이를 없애려면 파일을 손으로 지우지 말고(빌드가 `moz.build`의 `policies.json` 참조 때문에 실패합니다) 오버레이를 `bash scripts/apply-overlay.sh --without-policies`로 적용하세요. `policies.json`과 그 `moz.build` 항목이 함께 빠지고, 이전에 복사된 파일도 정리됩니다. 단, 그 경우 uBlock Origin이 강제 설치되지 않고 번들 XPI만으로는 자동 설치되지 않으므로, 사용자는 [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/ublock-origin/)에서 직접 설치해야 합니다.
 - uBlock Origin은 **GPL-3.0**이므로 외부 배포 시 해당 버전의 소스 제공과 라이선스 고지가 필요합니다.
 
 ### Sherry 프라이버시 기능
@@ -47,7 +47,7 @@ Firefox Release(`FIREFOX_162_0_2_RELEASE`, Gecko 162) 기반의 보안·리소�
 
 ```text
 sherry-browser/
-├── .github/workflows/build.yml  # macOS(.dmg) · Windows(.exe) · Linux(.tar.xz) 빌드 워크플로
+├── .github/workflows/build.yml  # macOS(.dmg) · Windows(.zip) · Linux(.tar.xz) 빌드 워크플로
 ├── branding/sherry/             # 아이콘(.icns/.ico/.png/Assets.car), brand.ftl, 기본 pref, distribution
 ├── build/                       # OS별 mozconfig (Artifact & Full Compile Build), README.md
 ├── chrome/                      # 브라우저 크롬 CSS/JS, 디자인 토큰, 한국어 l10n, 로컬 CDN 사본(cdn/)
@@ -105,12 +105,12 @@ git clone --depth 1 --branch FIREFOX_162_0_2_RELEASE \
   https://github.com/mozilla-firefox/firefox.git .engine/firefox
 
 # 2) uBlock Origin 다운로드 (선택) 및 시작 페이지 빌드
-./scripts/fetch-ublock.sh
+bash scripts/fetch-ublock.sh
 (cd pages && bun install && bun run build)
 
 # 3) 오버레이 적용 (현재 OS용 mozconfig 자동 복사)
-./scripts/apply-overlay.sh --dry-run
-./scripts/apply-overlay.sh
+bash scripts/apply-overlay.sh --dry-run
+bash scripts/apply-overlay.sh
 
 # 4) 패치 적용
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
@@ -142,7 +142,7 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 - **빌드**: 공통 준비 후 `cd .engine/firefox` → `./mach bootstrap` → `./mach build` → `./mach package` (`.tar.xz`). Full Build 시에는 `build/mozconfig.full.linux`를 `.engine/firefox/mozconfig`로 복사하세요.
 
 ### GitHub Actions 자동 빌드 (3개 OS)
-[`.github/workflows/build.yml`](./.github/workflows/build.yml)에 `macos-15`(`.dmg`, arm64), `windows-2022`(`.exe`), `ubuntu-24.04`(`.tar.xz`) 매트릭스가 구성되어 있습니다. 브랜치 push와 pull request에서는 가벼운 테스트 잡(`pages` 테스트, 스크립트 문법 검사, 버전 일치 검사)만 돌고, 3개 OS 빌드는 GitHub **Actions → Run workflow**의 `artifact`/`full` 모드 선택이나 `v*` 태그 push에서만 실행됩니다. Bun 버전은 워크플로에 고정돼 있고, 산출물 아티팩트에는 패키지와 같은 폴더에 두어 `sha256sum -c SHA256SUMS.txt`(macOS는 `shasum -a 256 -c`)로 검증할 수 있는 체크섬 파일이 함께 들어갑니다.
+[`.github/workflows/build.yml`](./.github/workflows/build.yml)에 `macos-15`(`.dmg`, arm64), `windows-2022`(`.zip`), `ubuntu-24.04`(`.tar.xz`) 매트릭스가 구성되어 있습니다. 브랜치 push와 pull request에서는 가벼운 테스트 잡(`pages` 테스트, 스크립트 문법 검사, 버전 일치 검사)만 돌고, 3개 OS 빌드는 GitHub **Actions → Run workflow**의 `artifact`/`full` 모드 선택이나 `v*` 태그 push에서만 실행됩니다. Bun 버전은 워크플로에 고정돼 있고, 산출물 아티팩트에는 패키지와 같은 폴더에 두어 `sha256sum -c SHA256SUMS.txt`(macOS는 `shasum -a 256 -c`)로 검증할 수 있는 체크섬 파일이 함께 들어갑니다.
 
 ### 릴리스 발행 절차
 브라우저 안의 업데이트 확인(`chrome/scripts/sherry-update.mjs`)은 GitHub의 `releases/latest`를 조회하므로, 릴리스는 **발행(published)된 정식 릴리스**여야 하고 태그가 shipped 버전과 같아야 합니다.

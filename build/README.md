@@ -25,7 +25,7 @@ Full mozconfig가 `mozconfig.base`를 포함하지 않는 이유는 Artifact 전
 | 실행 파일 이름 | `firefox` (Mozilla 사전 빌드 바이너리를 그대로 씀) | `sherry` |
 | 번들 ID (macOS) | Sherry 전용 ID가 아님 | `app.sherry.browser` |
 | 프로필 폴더 (macOS) | 개발용 프로필 지정 필요 | `~/Library/Application Support/Sherry` |
-| 용도 | UI/크롬 빠른 개발 (`./mach run`) | 배포 패키지(`.dmg`/`.exe`/`.tar.xz`) |
+| 용도 | UI/크롬 빠른 개발 (`./mach run`) | 배포 패키지(`.dmg`/`.zip`/`.tar.xz`) |
 
 즉 README에 적힌 실행 파일 `sherry`와 번들 ID `app.sherry.browser`는
 **macOS Full 빌드에서만** 성립합니다. 번들 ID는 Full mozconfig의
