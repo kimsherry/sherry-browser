@@ -1,0 +1,26 @@
+# Windows full compile build (x64): own executable name, vendor and profile
+# folder. Mirror of mozconfig.full.macos; keep the shared options in sync.
+#
+# Standalone on purpose: mozconfig.base turns artifact builds on and pins the
+# executable name to "firefox".
+
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-sherry-win64
+ac_add_options --target=x86_64-pc-windows-msvc
+
+ac_add_options --enable-application=browser
+ac_add_options --with-app-name=sherry
+ac_add_options --with-app-basename=Sherry
+ac_add_options --with-branding=browser/branding/sherry
+# Prefix only: configure appends MOZ_MACBUNDLE_ID from branding/sherry/configure.sh,
+# so the bundle ID is app.sherry.browser.
+ac_add_options --with-distribution-id=app.sherry
+
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+# Saves disk space and link memory. Remove it to get symbols in native debuggers.
+ac_add_options --disable-debug-symbols
+
+# Telemetry: see mozconfig.base
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-tests

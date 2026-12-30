@@ -177,3 +177,11 @@
 [data-focus-modality="pointer"] .toolbarbutton-1:focus-visible > * {
   outline: none !important;
 }
+
+/* Press displacement is motion too: with durations at 0 it would jump */
+@media (prefers-reduced-motion: reduce) {
+  .toolbarbutton-1:not([disabled]):hover:active
+    > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+    transform: none !important;
+  }
+}

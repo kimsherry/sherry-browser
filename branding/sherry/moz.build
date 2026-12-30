@@ -13,9 +13,17 @@ include("../branding-common.mozbuild")
 FirefoxBranding()
 
 # Gecko reads distribution/ next to the engine files, one level above DIST_SUBDIR.
+# policies.json force-installs uBlock Origin; without copying it here the file
+# would sit in the branding directory and never reach the packaged browser.
+# Keep the paths rooted: the make backends disagree on where a relative
+# wildcard lands.
+FINAL_TARGET_FILES[".."].distribution += [
+    "/browser/branding/sherry/distribution/policies.json",
+]
+
 # Filled by scripts/apply-overlay.sh when the XPI was fetched. A wildcard may match
-# nothing, so the build also works without it. Keep the path rooted: the make backends
-# disagree on where a relative wildcard lands.
+# nothing, so the build also works without it; policies.json then downloads the
+# pinned XPI from addons.mozilla.org on first run instead.
 FINAL_TARGET_FILES[".."].distribution.extensions += [
     "/browser/branding/sherry/distribution/extensions/*.xpi",
 ]

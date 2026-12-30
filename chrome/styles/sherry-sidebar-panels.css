@@ -84,10 +84,16 @@
     padding: 8px;
     border: none;
     border-radius: 10px;
-    transition: background-color 180ms ease;
+    /* Panel documents never load uikit-tokens.css, so every motion
+     * variable here needs its DESIGN.md §5 value as a fallback */
+    transition: background-color var(--transition-paint-duration, 180ms) ease;
 
     &:hover {
       background-color: var(--mono-glass-hover);
+    }
+
+    &:active {
+      background-color: var(--mono-glass-active);
     }
   }
 
@@ -95,10 +101,14 @@
     margin-inline: var(--sidebar-panel-padding-inline);
     padding: 8px 12px;
     border-radius: 9999px;
-    transition: background-color 180ms ease;
+    transition: background-color var(--transition-paint-duration, 180ms) ease;
 
     &:hover {
       background-color: var(--mono-glass-hover);
+    }
+
+    &:active {
+      background-color: var(--mono-glass-active);
     }
   }
 
@@ -160,9 +170,10 @@
   /* Press feedback. The durations are 0ms under reduced motion, see uikit-tokens.css */
   .actions-list > moz-button[view] {
     &::part(button) {
+      /* Press feedback is ease everywhere (DESIGN.md §5), not the enter curve */
       transition:
-        transform var(--transition-press-duration) var(--sherry-enter-easing),
-        opacity var(--transition-press-duration) var(--sherry-enter-easing);
+        transform var(--transition-press-duration, 140ms) ease,
+        opacity var(--transition-press-duration, 140ms) ease;
     }
 
     &:active::part(button) {
@@ -226,8 +237,14 @@
   .customize-group > moz-checkbox,
   .customize-group .extension-item,
   .customize-group .extensions > moz-checkbox,
-  .sidebar-panel > #manage-settings {
+  .sidebar-panel > #manage-settings,
+  .actions-list > moz-button[view]::part(button) {
     transition: none;
+  }
+
+  /* Press displacement would otherwise jump with the duration at 0 */
+  .actions-list > moz-button[view]:active::part(button) {
+    transform: none;
   }
 }
 

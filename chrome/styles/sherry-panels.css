@@ -57,6 +57,17 @@ panel[type="arrow"][side="bottom"] {
   --panel-animation-direction-y: -1 !important;
 }
 
+/* Menus are not arrow panels, so the block above never reached them and
+ * they kept Gecko's longer default motion. Same duration/easing/scale;
+ * no translate, since a menu can open in any direction. The duration
+ * token is 0ms under reduced motion */
+menupopup {
+  --panel-motion-duration-enter: var(--sherry-enter-panel-duration) !important;
+  --panel-motion-duration-fade: var(--sherry-enter-panel-duration) !important;
+  --panel-motion-easing: var(--sherry-enter-easing) !important;
+  --panel-motion-scale: 0.985 !important;
+}
+
 @keyframes sherry-fade-in {
   from {
     opacity: 0;
@@ -170,6 +181,21 @@ menupopup {
 :root:active-view-transition #sidebar-box {
   --sherry-sidebar-enter-opacity: 1;
   --sherry-sidebar-enter-x: 0px;
+}
+
+/* Durations are 0ms via the tokens; make the entrances no-ops as well, so
+ * no displaced first frame can show */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sherry-sidebar-enter-opacity: 1;
+    --sherry-sidebar-enter-x: 0px;
+  }
+
+  panel[type="arrow"],
+  menupopup {
+    --panel-motion-scale: 1 !important;
+    --panel-motion-translate-y: 0px !important;
+  }
 }
 
 #sidebar-panel-header {
