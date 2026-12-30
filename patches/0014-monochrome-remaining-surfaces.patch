@@ -24,10 +24,9 @@ index 96fb6e06eaa9572214522548039f684b49035361..e9b31080654018d111a3761421936240
      <link rel="localization" href="browser/aboutTabCrashed.ftl" />
  
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 95a72d36b8961f863c78e0a9793d7a89d263b224..a885eebc60bdd547b264399a99e4d3bbbb70db73 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -96,6 +96,7 @@ browser.jar:
+@@ -97,6 +97,7 @@ browser.jar:
          content/browser/sherry/styles/sherry-tabs.css       (content/sherry/styles/sherry-tabs.css)
          content/browser/sherry/styles/sherry-urlbar.css     (content/sherry/styles/sherry-urlbar.css)
          content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)

@@ -9,10 +9,9 @@ Apply after 0001, 0002 and 0005: all of them edit jar.mn.
 Generated against FIREFOX_162_0_2_RELEASE.
 
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 8889781538234c1ae1f7873471424061890dd072..49efb0bc4c6e5c0aa7949954632a5b121aa29cff 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -98,6 +98,7 @@ browser.jar:
+@@ -100,6 +100,7 @@ browser.jar:
          content/browser/sherry/styles/sherry-settings.css   (content/sherry/styles/sherry-settings.css)
          content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
          content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)

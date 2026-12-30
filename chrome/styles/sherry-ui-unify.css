@@ -215,7 +215,9 @@
     color: var(--mono-text);
     font: inherit;
     font-size: 13px;
-    transition: var(--transition-paint);
+    transition:
+      var(--transition-paint),
+      transform var(--transition-press-duration) ease;
 
     &:hover {
       background-color: var(--mono-glass-hover);
@@ -223,6 +225,13 @@
 
     &:hover:active {
       background-color: var(--mono-glass-active);
+      transform: scale(0.96);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #fullscreen-exit-button:hover:active {
+      transform: none;
     }
   }
 }

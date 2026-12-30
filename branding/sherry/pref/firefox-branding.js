@@ -19,8 +19,9 @@ pref("app.update.url.details", "https://github.com/kimsherry/sherry-browser");
 pref("app.update.checkInstallTime.days", 63);
 pref("app.update.badgeWaitTime", 345600); // 4 days
 
-/* Below 5, pasting into the web console asks for confirmation first */
-pref("devtools.selfxss.count", 0);
+/* devtools.selfxss.count is deliberately not set here or in ../prefs.js:
+ * Firefox's default keeps the Self-XSS paste warning in the web console
+ * until the user confirms pasting. Do not add it to either file. */
 
 /* Sherry defaults — same list as ../prefs.js */
 
@@ -31,6 +32,7 @@ pref("sherry.blur.intensity", 26); // blur radius in px, 0..48
 pref("sherry.blur.opacity", 72); // glass surface alpha in %, 10..100
 pref("sherry.tor.enabled", false); // route through a local Tor daemon, docs/TOR-MODE.md
 pref("sherry.tor.savedPrefs", ""); // internal: user prefs saved while Tor mode is on
+pref("sherry.tor.active", false); // internal: Tor proxy prefs are currently applied
 pref("sherry.favorites", ""); // Start Page favorites as JSON, empty = built-in list
 pref("sherry.updates.check.enabled", true); // ask GitHub for a newer release once a day, never in Tor mode
 pref("sherry.trackers.heuristic.enabled", true); // Privacy Badger-like heuristic tracker blocking

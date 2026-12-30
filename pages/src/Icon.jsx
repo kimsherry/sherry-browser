@@ -146,6 +146,13 @@ export default function Icon({ name, size = 16 }) {
         </svg>
       );
     default:
-      return null;
+      // An unknown or missing icon name still draws the generic compass,
+      // never an empty tile where a site or tab should be
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+        </svg>
+      );
   }
 }

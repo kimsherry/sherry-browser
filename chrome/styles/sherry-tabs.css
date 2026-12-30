@@ -137,7 +137,7 @@
   ) !important;
   transition:
     var(--transition-paint),
-    transform var(--transition-press-duration) var(--sherry-enter-easing) !important;
+    transform var(--transition-press-duration) ease !important;
 
   &:hover {
     border-style: solid !important;
@@ -151,34 +151,45 @@
 }
 
 /* ============================================================================
- * Switching sides. Gecko moves the tabs in one frame; the strip that appears glides
- * in and the page fades back. Transform and opacity only. data-sherry-tab-switching
+ * Switching sides. Gecko moves the tabs in one frame; the strip that appears fades
+ * in and the page fades back. Opacity only. data-sherry-tab-switching
  * comes from sherry-bootstrap.mjs.
  *
  * The page area moves and resizes at once, but the content process repaints 30-65ms
  * later. Until then its old frame shows at the new offset, shoved sideways and clipped.
- * The page therefore stays at opacity 0 for the first 40% (96ms) and only then fades in.
+ * The page therefore stays at opacity 0 for the first 40% (72ms) and only then fades in.
  *
  * No fill mode: whatever interrupts these, elements rest at their own style. The page
  * has one name per direction, because a name that stays the same would not restart.
  * ============================================================================ */
+/* Opacity only: the strip and the sidebar container carry backdrop-filter
+ * (with a theme image), and moving a blurred surface repaints the blur on
+ * every frame. The toolbar items hold the pill slices and the urlbar. */
+/* The hold is pointer-transparent too: a click aimed at the old layout
+ * must not land on the still-invisible new one */
 @keyframes sherry-tabs-enter-top {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(-8px);
+    pointer-events: none;
   }
-}
-
-@keyframes sherry-tabs-settle-top {
-  from {
-    transform: translateY(-4px);
+  40% {
+    pointer-events: none;
+  }
+  41% {
+    pointer-events: auto;
   }
 }
 
 @keyframes sherry-tabs-enter-side {
-  from {
+  0% {
     opacity: 0;
-    transform: translateX(var(--sherry-tabs-enter-x));
+    pointer-events: none;
+  }
+  40% {
+    pointer-events: none;
+  }
+  41% {
+    pointer-events: auto;
   }
 }
 
@@ -186,6 +197,10 @@
   0%,
   40% {
     opacity: 0;
+    pointer-events: none;
+  }
+  41% {
+    pointer-events: auto;
   }
 }
 
@@ -193,27 +208,25 @@
   0%,
   40% {
     opacity: 0;
+    pointer-events: none;
+  }
+  41% {
+    pointer-events: auto;
   }
 }
 
-:root {
-  --sherry-tabs-enter-x: -14px;
-}
 
-/* Docked to the right edge */
-:root:is([sidebar-positionend]:dir(ltr), :not([sidebar-positionend]):dir(rtl)) {
-  --sherry-tabs-enter-x: 14px;
+@media (prefers-reduced-motion: reduce) {
+  :root[data-sherry-tab-layout="vertical"] #tabbrowser-tabs[expanded]
+    :is(#tabs-newtab-button, #vertical-tabs-newtab-button):hover:active {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Not #TabsToolbar itself: it holds the native window buttons, which macOS places
-   * from the transformed position and would leave 8px off until the end */
+  /* Not #TabsToolbar itself: it holds the native window buttons, which stay put */
   :root[data-sherry-tab-switching="horizontal"] #TabsToolbar > .toolbar-items {
     animation: sherry-tabs-enter-top var(--sherry-enter-tabs-duration) var(--sherry-enter-easing);
-  }
-
-  :root[data-sherry-tab-switching="horizontal"] #tabbrowser-arrowscrollbox {
-    animation: sherry-tabs-settle-top var(--sherry-enter-tabs-duration) var(--sherry-enter-easing);
   }
 
   :root[data-sherry-tab-switching="vertical"] #sidebar-container {

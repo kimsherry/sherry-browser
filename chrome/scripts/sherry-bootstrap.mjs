@@ -8,6 +8,8 @@ import {
   SHERRY_DEFAULT_PREFS,
   applySherryPrefs,
   attachFocusModalityTracker,
+  sanitizeSavedTorPrefs,
+  torSyncAction,
 } from "./sherry-prefs.mjs";
 
 // Shared system global, so AboutNewTabParent sees the same service instance.
@@ -21,6 +23,10 @@ const PREF_BLUR_INTENSITY = "sherry.blur.intensity";
 const PREF_BLUR_OPACITY = "sherry.blur.opacity";
 const PREF_TOR = "sherry.tor.enabled";
 const PREF_TOR_SAVED = "sherry.tor.savedPrefs";
+// Set only while the Tor proxy prefs below are applied. Without this marker a
+// window opening with Tor off cannot tell "Tor was on, restore the user's
+// values" from "Tor was never on, leave the user's values alone".
+const PREF_TOR_ACTIVE = "sherry.tor.active";
 const PREF_VERTICAL_TABS = "sidebar.verticalTabs";
 const OBSERVED_PREFS = [
   PREF_THEME,
@@ -103,7 +109,9 @@ function isTorEnabled() {
 function readSavedTorPrefs() {
   try {
     const raw = Services.prefs.getStringPref(PREF_TOR_SAVED, "");
-    return raw ? JSON.parse(raw) : null;
+    // The pref is editable in about:config; only well-typed entries
+    // may be restored into proxy/WebRTC prefs (sanitizeSavedTorPrefs)
+    return raw ? sanitizeSavedTorPrefs(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -136,21 +144,36 @@ function restoreTorPrefs() {
       prefs.clearUserPref(pref);
       continue;
     }
-    if (entry.type === "bool") setPref(pref, Boolean(entry.value));
-    else if (entry.type === "int") setPref(pref, Number(entry.value));
-    else setPref(pref, String(entry.value));
+    // Already validated to really be its declared type; no coercion,
+    // so a stored "false" can never restore as true
+    setPref(pref, entry.value);
   }
   prefs.clearUserPref(PREF_TOR_SAVED);
 }
 
-// Off restores the user's own values (or Firefox's defaults). Every window runs
-// this, which is harmless because the saved state is shared through a pref.
+// Every window runs this, which is harmless because the state is shared
+// through prefs. Tor off only restores when Tor was actually applied before
+// (active marker or saved values); otherwise the user's own proxy/WebRTC
+// prefs are left untouched.
 function syncTorProxy() {
-  if (!isTorEnabled()) {
+  const action = torSyncAction({
+    enabled: isTorEnabled(),
+    active: readPref(PREF_TOR_ACTIVE, "bool", false),
+    hasSaved: readSavedTorPrefs() !== null,
+  });
+  if (action === "noop") return;
+  if (action === "restore") {
     restoreTorPrefs();
+    Services.prefs.clearUserPref(PREF_TOR_ACTIVE);
     return;
   }
-  saveTorPrefs();
+  if (action === "enable") {
+    // No-op when saved values already exist (Tor left on across a restart, or
+    // applied by a version without the active marker): the current values are
+    // Tor's, not the user's, and must not overwrite the saved ones.
+    saveTorPrefs();
+    setPref(PREF_TOR_ACTIVE, true);
+  }
   for (const [pref, value] of TOR_PROXY_PREFS) setPref(pref, value);
 }
 

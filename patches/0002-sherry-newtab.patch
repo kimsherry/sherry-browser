@@ -5,8 +5,14 @@ points AboutNewTabRedirector at it. The AboutNewTab actor no longer injects the
 activity stream scripts.
 
 The page keeps its unprivileged about: principal. RemotePageAccessManager and
-AsyncPrefs open exactly eight prefs to it, and AboutNewTabParent answers three
-messages: two for the Privacy Report card, one for the update check.
+AsyncPrefs open exactly eight prefs for reading and seven for writing:
+sherry.favorites is read directly but written only through the parent, which
+caps its size. AboutNewTabParent answers the Privacy Report, update-check and
+favorites messages, rate-limiting opens, burst-capping favorites writes
+and caching the tracker count so page content cannot turn them into a
+query, tab or pref-write flood, and the update check
+honors the user's off switch even when the page asks to force it. The unused
+ActivityStream message allowances are dropped.
 
 Applies after 0001. The sources come from scripts/apply-overlay.sh, which has to
 run first. Generated against FIREFOX_162_0_2_RELEASE.
@@ -15,7 +21,7 @@ diff --git a/browser/actors/AboutNewTabParent.sys.mjs b/browser/actors/AboutNewT
 index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..315adfe568dbc2983f3a12ea019194a0c54d1884 100644
 --- a/browser/actors/AboutNewTabParent.sys.mjs
 +++ b/browser/actors/AboutNewTabParent.sys.mjs
-@@ -2,10 +2,21 @@
+@@ -2,10 +2,23 @@
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
  
@@ -34,32 +40,59 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..315adfe568dbc2983f3a12ea019194a0
    AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
 +  getAvailableUpdate:
 +    "chrome://browser/content/sherry/scripts/sherry-update.mjs",
++  startPageGuard:
++    "chrome://browser/content/sherry/scripts/sherry-startpage.mjs",
    ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
  });
  
-@@ -154,6 +165,30 @@ export class AboutNewTabParent extends JSWindowActorParent {
+@@ -154,6 +167,55 @@ export class AboutNewTabParent extends JSWindowActorParent {
          );
          return rendererActor.assignRenderer();
        }
 +
-+      case "Sherry:FetchTrackersBlocked": {
-+        // The database has one row per day and type, both ends included
-+        const DAY_MS = 24 * 60 * 60 * 1000;
-+        let now = Date.now();
-+        let events = await lazy.TrackingDBService.getEventsByDateRange(
-+          now - 6 * DAY_MS,
-+          now
-+        );
-+        return events.reduce(
-+          (sum, event) => sum + event.getResultByName("count"),
-+          0
-+        );
-+      }
++      case "Sherry:FetchTrackersBlocked":
++        // The database has one row per day and type, both ends included.
++        // Cached in the parent, so the page cannot make this a query per call.
++        return lazy.startPageGuard.cachedQuery("trackersBlocked", 60_000, async () => {
++          const DAY_MS = 24 * 60 * 60 * 1000;
++          let now = Date.now();
++          let events = await lazy.TrackingDBService.getEventsByDateRange(
++            now - 6 * DAY_MS,
++            now
++          );
++          return events.reduce(
++            (sum, event) => sum + event.getResultByName("count"),
++            0
++          );
++        });
 +
 +      case "Sherry:FetchUpdate":
++        // force is honored only while update checks are enabled, and is
++        // throttled in sherry-update.mjs: page content cannot override the
++        // user's off switch or loop GitHub requests
 +        return lazy.getAvailableUpdate({ force: message.data?.force === true });
 +
++      case "Sherry:SetFavorites": {
++        // No RPMSetPref access to sherry.favorites for the page; the parent
++        // caps the payload's size and shape before storing it. The burst
++        // cap comes first, before parsing up to 256KB: a person saves a
++        // handful of edits a minute, a compromised page must not loop
++        // pref writes (or the validation parse) without bound.
++        if (!lazy.startPageGuard.allowBurst("Sherry:SetFavorites", 30, 60_000)) {
++          return false;
++        }
++        let json = message.data?.json;
++        if (!lazy.startPageGuard.isValidFavoritesJson(json)) {
++          return false;
++        }
++        Services.prefs.setStringPref("sherry.favorites", json);
++        return true;
++      }
++
 +      case "Sherry:OpenPrivacyReport": {
++        if (!lazy.startPageGuard.allowAction("Sherry:OpenPrivacyReport")) {
++          break;
++        }
 +        // Not linkable from content, so the page cannot open it itself
 +        let browser = this.browsingContext.top.embedderElement;
 +        browser?.documentGlobal?.gProtectionsHandler?.openProtections(true);
@@ -69,18 +102,18 @@ index 1b0427ef7444efa08c1ba18b207cf2285ae98f07..315adfe568dbc2983f3a12ea019194a0
      return null;
    }
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 1953e0bf4de8bd73074759613b4a701a06939462..2ce1397f0f2504532783fcbacd9a96332b91faed 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -89,6 +89,7 @@ browser.jar:
+@@ -89,6 +89,8 @@ browser.jar:
          content/browser/navigator-toolbox.js                (content/navigator-toolbox.js)
          content/browser/nsContextMenu.sys.mjs               (content/nsContextMenu.sys.mjs)
          content/browser/contentTheme.js                     (content/contentTheme.js)
 +        content/browser/sherry/scripts/sherry-update.mjs    (content/sherry/scripts/sherry-update.mjs)
++        content/browser/sherry/scripts/sherry-startpage.mjs (content/sherry/scripts/sherry-startpage.mjs)
          content/browser/sherry/sherry-chrome.css            (content/sherry/sherry-chrome.css)
          content/browser/sherry/tokens/uikit-tokens.css      (content/sherry/tokens/uikit-tokens.css)
          content/browser/sherry/styles/sherry-base.css       (content/sherry/styles/sherry-base.css)
-@@ -97,6 +98,8 @@ browser.jar:
+@@ -97,6 +99,8 @@ browser.jar:
          content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
          content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
          content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
@@ -155,17 +188,18 @@ diff --git a/toolkit/modules/RemotePageAccessManager.sys.mjs b/toolkit/modules/R
 index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..0f34badfb334eaa7cd72b4b9956de039a75fab42 100644
 --- a/toolkit/modules/RemotePageAccessManager.sys.mjs
 +++ b/toolkit/modules/RemotePageAccessManager.sys.mjs
-@@ -70,9 +70,31 @@ export let RemotePageAccessManager = {
+@@ -70,9 +70,30 @@ export let RemotePageAccessManager = {
        RPMIsSSLKeyLoggingEnabled: ["*"],
      },
      "about:home": {
 -      RPMSendAsyncMessage: ["ActivityStream:ContentToMain"],
-+      RPMSendAsyncMessage: [
-+        "ActivityStream:ContentToMain",
-+        "Sherry:OpenPrivacyReport",
++      RPMSendAsyncMessage: ["Sherry:OpenPrivacyReport"],
++      RPMSendQuery: [
++        "Sherry:FetchTrackersBlocked",
++        "Sherry:FetchUpdate",
++        "Sherry:SetFavorites",
 +      ],
-+      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
-       RPMAddMessageListener: ["ActivityStream:MainToContent"],
+-      RPMAddMessageListener: ["ActivityStream:MainToContent"],
        RPMGetFormatURLPref: ["app.support.baseURL"],
 +      RPMGetBoolPref: [
 +        "sherry.blur.enabled",
@@ -179,7 +213,6 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..0f34badfb334eaa7cd72b4b9956de039
 +        "sherry.blur.enabled",
 +        "sherry.blur.intensity",
 +        "sherry.blur.opacity",
-+        "sherry.favorites",
 +        "sherry.theme",
 +        "sherry.tor.enabled",
 +        "sherry.updates.check.enabled",
@@ -188,17 +221,18 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..0f34badfb334eaa7cd72b4b9956de039
      },
      "about:httpsonlyerror": {
        RPMGetFormatURLPref: ["app.support.baseURL"],
-@@ -163,9 +185,31 @@ export let RemotePageAccessManager = {
+@@ -163,9 +184,30 @@ export let RemotePageAccessManager = {
        RPMGetIntPref: ["network.trr.mode", "security.dialog_enable_delay"],
      },
      "about:newtab": {
 -      RPMSendAsyncMessage: ["ActivityStream:ContentToMain"],
-+      RPMSendAsyncMessage: [
-+        "ActivityStream:ContentToMain",
-+        "Sherry:OpenPrivacyReport",
++      RPMSendAsyncMessage: ["Sherry:OpenPrivacyReport"],
++      RPMSendQuery: [
++        "Sherry:FetchTrackersBlocked",
++        "Sherry:FetchUpdate",
++        "Sherry:SetFavorites",
 +      ],
-+      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
-       RPMAddMessageListener: ["ActivityStream:MainToContent"],
+-      RPMAddMessageListener: ["ActivityStream:MainToContent"],
        RPMGetFormatURLPref: ["app.support.baseURL"],
 +      RPMGetBoolPref: [
 +        "sherry.blur.enabled",
@@ -212,7 +246,6 @@ index ceb8c7a6864c9acc89f3651b11b37e5d5bf945d4..0f34badfb334eaa7cd72b4b9956de039
 +        "sherry.blur.enabled",
 +        "sherry.blur.intensity",
 +        "sherry.blur.opacity",
-+        "sherry.favorites",
 +        "sherry.theme",
 +        "sherry.tor.enabled",
 +        "sherry.updates.check.enabled",

@@ -2,14 +2,18 @@ Add heuristic tracker blocking, local CDN emulation and container UI
 
 Packages the new Sherry privacy scripts and bundled CDN files, exposes the
 new prefs to about:newtab/about:home, and answers the Start Page's privacy
-stats and container messages from AboutNewTabParent.
+stats, tracker-domain and container messages from AboutNewTabParent. Opens
+are rate-limited, state-changing writes burst-capped, and stat/domain
+answers briefly cached through the guard from 0002, so page content
+cannot flood tabs, queries or persisted allowances.
 
 Applies after 0014. The sources come from scripts/apply-overlay.sh, which has
 to run first. Generated against FIREFOX_162_0_2_RELEASE.
 
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -101,6 +101,10 @@
+@@ -102,6 +102,10 @@
          content/browser/sherry/styles/sherry-sidebar-panels.css (content/sherry/styles/sherry-sidebar-panels.css)
          content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
          content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
@@ -20,9 +24,10 @@ to run first. Generated against FIREFOX_162_0_2_RELEASE.
          content/browser/sherry/l10n-ko/toolkit/branding/brandings.ftl (content/sherry/l10n/ko/toolkit/branding/brandings.ftl)
          content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
          content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
+diff --git a/browser/actors/AboutNewTabParent.sys.mjs b/browser/actors/AboutNewTabParent.sys.mjs
 --- a/browser/actors/AboutNewTabParent.sys.mjs
 +++ b/browser/actors/AboutNewTabParent.sys.mjs
-@@ -15,8 +15,12 @@
+@@ -15,10 +15,18 @@
  
  ChromeUtils.defineESModuleGetters(lazy, {
    AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
@@ -30,18 +35,50 @@ to run first. Generated against FIREFOX_162_0_2_RELEASE.
 +    "moz-src:///toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs",
    getAvailableUpdate:
      "chrome://browser/content/sherry/scripts/sherry-update.mjs",
+   startPageGuard:
+     "chrome://browser/content/sherry/scripts/sherry-startpage.mjs",
 +  getPrivacyStats:
++    "chrome://browser/content/sherry/scripts/sherry-privacy.mjs",
++  getTrackerDomains:
++    "chrome://browser/content/sherry/scripts/sherry-privacy.mjs",
++  setTrackerAllowed:
 +    "chrome://browser/content/sherry/scripts/sherry-privacy.mjs",
    ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
  });
  
-@@ -182,7 +186,48 @@
- 
-       case "Sherry:FetchUpdate":
-         return lazy.getAvailableUpdate({ force: message.data?.force === true });
+@@ -200,10 +208,83 @@
+         Services.prefs.setStringPref("sherry.favorites", json);
+         return true;
+       }
 +
 +      case "Sherry:FetchPrivacyStats":
-+        return lazy.getPrivacyStats();
++        return lazy.startPageGuard.cachedQuery("privacyStats", 1000, () =>
++          lazy.getPrivacyStats()
++        );
++
++      case "Sherry:FetchTrackerDomains":
++        // Cached briefly; SetTrackerAllowed clears the cache, so a toggle
++        // is never followed by a stale list
++        return lazy.startPageGuard.cachedQuery("trackerDomains", 5000, () =>
++          lazy.getTrackerDomains()
++        );
++
++      case "Sherry:SetTrackerAllowed": {
++        // State-changing and persisted: a person toggles a handful of
++        // domains, a compromised page could otherwise mint allowances
++        // in a loop. Over the cap the payload is refused like an
++        // invalid one and the page re-fetches the list.
++        if (!lazy.startPageGuard.allowBurst("Sherry:SetTrackerAllowed", 30, 60_000)) {
++          return null;
++        }
++        let result = await lazy.setTrackerAllowed(
++          message.data?.domain,
++          message.data?.allowed
++        );
++        lazy.startPageGuard.clearCachedQuery("trackerDomains");
++        // null means the payload was rejected; the page re-fetches the list
++        return result;
++      }
 +
 +      case "Sherry:FetchContainers": {
 +        let identities = lazy.ContextualIdentityService.getPublicIdentities();
@@ -60,6 +97,9 @@ to run first. Generated against FIREFOX_162_0_2_RELEASE.
 +      }
  
 +      case "Sherry:OpenContainerTab": {
++        if (!lazy.startPageGuard.allowAction("Sherry:OpenContainerTab")) {
++          break;
++        }
 +        let userContextId = message.data?.userContextId;
 +        if (
 +          !Number.isInteger(userContextId) ||
@@ -76,31 +116,39 @@ to run first. Generated against FIREFOX_162_0_2_RELEASE.
 +      }
 +
 +      case "Sherry:OpenContainersSettings": {
++        if (!lazy.startPageGuard.allowAction("Sherry:OpenContainersSettings")) {
++          break;
++        }
 +        let win = this.browsingContext.topChromeWindow;
 +        win?.openTrustedLinkIn("about:preferences#containers", "tab");
 +        break;
 +      }
 +
        case "Sherry:OpenPrivacyReport": {
+         if (!lazy.startPageGuard.allowAction("Sherry:OpenPrivacyReport")) {
+           break;
+         }
          // Not linkable from content, so the page cannot open it itself
          let browser = this.browsingContext.top.embedderElement;
+diff --git a/toolkit/modules/RemotePageAccessManager.sys.mjs b/toolkit/modules/RemotePageAccessManager.sys.mjs
 --- a/toolkit/modules/RemotePageAccessManager.sys.mjs
 +++ b/toolkit/modules/RemotePageAccessManager.sys.mjs
-@@ -73,13 +73,22 @@
-       RPMSendAsyncMessage: [
-         "ActivityStream:ContentToMain",
-         "Sherry:OpenPrivacyReport",
+@@ -73,13 +73,23 @@
+-      RPMSendAsyncMessage: ["Sherry:OpenPrivacyReport"],
++      RPMSendAsyncMessage: [
++        "Sherry:OpenPrivacyReport",
 +        "Sherry:OpenContainerTab",
 +        "Sherry:OpenContainersSettings",
-       ],
--      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
-+      RPMSendQuery: [
-+        "Sherry:FetchTrackersBlocked",
-+        "Sherry:FetchUpdate",
++      ],
+       RPMSendQuery: [
+         "Sherry:FetchTrackersBlocked",
+         "Sherry:FetchUpdate",
+         "Sherry:SetFavorites",
 +        "Sherry:FetchPrivacyStats",
 +        "Sherry:FetchContainers",
-+      ],
-       RPMAddMessageListener: ["ActivityStream:MainToContent"],
++        "Sherry:FetchTrackerDomains",
++        "Sherry:SetTrackerAllowed",
+       ],
        RPMGetFormatURLPref: ["app.support.baseURL"],
        RPMGetBoolPref: [
          "sherry.blur.enabled",
@@ -110,33 +158,33 @@ to run first. Generated against FIREFOX_162_0_2_RELEASE.
          "sherry.updates.check.enabled",
          "sidebar.verticalTabs",
        ],
-@@ -89,9 +98,11 @@
+@@ -89,8 +99,10 @@
          "sherry.blur.enabled",
          "sherry.blur.intensity",
          "sherry.blur.opacity",
 +        "sherry.cdn.local.enabled",
-         "sherry.favorites",
          "sherry.theme",
          "sherry.tor.enabled",
 +        "sherry.trackers.heuristic.enabled",
          "sherry.updates.check.enabled",
          "sidebar.verticalTabs",
        ],
-@@ -188,13 +199,22 @@
-       RPMSendAsyncMessage: [
-         "ActivityStream:ContentToMain",
-         "Sherry:OpenPrivacyReport",
+@@ -188,13 +199,23 @@
+-      RPMSendAsyncMessage: ["Sherry:OpenPrivacyReport"],
++      RPMSendAsyncMessage: [
++        "Sherry:OpenPrivacyReport",
 +        "Sherry:OpenContainerTab",
 +        "Sherry:OpenContainersSettings",
-       ],
--      RPMSendQuery: ["Sherry:FetchTrackersBlocked", "Sherry:FetchUpdate"],
-+      RPMSendQuery: [
-+        "Sherry:FetchTrackersBlocked",
-+        "Sherry:FetchUpdate",
++      ],
+       RPMSendQuery: [
+         "Sherry:FetchTrackersBlocked",
+         "Sherry:FetchUpdate",
+         "Sherry:SetFavorites",
 +        "Sherry:FetchPrivacyStats",
 +        "Sherry:FetchContainers",
-+      ],
-       RPMAddMessageListener: ["ActivityStream:MainToContent"],
++        "Sherry:FetchTrackerDomains",
++        "Sherry:SetTrackerAllowed",
+       ],
        RPMGetFormatURLPref: ["app.support.baseURL"],
        RPMGetBoolPref: [
          "sherry.blur.enabled",
@@ -146,18 +194,18 @@ to run first. Generated against FIREFOX_162_0_2_RELEASE.
          "sherry.updates.check.enabled",
          "sidebar.verticalTabs",
        ],
-@@ -204,9 +224,11 @@
+@@ -204,8 +225,10 @@
          "sherry.blur.enabled",
          "sherry.blur.intensity",
          "sherry.blur.opacity",
 +        "sherry.cdn.local.enabled",
-         "sherry.favorites",
          "sherry.theme",
          "sherry.tor.enabled",
 +        "sherry.trackers.heuristic.enabled",
          "sherry.updates.check.enabled",
          "sidebar.verticalTabs",
        ],
+diff --git a/toolkit/modules/AsyncPrefs.sys.mjs b/toolkit/modules/AsyncPrefs.sys.mjs
 --- a/toolkit/modules/AsyncPrefs.sys.mjs
 +++ b/toolkit/modules/AsyncPrefs.sys.mjs
 @@ -19,9 +19,11 @@

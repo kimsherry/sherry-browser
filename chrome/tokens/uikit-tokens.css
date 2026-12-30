@@ -110,13 +110,27 @@
 
   --sherry-press-scale: scale(0.94);
 
-  /* Entrances animate transform and opacity only */
+  /* Entrances animate opacity (blurred surfaces) or transform+opacity.
+   * Durations converge on DESIGN.md §5: press 140, enter 160, paint 180;
+   * exits are the one exception at 120 */
   --sherry-enter-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --sherry-enter-panel-duration: 150ms;
-  --sherry-enter-sidebar-duration: 200ms;
+  --sherry-enter-panel-duration: 160ms;
+  --sherry-enter-sidebar-duration: 180ms;
   --sherry-enter-urlbar-duration: 140ms;
-  --sherry-enter-tabs-duration: 240ms;
-  --sherry-enter-viewport-duration: 240ms;
+  --sherry-enter-tabs-duration: 180ms;
+  --sherry-enter-viewport-duration: 180ms;
+  --sherry-exit-duration: 120ms;
+}
+
+/* applySherryPrefs sets this for one frame while theme/glass tokens land,
+ * so every surface changes together instead of each running its own
+ * background/color transition (and an opacity slider trailing its thumb).
+ * body * outranks the two-class !important transitions in the chrome sheets. */
+:root[data-sherry-motion-suppressed],
+:root[data-sherry-motion-suppressed] body *,
+:root[data-sherry-motion-suppressed] body *::before,
+:root[data-sherry-motion-suppressed] body *::after {
+  transition: none !important;
 }
 
 /* Light Mode (White) */
@@ -174,5 +188,6 @@
     --sherry-enter-urlbar-duration: 0ms;
     --sherry-enter-tabs-duration: 0ms;
     --sherry-enter-viewport-duration: 0ms;
+    --sherry-exit-duration: 0ms;
   }
 }

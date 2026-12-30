@@ -2,12 +2,26 @@
  * Sherry Browser local CDN emulation (Decentraleyes-like).
  *
  * Maps well-known CDN URLs to copies bundled under chrome/cdn/. The parent
- * process replaces matching GET script response bodies in-place with the local
- * copy (via nsITraceableChannel), preserving origin, CSP, CORS, and SRI.
+ * process intercepts matching GET script requests before they reach the
+ * network and delivers the local copy as if it came from the CDN URL
+ * (sherry-privacy.mjs), preserving origin, CSP, CORS, and SRI. The CDN never
+ * sees the request.
  *
- * Matching ignores the scheme, query string and fragment: a CDN URL is
- * identified by its host and path. Add a library by dropping the file into
- * chrome/cdn/ and adding an entry below.
+ * Matching ignores the query string and fragment, and treats http and
+ * https alike (the local copy is the same bytes either way, and serving
+ * it also keeps an http page from fetching it over the network): a CDN
+ * URL is identified by its host and path. Any other scheme never
+ * matches, and neither does a URL carrying credentials — neither is the
+ * plain CDN address the manifest describes, whatever host and path it
+ * wears, and the matcher does not rely on its caller to filter them. The host comparison ignores case and
+ * trailing dots (code.jquery.com. is the same host), and an explicitly
+ * written default port (:80 for http, :443 for https) is the same origin,
+ * but a non-default port is a different origin and never matches. The path
+ * comparison is exact and case-sensitive, percent-encoding included: URL
+ * paths are case-sensitive, and whether a CDN decodes %6a to "j" is the
+ * server's business, so an encoded or differently-cased path simply misses
+ * and goes to the network like any unknown URL. Add a library by dropping
+ * the file into chrome/cdn/ and adding an entry below.
  */
 
 export const CDN_BASE = "chrome://browser/content/sherry/cdn/";
@@ -72,10 +86,24 @@ export const CDN_ENTRIES = Object.freeze([
   },
 ]);
 
-/** Host + path, the part of a CDN URL that identifies the library. */
+/**
+ * Host + path, the part of a CDN URL that identifies the library. Trailing
+ * dots are dropped from the host; a non-default port stays in the key, so
+ * it can never equal a manifest key (the URL parser already erases an
+ * explicit default port). Throws for non-string or unparseable input.
+ */
 export function urlKey(url) {
+  if (typeof url !== "string") throw new TypeError("url must be a string");
   const parsed = new URL(url);
-  return `${parsed.hostname.toLowerCase()}${parsed.pathname}`;
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new TypeError(`not a web URL: ${parsed.protocol}`);
+  }
+  if (parsed.username || parsed.password) {
+    throw new TypeError("CDN URL must not carry credentials");
+  }
+  const host = parsed.hostname.toLowerCase().replace(/\.+$/, "");
+  const port = parsed.port ? `:${parsed.port}` : "";
+  return `${host}${port}${parsed.pathname}`;
 }
 
 const byKey = new Map();
@@ -108,4 +136,13 @@ export function matchLocalResource(url) {
 /** Every host that has at least one local copy. */
 export function cdnHosts() {
   return new Set(CDN_ENTRIES.flatMap((entry) => entry.urls.map((url) => new URL(url).hostname)));
+}
+
+/**
+ * Whether a base64 SHA-256 of the bundled file matches the manifest SRI hash.
+ * The parent process checks this at runtime before serving a local copy, so a
+ * corrupted or swapped bundle file is never delivered as the CDN's script.
+ */
+export function integrityMatches(match, sha256Base64) {
+  return Boolean(match?.integrity) && `sha256-${sha256Base64}` === match.integrity;
 }
