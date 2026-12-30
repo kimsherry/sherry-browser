@@ -25,6 +25,17 @@ test("workflow and scripts invoke shell scripts through bash", () => {
   expect(overlay).not.toMatch(/^\s*"\$root\/scripts\/fetch-ublock\.sh"/m);
 });
 
+// Firefox 162 needs the macOS 27.2 SDK. macos-15 (SDK 15.5) failed
+// bootstrap (Mozilla SDK download 403) and the configure gate; the
+// xcode-27 image ships Xcode 27.2 but defaults to 27.1, so both the
+// runner label and the explicit selection must stay.
+test("macOS job uses xcode-27 runner with Xcode 27.2 selected", () => {
+  const workflow = readFileSync(path.join(root, ".github/workflows/build.yml"), "utf8");
+  expect(workflow).toContain("runner: xcode-27");
+  expect(workflow).not.toContain("runner: macos-15");
+  expect(workflow).toContain("xcode-select -s /Applications/Xcode_27.2.app");
+});
+
 function stage(files, osName) {
   const dir = mkdtempSync(path.join(tmpdir(), "sherry-stage-"));
   const dist = path.join(dir, "dist");
