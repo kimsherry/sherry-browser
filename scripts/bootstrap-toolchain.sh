@@ -37,6 +37,21 @@ else
   choice="Firefox for Desktop Artifact Mode"
 fi
 
+# Firefox 162 requires the macOS 27.2 SDK or newer. On the old
+# macos-15 runner the system SDK was 15.5 and mach bootstrap's Mozilla
+# SDK artifact download returned HTTP 403, so both bootstrap attempts
+# and the configure gate failed. Print the selected SDK up front so a
+# too-old runner/Xcode is obvious from the log, not buried in it.
+if [ "$(uname -s)" = "Darwin" ] && command -v xcrun > /dev/null; then
+  sdk_version="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || echo unknown)"
+  echo "bootstrap: macOS SDK $sdk_version (Firefox 162 needs >= 27.2)"
+  case "$sdk_version" in
+    2[8-9].*|[3-9][0-9].*|27.[2-9]*|27.[1-9][0-9]*) ;;
+    *) echo "::warning::macOS SDK $sdk_version is older than 27.2;" \
+      "select a newer Xcode (xcode-select) or runner image" ;;
+  esac
+fi
+
 cd "$firefox_dir" || {
   echo "error: Firefox checkout not found: $firefox_dir" >&2
   exit 1
@@ -77,5 +92,8 @@ if ./mach configure; then
 fi
 
 echo "error: mach bootstrap failed and mach configure does not pass;" \
-  "the toolchain is not usable, refusing to start the build" >&2
+  "the toolchain is not usable, refusing to start the build." \
+  "On macOS check the SDK version printed above: Firefox 162 needs" \
+  ">= 27.2, and the Mozilla SDK download may 403, so the runner" \
+  "image/Xcode selection must provide it." >&2
 exit 1
