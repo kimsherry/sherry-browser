@@ -19,7 +19,7 @@ git clone --depth 1 --branch FIREFOX_162_0_2_RELEASE \
 
 # 2) 시작 페이지 빌드 후 오버레이 적용
 (cd pages && bun install && bun run build)
-./scripts/apply-overlay.sh .engine/firefox
+bash scripts/apply-overlay.sh .engine/firefox
 
 # 3) 패치 적용 (번호 순서)
 git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
@@ -28,7 +28,7 @@ git -C .engine/firefox apply --3way "$PWD"/patches/*.patch
 ## 적용 전 검사
 
 ```bash
-./scripts/check-patches.sh .engine/firefox
+bash scripts/check-patches.sh .engine/firefox
 ```
 
 `check-patches.sh`는 대상 트리를 변경하지 않습니다. 임시 git 인덱스에

@@ -14,9 +14,9 @@ XPI 바이너리는 Git에 커밋하지 않습니다(`third_party/extensions/*.x
 `.gitignore` 대상). 빌드 전에 받아 두세요.
 
 ```bash
-./scripts/fetch-ublock.sh            # 고정된(pinned) 버전, SHA-256 검증
-./scripts/fetch-ublock.sh --latest   # AMO 최신 버전 (해시 고정 불가, 아래 참고)
-./scripts/fetch-ublock.sh --dry-run  # 다운로드 없이 대상만 표시
+bash scripts/fetch-ublock.sh            # 고정된(pinned) 버전, SHA-256 검증
+bash scripts/fetch-ublock.sh --latest   # AMO 최신 버전 (해시 고정 불가, 아래 참고)
+bash scripts/fetch-ublock.sh --dry-run  # 다운로드 없이 대상만 표시
 ```
 
 - 기본값은 스크립트에 고정된 버전·URL·SHA-256입니다. 해시가 다르면
@@ -31,7 +31,7 @@ XPI 바이너리는 Git에 커밋하지 않습니다(`third_party/extensions/*.x
   `SHERRY_ALLOW_UNPINNED_UBLOCK=1`을 명시하지 않으면 실행을 거부합니다.
   Mozilla 인증서 체인 자체의 검증은 Gecko가 설치 시점에 수행합니다.
   다운로드에는 시간·크기 상한이 걸려 있습니다.
-- `./scripts/fetch-ublock.sh --verify-file PATH`는 다운로드 없이 이미
+- `bash scripts/fetch-ublock.sh --verify-file PATH`는 다운로드 없이 이미
   받은 XPI에 위 구조 검사를 다시 실행합니다. `apply-overlay.sh`가
   번들 전에 이를 호출하므로, `third_party/`에서 손상·교체된 XPI는
   빌드에 들어가지 않습니다.
@@ -54,7 +54,7 @@ XPI 바이너리는 Git에 커밋하지 않습니다(`third_party/extensions/*.x
 문구가 표시될 수 있습니다. 이를 없애려면 `policies.json` 파일을 손으로
 지우지 마세요. `branding/sherry/moz.build`가 그 파일을 무조건 패키징
 목록에 넣으므로 빌드가 실패합니다. 대신 오버레이를
-`./scripts/apply-overlay.sh --without-policies`로 적용하세요.
+`bash scripts/apply-overlay.sh --without-policies`로 적용하세요.
 `policies.json`이 복사 대상에서 빠지고, 체크아웃의 `moz.build`에서 그
 항목이 제거되며, 이전 실행이 복사해 둔 `policies.json`도 매니페스트
 기준으로 정리됩니다. 편집됐거나 수동으로 둔 파일은 지우지 않고 경고를

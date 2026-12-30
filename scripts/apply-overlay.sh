@@ -168,7 +168,7 @@ fi
 # only rejected by Gecko at install time.
 xpi="uBlock0@raymondhill.net.xpi"
 if [ -e "$root/third_party/extensions/$xpi" ]; then
-  "$root/scripts/fetch-ublock.sh" --verify-file \
+  bash "$root/scripts/fetch-ublock.sh" --verify-file \
     "$root/third_party/extensions/$xpi" ||
     die "bundled XPI failed verification; re-fetch: scripts/fetch-ublock.sh"
 fi
