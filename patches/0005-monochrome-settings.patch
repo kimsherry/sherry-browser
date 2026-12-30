@@ -7,10 +7,9 @@ edit jar.mn.
 Generated against FIREFOX_162_0_2_RELEASE.
 
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index dbb73be67214d5a12014e1654d3f2ef9bd1d28cf..8889781538234c1ae1f7873471424061890dd072 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -95,6 +95,7 @@ browser.jar:
+@@ -97,6 +97,7 @@ browser.jar:
          content/browser/sherry/styles/sherry-tabs.css       (content/sherry/styles/sherry-tabs.css)
          content/browser/sherry/styles/sherry-urlbar.css     (content/sherry/styles/sherry-urlbar.css)
          content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)

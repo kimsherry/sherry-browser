@@ -15,8 +15,8 @@
   --mono-border: rgba(0, 0, 0, 0.09);
   --mono-border-strong: rgba(0, 0, 0, 0.16);
   --mono-text: #111113;
-  --mono-text-secondary: rgba(17, 17, 19, 0.66);
-  --mono-text-muted: rgba(17, 17, 19, 0.42);
+  --mono-text-secondary: rgba(17, 17, 19, 0.72);
+  --mono-text-muted: rgba(17, 17, 19, 0.62);
   --mono-pill-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   --mono-window-shadow: 0 24px 64px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.06);
   --mono-wave-1: rgba(0, 0, 0, 0.035);
@@ -38,8 +38,8 @@
     --mono-border: rgba(255, 255, 255, 0.12);
     --mono-border-strong: rgba(255, 255, 255, 0.22);
     --mono-text: #f5f5f7;
-    --mono-text-secondary: rgba(245, 245, 247, 0.68);
-    --mono-text-muted: rgba(245, 245, 247, 0.42);
+    --mono-text-secondary: rgba(245, 245, 247, 0.74);
+    --mono-text-muted: rgba(245, 245, 247, 0.62);
     --mono-pill-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     --mono-window-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
     --mono-wave-1: rgba(255, 255, 255, 0.045);
@@ -61,8 +61,8 @@
   --mono-border: rgba(255, 255, 255, 0.12);
   --mono-border-strong: rgba(255, 255, 255, 0.22);
   --mono-text: #f5f5f7;
-  --mono-text-secondary: rgba(245, 245, 247, 0.68);
-  --mono-text-muted: rgba(245, 245, 247, 0.42);
+  --mono-text-secondary: rgba(245, 245, 247, 0.74);
+  --mono-text-muted: rgba(245, 245, 247, 0.62);
   --mono-pill-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --mono-window-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --mono-wave-1: rgba(255, 255, 255, 0.045);
@@ -85,6 +85,12 @@ body,
   -webkit-font-smoothing: antialiased;
   word-break: keep-all;
   overflow-wrap: break-word;
+}
+
+/* Inherited text color moves with the background on an OS theme flip;
+ * pref-driven flips are suppressed for a frame instead (uikit-tokens.css) */
+body {
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 button,
@@ -110,7 +116,7 @@ input {
   align-items: stretch;
   justify-content: center;
   background: var(--mono-bg);
-  transition: background-color 280ms ease;
+  transition: background-color 180ms ease;
 }
 
 /* Main Browser Window */
@@ -125,7 +131,7 @@ input {
   border: 1px solid var(--mono-border);
   background: var(--mono-canvas);
   box-shadow: var(--mono-window-shadow);
-  transition: background-color 280ms ease, border-color 280ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 /* Start Page canvas without the preview window around it */
@@ -159,11 +165,12 @@ input {
 }
 
 .chrome-layer {
+  --chrome-gap: 10px;
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--chrome-gap);
   padding: 16px 20px 10px;
 }
 
@@ -179,37 +186,52 @@ input {
 .pill-cluster {
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 4px;
+  min-height: 50px;
+  padding: 4px;
   border-radius: 9999px;
   border: 1px solid var(--mono-border);
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
   flex-shrink: 0;
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 :root[data-sherry-blur="true"] .pill-cluster,
 :root[data-sherry-blur="true"] .urlbar,
 :root[data-sherry-blur="true"] .tab-strip,
-:root[data-sherry-blur="true"] .customize-fab,
 :root[data-sherry-blur="true"] .sidebar {
   backdrop-filter: var(--sherry-backdrop-blur);
   -webkit-backdrop-filter: var(--sherry-backdrop-blur);
 }
 
+/* The fab floats over the start page itself, where a full-radius blur is
+ * the most expensive layer on screen for the least visible gain */
+:root[data-sherry-blur="true"] .customize-fab {
+  backdrop-filter: blur(min(16px, var(--sherry-blur-radius, 26px))) saturate(120%);
+  -webkit-backdrop-filter: blur(min(16px, var(--sherry-blur-radius, 26px))) saturate(120%);
+}
+
 .pill-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: 9999px;
   background: transparent;
   color: var(--mono-text-secondary);
   cursor: pointer;
   transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+
+/* 44px touch target without widening the clusters past a 320px window */
+.pill-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
 }
 
 .pill-btn:hover {
@@ -227,12 +249,135 @@ input {
   background: var(--mono-glass-strong);
 }
 
+/* Back/Forward with nowhere to go: visibly and actually off */
+.pill-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pill-btn:disabled:hover {
+  color: var(--mono-text-secondary);
+  background: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tab overview: every open tab, under the topbar's right cluster */
+.tab-overview {
+  position: absolute;
+  right: 20px;
+  top: calc(100% + 2px);
+  z-index: 12;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(420px, calc(100dvh - 120px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid var(--mono-border-strong);
+  background: var(--mono-popover);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: popover-enter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top right;
+}
+
+.tab-overview-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tab-overview-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--mono-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+
+.tab-overview-item:hover {
+  color: var(--mono-text);
+  background: var(--mono-glass-hover);
+}
+
+.tab-overview-item:active {
+  transform: scale(0.98);
+}
+
+.tab-overview-item.active {
+  color: var(--mono-text);
+  background: var(--mono-glass-strong);
+  border-color: var(--mono-border);
+}
+
+.tab-overview-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-overview-url {
+  font-size: 11px;
+  color: var(--mono-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-overview-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--mono-text-secondary);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+
+.tab-overview-close:hover {
+  color: var(--mono-text);
+  background: var(--mono-glass-hover);
+}
+
+.tab-overview-close:active {
+  transform: scale(0.94);
+}
+
 /* Centered Search / Address Pill */
 .urlbar {
   flex: 1;
+  min-width: 0;
   max-width: 580px;
   margin-inline: auto;
-  height: 40px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -241,7 +386,8 @@ input {
   border: 1px solid var(--mono-border);
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
-  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  /* No box-shadow transition: the shadow never changes state */
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .urlbar:hover {
@@ -273,19 +419,34 @@ input {
   color: var(--mono-text-secondary);
 }
 
-/* Switching sides mounts the other strip, so its entrance plays by itself */
-@keyframes tabs-enter-top {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
+/* Switching sides cross-fades both strips inside slots whose height and
+ * width animate on the same 180ms ease-in-out, so the body is pushed to its new
+ * place instead of jumping there while a strip fades over it. This is the
+ * one place layout properties animate: a transform would move the body
+ * without reflowing it, leaving the start page centered on the old width.
+ * The strips themselves only fade (opacity, ease-in-out — the enter
+ * curve front-loads so hard the back half of the fade was invisible): both
+ * carry backdrop-filter, and moving a blurred surface repaints the blur
+ * on every frame. While the slots move, neither strip takes clicks. */
+.tab-strip-slot {
+  height: 52px;
+  margin-bottom: 0;
+  flex-shrink: 0;
+  /* Ease-in-out, not the enter curve or plain ease: both front-load or
+   * peak so hard the body covered a third of the distance in one frame */
+  transition:
+    height 180ms ease-in-out,
+    margin-bottom 180ms ease-in-out;
 }
 
-@keyframes tabs-enter-side {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
+.browser-window[data-tab-layout="vertical"] .tab-strip-slot {
+  height: 0;
+  /* Cancel the chrome gap the empty slot would otherwise leave behind */
+  margin-bottom: calc(-1 * var(--chrome-gap));
+}
+
+.browser-window[data-layout-transitioning] :is(.tab-strip, .sidebar) {
+  pointer-events: none;
 }
 
 /* Full-width Translucent Tab Strip Pill */
@@ -293,24 +454,38 @@ input {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 40px;
+  height: 52px;
   padding: 4px;
   border-radius: 9999px;
   border: 1px solid var(--mono-border);
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
   overflow-x: auto;
-  animation: tabs-enter-top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 180ms ease-in-out,
+    visibility 0s;
+}
+
+.browser-window[data-tab-layout="vertical"] .tab-strip {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease-in-out,
+    visibility 0s linear 180ms;
 }
 
 .tab-strip .tab-item {
   flex: 1;
   min-width: 140px;
-  height: 30px;
+  min-height: 44px;
 }
 
 /* Body (Supports Sidebar Vertical Mode) */
 .browser-body {
+  --sidebar-panel-width: 244px;
+  --sidebar-inset: 20px;
   position: relative;
   z-index: 1;
   flex: 1;
@@ -319,20 +494,45 @@ input {
   flex-direction: row;
 }
 
+/* The slot is what pushes the viewport; the panel inside keeps its full
+ * width and only fades, overflowing the slot while it collapses */
+.sidebar-slot {
+  width: 0;
+  flex-shrink: 0;
+  display: flex;
+  transition: width 180ms ease-in-out;
+}
+
+.browser-window[data-tab-layout="vertical"] .sidebar-slot {
+  width: calc(var(--sidebar-panel-width) + var(--sidebar-inset));
+}
+
 /* Optional Vertical Sidebar Mode */
 .sidebar {
-  width: 244px;
+  width: var(--sidebar-panel-width);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0 0 16px 20px;
+  margin: 0 0 16px var(--sidebar-inset);
   padding: 12px;
   border-radius: 22px;
   border: 1px solid var(--mono-border);
   background: var(--mono-glass);
   box-shadow: var(--mono-pill-shadow);
-  animation: tabs-enter-side 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 180ms ease-in-out,
+    visibility 0s;
+}
+
+.browser-window[data-tab-layout="horizontal"] .sidebar {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease-in-out,
+    visibility 0s linear 180ms;
 }
 
 .sidebar-label {
@@ -352,7 +552,7 @@ input {
 }
 
 .sidebar .tab-item {
-  height: 36px;
+  min-height: 44px;
 }
 
 /* Tab Item */
@@ -368,7 +568,16 @@ input {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease;
+}
+
+.tab-item:active {
+  transform: scale(0.98);
 }
 
 .tab-item:hover {
@@ -381,6 +590,22 @@ input {
   background: var(--mono-glass-strong);
   border-color: var(--mono-border);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.tab-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .tab-icon {
@@ -398,20 +623,58 @@ input {
 }
 
 .tab-close {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
   border-radius: 9999px;
+  background: transparent;
   opacity: 0;
+  /* Invisible means unclickable: the 44px hit area must not close a tab
+   * the user meant to select. Visibility also keeps it out of the tab
+   * order until the tab itself is focused (see :focus-within below) */
+  visibility: hidden;
+  pointer-events: none;
   color: var(--mono-text-secondary);
-  transition: opacity 140ms ease, background-color 140ms ease;
+  cursor: pointer;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease,
+    visibility 0s linear 140ms;
+}
+
+/* The visible badge stays small; the pressable area reaches 44px */
+.tab-close::after,
+.fav-remove::after,
+.mono-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+}
+
+.mono-toggle::after {
+  inset: -11px -2px;
 }
 
 .tab-item:hover .tab-close,
-.tab-item.active .tab-close {
+.tab-item.active .tab-close,
+.tab-item:focus-within .tab-close,
+.tab-close:focus-visible {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s, 0s, 0s, 0s;
+}
+
+.tab-close:active {
+  transform: scale(0.94);
 }
 
 .tab-close:hover {
@@ -424,14 +687,21 @@ input {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
+  min-height: 44px;
   border-radius: 9999px;
   border: 1px dashed var(--mono-border);
   background: transparent;
   color: var(--mono-text-secondary);
   font-size: 12.5px;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 140ms ease;
+}
+
+.sidebar-new-tab:active {
+  transform: scale(0.96);
 }
 
 .sidebar-new-tab:hover {
@@ -475,6 +745,9 @@ input {
   letter-spacing: -0.04em;
   line-height: 1.05;
   text-wrap: balance;
+  /* Wrap between words, never through one, beside a narrow sidebar */
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 .start-subtitle {
@@ -485,6 +758,14 @@ input {
   text-wrap: pretty;
 }
 
+/* Async data landing (containers, stats, update pill, notices) fades in
+ * over 120-180ms instead of popping; placeholders reserve its space */
+@keyframes async-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Favorites Section */
 .favorites-header {
   display: flex;
@@ -493,14 +774,29 @@ input {
   margin-bottom: 16px;
 }
 
+.favorites-notice {
+  margin: -6px 0 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 12.5px;
+  color: var(--mono-text-secondary);
+  animation: async-fade-in 160ms ease;
+}
+
 .favorites-title {
+  margin: 0;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .subtle-pill {
-  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding-inline: 14px;
   border-radius: 9999px;
   border: 1px solid var(--mono-border);
@@ -509,7 +805,15 @@ input {
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms ease;
+}
+
+.subtle-pill:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .subtle-pill:hover {
@@ -526,8 +830,8 @@ input {
 }
 
 .subtle-pill.compact {
-  height: 24px;
-  padding-inline: 8px;
+  min-height: 44px;
+  padding-inline: 10px;
   font-size: 11.5px;
   white-space: nowrap;
 }
@@ -537,12 +841,20 @@ input {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+  animation: async-fade-in 180ms ease;
+}
+
+.favorites-empty {
+  margin: -6px 0 14px;
 }
 
 .favorites-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
+  /* One tile row (68px tile + gap + label), so an emptying grid does not
+   * collapse under the sections below it */
+  min-height: 92px;
 }
 
 .fav-item {
@@ -556,7 +868,7 @@ input {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 160ms ease;
+  transition: transform 140ms ease;
 }
 
 .fav-item:hover {
@@ -565,6 +877,11 @@ input {
 
 .fav-item:active {
   transform: scale(0.95);
+}
+
+/* Keep the hover lift while pressed instead of dropping 2px */
+.fav-item:hover:active {
+  transform: translateY(-2px) scale(0.95);
 }
 
 .fav-tile {
@@ -621,6 +938,7 @@ input {
 
 .fav-remove {
   position: absolute;
+  z-index: 1;
   top: -8px;
   left: calc(50% + 20px);
   width: 24px;
@@ -653,6 +971,25 @@ input {
   }
 }
 
+@keyframes dialog-exit {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes backdrop-exit {
+  to {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+
 .favorite-dialog {
   width: 320px;
   max-width: calc(100vw - 32px);
@@ -667,6 +1004,17 @@ input {
 
 .favorite-dialog::backdrop {
   background: rgba(0, 0, 0, 0.32);
+  animation: backdrop-enter 160ms ease;
+}
+
+/* Mounted for the exit, but no longer taking presses */
+.favorite-dialog.closing {
+  animation: dialog-exit var(--sherry-exit-duration, 120ms) ease-in forwards;
+  pointer-events: none;
+}
+
+.favorite-dialog.closing::backdrop {
+  animation: backdrop-exit var(--sherry-exit-duration, 120ms) ease-in forwards;
 }
 
 .favorite-form {
@@ -685,7 +1033,7 @@ input {
 }
 
 .favorite-field input {
-  height: 40px;
+  height: 44px;
   padding-inline: 16px;
   border-radius: 9999px;
   border: 1px solid var(--mono-border);
@@ -748,13 +1096,27 @@ input {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  min-height: 44px;
+  animation: async-fade-in 160ms ease;
+}
+
+/* Same height as the chip row it stands in for */
+.containers-placeholder {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.containers-empty {
+  animation: async-fade-in 160ms ease;
 }
 
 .container-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 32px;
+  min-height: 44px;
   padding-inline: 12px;
   border-radius: 9999px;
   border: 1px solid var(--mono-border);
@@ -764,18 +1126,53 @@ input {
   font-weight: 500;
   cursor: pointer;
   transition:
-    background 180ms ease,
+    background-color 180ms ease,
     border-color 180ms ease,
     transform 140ms ease;
 }
 
-.container-chip:hover {
+.container-chip:not(:disabled):hover {
   background: var(--mono-glass-hover);
   border-color: var(--mono-border-strong);
 }
 
-.container-chip:active {
+.container-chip:not(:disabled):active {
   transform: scale(0.96);
+}
+
+/* Sample containers in the no-bridge preview: shown, not pressable */
+.container-chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* No-bridge preview banner: sample data, settings not saved */
+.preview-note {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  margin: 0;
+  max-width: calc(100vw - 32px);
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--mono-border-strong);
+  background: var(--mono-popover);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-size: 12.5px;
+  color: var(--mono-text);
+  text-align: center;
+}
+
+.shell-preview-note {
+  position: static;
+  transform: none;
+  align-self: center;
+}
+
+.embedded.preview .viewport {
+  padding-top: 44px;
 }
 
 .container-chip.active {
@@ -834,14 +1231,24 @@ input {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease,
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms ease;
 }
 
 .glass-card:hover {
   background: var(--mono-glass-strong);
   border-color: var(--mono-border-strong);
   transform: translateY(-2px);
+}
+
+.glass-card:not(.static):active {
+  transform: scale(0.99);
+}
+
+.glass-card:not(.static):hover:active {
+  transform: translateY(-2px) scale(0.99);
 }
 
 .glass-card.static {
@@ -856,6 +1263,7 @@ input {
 
 .card-top {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   color: var(--mono-text-secondary);
@@ -870,13 +1278,20 @@ input {
 }
 
 .card-value {
+  display: block;
+  min-height: 1.35em;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--mono-text);
 }
 
+.card-value-async {
+  animation: async-fade-in 160ms ease;
+}
+
 .card-meta {
+  display: block;
   font-size: 13px;
   color: var(--mono-text-secondary);
 }
@@ -887,7 +1302,7 @@ input {
   right: 22px;
   bottom: 20px;
   z-index: 10;
-  height: 36px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -919,12 +1334,23 @@ input {
   }
 }
 
+@keyframes popover-exit {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
 .customize-popover {
   position: absolute;
   right: 22px;
-  bottom: 66px;
+  bottom: 70px;
   z-index: 12;
-  width: 296px;
+  width: min(296px, calc(100vw - 24px));
+  /* Small windows: cap to the space above the button and scroll the rest */
+  max-height: calc(100dvh - 86px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 18px;
   border-radius: 20px;
   border: 1px solid var(--mono-border-strong);
@@ -937,6 +1363,11 @@ input {
   gap: 14px;
 }
 
+.customize-popover.closing {
+  animation: popover-exit var(--sherry-exit-duration, 120ms) ease-in forwards;
+  pointer-events: none;
+}
+
 .popover-title {
   margin: 0;
   font-size: 14px;
@@ -947,6 +1378,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   font-size: 13px;
   color: var(--mono-text-secondary);
@@ -990,7 +1422,7 @@ input {
 .mono-range {
   appearance: none;
   width: 100%;
-  height: 16px;
+  height: 44px;
   margin: 0;
   background: transparent;
   border-radius: 9999px;
@@ -1044,13 +1476,21 @@ input {
 .seg-btn {
   border: 0;
   border-radius: 9999px;
-  padding: 5px 11px;
+  min-height: 44px;
+  padding: 5px 12px;
   font-size: 12px;
   font-weight: 500;
   color: var(--mono-text-secondary);
   background: transparent;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 140ms ease;
+}
+
+.seg-btn:active {
+  transform: scale(0.96);
 }
 
 .seg-btn.active {
@@ -1059,6 +1499,8 @@ input {
 }
 
 .mono-toggle {
+  position: relative;
+  flex-shrink: 0;
   width: 40px;
   height: 22px;
   padding: 2px;
@@ -1068,7 +1510,14 @@ input {
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms ease;
+}
+
+.mono-toggle:not(.disabled):active {
+  transform: scale(0.96);
 }
 
 .mono-toggle.on {
@@ -1087,6 +1536,96 @@ input {
 .mono-toggle.on .mono-toggle-thumb {
   background: var(--mono-accent-fg);
   transform: translateX(18px);
+}
+
+/* Learned tracker domains (allow toggles) */
+.tracker-domains {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tracker-domains .favorites-header {
+  margin-bottom: 0;
+}
+
+.tracker-domains .favorites-notice {
+  margin: 0;
+}
+
+.tracker-domain-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--mono-border);
+  border-radius: 16px;
+  background: var(--mono-glass);
+  animation: async-fade-in 160ms ease;
+}
+
+.tracker-domain-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+}
+
+.tracker-domain-row + .tracker-domain-row {
+  border-top: 1px solid var(--mono-border);
+}
+
+.tracker-domain-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tracker-domain-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mono-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tracker-domain-meta {
+  font-size: 11.5px;
+  color: var(--mono-text-secondary);
+}
+
+.mono-toggle.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A pref write failed and was rolled back; shown until the next attempt */
+.pref-error {
+  position: fixed;
+  left: 22px;
+  bottom: 20px;
+  z-index: 13;
+  margin: 0;
+  max-width: min(360px, calc(100vw - 44px));
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--mono-border-strong);
+  background: var(--mono-popover, var(--mono-canvas));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font-size: 12.5px;
+  color: var(--mono-text);
+  animation: async-fade-in 160ms ease;
+}
+
+.pref-error-inline {
+  color: var(--mono-text);
 }
 
 /* Placeholder Page for Non-Start Tabs */
@@ -1112,6 +1651,98 @@ input {
   }
 }
 
+/* Narrow preview windows: the three pill clusters alone are ~270px, so at
+ * 320px the address bar cannot share their row — the right cluster used to
+ * be clipped off the window edge, unreachable. It wraps to its own row
+ * below instead, and the vertical-tab sidebar gives up width so the page
+ * beside it is not squeezed to a sliver. */
+@media (max-width: 640px) {
+  .chrome-layer {
+    --chrome-gap: 8px;
+    padding: 12px 12px 8px;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topbar .pill-cluster:last-child {
+    margin-left: auto;
+  }
+  .urlbar {
+    order: 4;
+    flex: 1 1 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+  .browser-body {
+    --sidebar-panel-width: 160px;
+    --sidebar-inset: 12px;
+  }
+  .sidebar {
+    margin-bottom: 12px;
+    padding: 10px;
+  }
+  .fav-tile {
+    width: min(68px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .chrome-layer {
+    padding-inline: 10px;
+  }
+  /* Icon-only rail: at 320px a labelled sidebar left the page 178px wide,
+   * breaking the hero title mid-word. The rail gives the page ~254px;
+   * tab titles move to the tooltip, closing stays in the tab overview */
+  .browser-body {
+    --sidebar-panel-width: 56px;
+    --sidebar-inset: 10px;
+  }
+  .sidebar {
+    padding: 8px;
+  }
+  .sidebar :is(.sidebar-label, .tab-title, .sidebar-new-tab-label) {
+    display: none;
+  }
+  .sidebar .tab-item {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .sidebar .tab-close {
+    display: none;
+  }
+  .sidebar-new-tab {
+    padding: 0;
+  }
+}
+
+@media (max-width: 480px), (max-height: 480px) {
+  .customize-fab {
+    right: 12px;
+    bottom: 12px;
+  }
+  .customize-popover {
+    right: 12px;
+    bottom: 62px;
+    max-height: calc(100dvh - 74px);
+  }
+  .pref-error {
+    left: 12px;
+    bottom: 12px;
+  }
+  .start-page {
+    padding: 20px 16px 72px;
+  }
+  .start-title {
+    font-size: 40px;
+  }
+  .page-placeholder {
+    padding: 24px 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1119,5 +1750,26 @@ input {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Zeroing durations alone leaves hover/press displacement as an instant
+   * jump. The toggle thumb is state, not displacement, so it stays */
+  :is(
+      .pill-btn,
+      .tab-item,
+      .tab-close,
+      .sidebar-new-tab,
+      .subtle-pill,
+      .fav-item,
+      .fav-remove,
+      .container-chip,
+      .glass-card,
+      .customize-fab,
+      .seg-btn,
+      .mono-toggle,
+      .tab-overview-item,
+      .tab-overview-close
+    ):is(:hover, :active) {
+    transform: none !important;
   }
 }

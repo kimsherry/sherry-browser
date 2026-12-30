@@ -7,10 +7,9 @@ their own sheets. Apply after 0007: both edit jar.mn.
 Generated against FIREFOX_162_0_2_RELEASE.
 
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 49efb0bc4c6e5c0aa7949954632a5b121aa29cff..6a3d4d27985672887c0288b5f330723e870d0145 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -96,6 +96,7 @@ browser.jar:
+@@ -98,6 +98,7 @@ browser.jar:
          content/browser/sherry/styles/sherry-urlbar.css     (content/sherry/styles/sherry-urlbar.css)
          content/browser/sherry/styles/sherry-panels.css     (content/sherry/styles/sherry-panels.css)
          content/browser/sherry/styles/sherry-settings.css   (content/sherry/styles/sherry-settings.css)

@@ -1,3 +1,9 @@
+// Counts arrive from the parent process; a missing or malformed one must
+// read as zero, never throw on null.toLocaleString or print "NaN"
+const safeCount = (count) =>
+  Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
+const formatCount = (count, locale) => safeCount(count).toLocaleString(locale);
+
 const en = {
   subtitle: "Pick up where you left off.",
   favorites: "Favorites",
@@ -12,19 +18,27 @@ const en = {
   optional: "Optional",
   invalidUrl: "Enter a web address, like example.com",
   duplicateUrl: "This address is already in Favorites",
+  favoritesLimit: (max) => `Favorites is full (${safeCount(max)}). Remove one to add another.`,
+  favoriteRemovedElsewhere: "This favorite was removed in another tab.",
+  favoritesSaveFailed: "Could not save Favorites. Your list was put back.",
+  favoritesCorrupt:
+    "Saved Favorites could not be read, so the list is shown empty. Adding a favorite starts a new list.",
   cancel: "Cancel",
   save: "Save",
+  saving: "Saving…",
   add: "Add",
+  undo: "Undo",
+  favoriteRemoved: (name) => `${name} removed`,
   privacyReport: "Privacy Report",
   trackersPrevented: (count) =>
-    `${count.toLocaleString("en")} ${count === 1 ? "tracker" : "trackers"} prevented`,
+    `${formatCount(count, "en")} ${safeCount(count) === 1 ? "tracker" : "trackers"} prevented`,
   last7Days: "In the last 7 days",
   learnedTrackers: "Learned Trackers",
-  trackersBlockedCount: (count) => `${count.toLocaleString("en")} blocked`,
+  trackersBlockedCount: (count) => `${formatCount(count, "en")} blocked`,
   learnedDomains: (count) =>
-    `${count.toLocaleString("en")} ${count === 1 ? "tracker domain" : "tracker domains"}`,
+    `${formatCount(count, "en")} ${safeCount(count) === 1 ? "tracker domain" : "tracker domains"}`,
   localCdn: "Local CDN",
-  cdnServedCount: (count) => `${count.toLocaleString("en")} served locally`,
+  cdnServedCount: (count) => `${formatCount(count, "en")} served locally`,
   localCdnNote: "Common libraries come from Sherry, not the CDN.",
   containers: "Containers",
   containersNote: "Open a new tab in a separate container.",
@@ -38,7 +52,7 @@ const en = {
   customize: "Customize Sherry",
   appearance: "Appearance",
   dark: "Dark",
-  light: "White",
+  light: "Light",
   tabLayout: "Tab Layout",
   top: "Top",
   side: "Side",
@@ -50,11 +64,39 @@ const en = {
   checkForUpdates: "Check for Updates",
   updateAvailable: (version) => `Sherry v${version} available · Download →`,
   checkNow: "Check Now",
-  checking: "Checking...",
+  checking: "Checking…",
   updateLatest: (version) => `Up to date (v${version})`,
   updateFound: (version) => `v${version} available · Download →`,
   updateSkippedTor: "Skipped in Tor mode",
   updateError: "Could not check for updates",
+  loading: "Loading…",
+  loadFailed: "Couldn't load",
+  retry: "Retry",
+  containersEmpty: "No containers yet.",
+  system: "System",
+  prefSaveFailed: "Couldn't save that setting, so it was put back.",
+  updateNone: (version) => (version ? `No release yet (v${version})` : "No release yet"),
+  updatePrerelease: (version) =>
+    version ? `Only a pre-release is out: v${version} · Download →` : "Only a pre-release is out",
+  updateDisabled: "Update checks are off",
+  trackerDomains: "Tracker Domains",
+  trackerDomainsNote: "Domains Sherry learned to block. Allow one to stop blocking it.",
+  trackerDomainsEmpty: "No blocked tracker domains yet.",
+  trackerAllow: (domain) => `Allow ${domain}`,
+  trackerActionBlock: "Blocked",
+  trackerActionCookieBlock: "Cookies blocked",
+  trackerActionAllowed: "Allowed",
+  trackerDomainMeta: (blocked, sites) =>
+    `${formatCount(blocked, "en")} blocked · ${formatCount(sites, "en")} ${safeCount(sites) === 1 ? "site" : "sites"}`,
+  trackerToggleFailed: "Couldn't change that domain. The list was reloaded.",
+  trackerToggleReloadFailed:
+    "Couldn't change that domain or reload the list, so what is shown may be out of date.",
+  favoritesEmpty: "No favorites yet. Add one to see it here.",
+  favoritesRemovedCount: (count) =>
+    `${formatCount(count, "en")} ${safeCount(count) === 1 ? "favorite" : "favorites"} removed`,
+  previewSettingsNote:
+    "Preview only: Tor, update, tracker and CDN settings have no effect here and are not saved.",
+  previewFavoriteNote: "Preview only: favorites do not navigate here.",
   // Browser shell preview only
   closeTab: (title) => `Close ${title}`,
   toggleSidebar: "Toggle sidebar tabs",
@@ -62,11 +104,18 @@ const en = {
   forward: "Forward",
   search: "Search or enter website name",
   share: "Share",
+  linkCopied: "Link copied",
+  shareFailed: "Could not share this page",
   newTab: "New Tab",
-  tabOverview: "Tab overview / Customize",
+  tabOverview: "Tab overview",
+  sampleContainerPersonal: "Personal",
+  sampleContainerWork: "Work",
+  sampleContainerBanking: "Banking",
   openTabs: "Open tabs",
   sidebarTabs: "Sidebar tabs",
   tabs: "TABS",
+  previewOnly:
+    "Preview only — privacy and container data are samples, and settings are not saved.",
   geckoNote: "In a real Sherry build, Gecko renders this area.",
   backToStart: "Back to Sherry",
 };
@@ -85,17 +134,25 @@ const ko = {
   optional: "선택 사항",
   invalidUrl: "example.com 같은 웹 주소를 입력하세요",
   duplicateUrl: "이미 즐겨찾기에 있는 주소입니다",
+  favoritesLimit: (max) => `즐겨찾기가 가득 찼습니다 (${safeCount(max)}개). 하나를 삭제한 뒤 추가하세요.`,
+  favoriteRemovedElsewhere: "다른 탭에서 삭제된 즐겨찾기입니다.",
+  favoritesSaveFailed: "즐겨찾기를 저장하지 못해 이전 목록으로 되돌렸습니다.",
+  favoritesCorrupt:
+    "저장된 즐겨찾기를 읽을 수 없어 빈 목록으로 표시합니다. 즐겨찾기를 추가하면 새 목록이 시작됩니다.",
   cancel: "취소",
   save: "저장",
+  saving: "저장 중…",
   add: "추가",
+  undo: "실행 취소",
+  favoriteRemoved: (name) => `${name} 삭제됨`,
   privacyReport: "개인정보 보호 보고서",
-  trackersPrevented: (count) => `차단한 추적기 ${count.toLocaleString("ko")}개`,
+  trackersPrevented: (count) => `차단한 추적기 ${formatCount(count, "ko")}개`,
   last7Days: "최근 7일",
-  learnedTrackers: "학습된 추적기",
-  trackersBlockedCount: (count) => `${count.toLocaleString("ko")}회 차단`,
-  learnedDomains: (count) => `추적 도메인 ${count.toLocaleString("ko")}개`,
+  learnedTrackers: "학습한 추적기",
+  trackersBlockedCount: (count) => `${formatCount(count, "ko")}회 차단`,
+  learnedDomains: (count) => `추적 도메인 ${formatCount(count, "ko")}개`,
   localCdn: "로컬 CDN",
-  cdnServedCount: (count) => `로컬에서 ${count.toLocaleString("ko")}개 요청 처리`,
+  cdnServedCount: (count) => `로컬에서 요청 ${formatCount(count, "ko")}건 처리`,
   localCdnNote: "자주 쓰는 라이브러리를 CDN 대신 Sherry에서 제공합니다.",
   containers: "컨테이너",
   containersNote: "별도 컨테이너에서 새 탭을 엽니다.",
@@ -109,10 +166,10 @@ const ko = {
   customize: "Sherry 꾸미기",
   appearance: "화면 모드",
   dark: "다크",
-  light: "화이트",
+  light: "라이트",
   tabLayout: "탭 배치",
   top: "상단",
-  side: "사이드",
+  side: "사이드바",
   glassBlur: "유리 블러",
   blurIntensity: "블러 강도",
   glassOpacity: "유리 불투명도",
@@ -121,25 +178,79 @@ const ko = {
   checkForUpdates: "업데이트 확인",
   updateAvailable: (version) => `Sherry v${version} 출시 · 다운로드 →`,
   checkNow: "지금 확인",
-  checking: "확인 중...",
+  checking: "확인 중…",
   updateLatest: (version) => `최신 버전입니다 (v${version})`,
   updateFound: (version) => `v${version} 출시 · 다운로드 →`,
   updateSkippedTor: "Tor 모드에서는 확인하지 않습니다",
   updateError: "업데이트를 확인하지 못했습니다",
+  loading: "불러오는 중…",
+  loadFailed: "불러오지 못했습니다",
+  retry: "다시 시도",
+  containersEmpty: "아직 컨테이너가 없습니다.",
+  system: "시스템",
+  prefSaveFailed: "설정을 저장하지 못해 이전 값으로 되돌렸습니다.",
+  updateNone: (version) =>
+    version ? `아직 출시된 버전이 없습니다 (v${version})` : "아직 출시된 버전이 없습니다",
+  updatePrerelease: (version) =>
+    version ? `프리릴리스만 출시됐습니다: v${version} · 다운로드 →` : "프리릴리스만 출시됐습니다",
+  updateDisabled: "업데이트 확인이 꺼져 있습니다",
+  trackerDomains: "추적 도메인",
+  trackerDomainsNote: "Sherry가 차단하도록 학습한 도메인입니다. 허용하면 차단을 멈춥니다.",
+  trackerDomainsEmpty: "아직 차단된 추적 도메인이 없습니다.",
+  trackerAllow: (domain) => `${domain} 허용`,
+  trackerActionBlock: "차단됨",
+  trackerActionCookieBlock: "쿠키 차단됨",
+  trackerActionAllowed: "허용됨",
+  trackerDomainMeta: (blocked, sites) =>
+    `${formatCount(blocked, "ko")}회 차단 · 사이트 ${formatCount(sites, "ko")}곳`,
+  trackerToggleFailed: "도메인 설정을 바꾸지 못해 목록을 다시 불러왔습니다.",
+  trackerToggleReloadFailed:
+    "도메인 설정을 바꾸지 못했고 목록도 다시 불러오지 못해, 표시된 상태가 실제와 다를 수 있습니다.",
+  favoritesEmpty: "아직 즐겨찾기가 없습니다. 추가하면 여기에 표시됩니다.",
+  favoritesRemovedCount: (count) => `즐겨찾기 ${formatCount(count, "ko")}개 삭제됨`,
+  previewSettingsNote:
+    "미리보기 전용입니다. Tor·업데이트·추적기·CDN 설정은 여기서 동작하지 않으며 저장되지 않습니다.",
+  previewFavoriteNote: "미리보기 전용입니다. 여기서는 즐겨찾기를 눌러도 이동하지 않습니다.",
   closeTab: (title) => `${title} 닫기`,
-  toggleSidebar: "사이드바 탭 전환",
+  toggleSidebar: "세로 탭 사이드바 전환",
   back: "뒤로",
   forward: "앞으로",
   search: "검색 또는 웹사이트 이름 입력",
   share: "공유",
+  linkCopied: "링크를 복사했습니다",
+  shareFailed: "공유하지 못했습니다",
   newTab: "새 탭",
-  tabOverview: "탭 모아보기 / 꾸미기",
+  tabOverview: "탭 모아보기",
+  sampleContainerPersonal: "개인",
+  sampleContainerWork: "업무",
+  sampleContainerBanking: "금융",
   openTabs: "열린 탭",
   sidebarTabs: "사이드바 탭",
   tabs: "탭",
-  geckoNote: "실제 Sherry 빌드 시 이 영역을 Gecko 엔진이 렌더링합니다.",
+  previewOnly:
+    "미리보기 전용입니다. 개인정보·컨테이너 데이터는 예시이며 설정은 저장되지 않습니다.",
+  geckoNote: "실제 Sherry 빌드에서는 이 영역을 Gecko 엔진이 렌더링합니다.",
   backToStart: "Sherry로 돌아가기",
 };
 
-export const lang = navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en";
+export const strings = { en, ko };
+
+/**
+ * The first supported language in the list, by primary subtag
+ * ("ko-KR" -> "ko"). Unsupported lists fall back to English.
+ */
+export function resolveLang(languages) {
+  for (const language of languages ?? []) {
+    const primary = String(language).toLowerCase().split("-")[0];
+    if (primary === "ko" || primary === "en") return primary;
+  }
+  return "en";
+}
+
+// The browser UI language first; the accept-language list only breaks the
+// tie when the UI language is one Sherry does not speak yet
+export const lang = resolveLang([
+  globalThis.navigator?.language,
+  ...(globalThis.navigator?.languages ?? []),
+]);
 export const t = lang === "ko" ? ko : en;

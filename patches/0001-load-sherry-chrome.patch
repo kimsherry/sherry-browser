@@ -38,7 +38,6 @@ index 9df83ef653ee3264d7dad1d03c20484cfb080897..165a9cbc6f17d0065dc7a151412dbe51
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
    <link rel="localization" href="browser/appmenu.ftl"/>
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 769a943bea58760acaa79d8eec8a437b674084a9..1953e0bf4de8bd73074759613b4a701a06939462 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
 @@ -89,6 +89,14 @@ browser.jar:

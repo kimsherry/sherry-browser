@@ -7,10 +7,9 @@ Apply after 0008: both edit jar.mn.
 Generated against FIREFOX_162_0_2_RELEASE.
 
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 6a3d4d27985672887c0288b5f330723e870d0145..4aea280eed99b81b2c164f1dbc6f257bc6d26ef7 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -100,6 +100,7 @@ browser.jar:
+@@ -102,6 +102,7 @@ browser.jar:
          content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
          content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
          content/browser/sherry/l10n/branding/brand.ftl      (/browser/branding/sherry/locales/en-US/brand.ftl)

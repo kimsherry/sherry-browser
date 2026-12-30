@@ -15,10 +15,9 @@ Apply after 0007 and 0009: all of them edit jar.mn.
 Generated against FIREFOX_162_0_2_RELEASE.
 
 diff --git a/browser/base/jar.mn b/browser/base/jar.mn
-index 4aea280eed99b81b2c164f1dbc6f257bc6d26ef7..a3e5d172f6f2ea67adaa90cdb8330fd005822ae2 100644
 --- a/browser/base/jar.mn
 +++ b/browser/base/jar.mn
-@@ -99,7 +99,6 @@ browser.jar:
+@@ -101,7 +101,6 @@ browser.jar:
          content/browser/sherry/styles/sherry-sidebar-panels.css (content/sherry/styles/sherry-sidebar-panels.css)
          content/browser/sherry/scripts/sherry-bootstrap.mjs (content/sherry/scripts/sherry-bootstrap.mjs)
          content/browser/sherry/scripts/sherry-prefs.mjs     (content/sherry/scripts/sherry-prefs.mjs)
@@ -26,7 +25,7 @@ index 4aea280eed99b81b2c164f1dbc6f257bc6d26ef7..a3e5d172f6f2ea67adaa90cdb8330fd0
          content/browser/sherry/l10n-ko/toolkit/branding/brandings.ftl (content/sherry/l10n/ko/toolkit/branding/brandings.ftl)
          content/browser/sherry/newtab/newtab.html           (content/sherry/newtab/newtab.html)
          content/browser/sherry/newtab/assets/               (content/sherry/newtab/assets/*)
-@@ -120,3 +119,8 @@ browser.jar:
+@@ -121,3 +120,8 @@ browser.jar:
  
  # L10n resources and overrides.
  % override chrome://global/locale/appstrings.properties chrome://browser/locale/appstrings.properties
