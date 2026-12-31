@@ -42,7 +42,19 @@ fi
 # SDK artifact download returned HTTP 403, so both bootstrap attempts
 # and the configure gate failed. Print the selected SDK up front so a
 # too-old runner/Xcode is obvious from the log, not buried in it.
-if [ "$(uname -s)" = "Darwin" ] && command -v xcrun > /dev/null; then
+#
+# When MACOS_SDK_DIR is set (scripts/fetch-macos-sdk.sh), configure uses
+# that SDK instead of the system one, so report its version instead.
+if [ "$(uname -s)" = "Darwin" ] && [ -n "${MACOS_SDK_DIR:-}" ]; then
+  sdk_version="$(python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["Version"])' \
+    "$MACOS_SDK_DIR/SDKSettings.plist" 2>/dev/null || echo unknown)"
+  echo "bootstrap: macOS SDK $sdk_version from MACOS_SDK_DIR=$MACOS_SDK_DIR" \
+    "(Firefox 162 needs >= 27.2)"
+  case "$sdk_version" in
+    2[8-9].*|[3-9][0-9].*|27.[2-9]*|27.[1-9][0-9]*) ;;
+    *) echo "::warning::macOS SDK $sdk_version in MACOS_SDK_DIR is older than 27.2" ;;
+  esac
+elif [ "$(uname -s)" = "Darwin" ] && command -v xcrun > /dev/null; then
   sdk_version="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || echo unknown)"
   echo "bootstrap: macOS SDK $sdk_version (Firefox 162 needs >= 27.2)"
   case "$sdk_version" in
