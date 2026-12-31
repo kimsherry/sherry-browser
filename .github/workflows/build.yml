@@ -147,11 +147,12 @@ jobs:
       matrix:
         include:
           - os_name: macos
-            # Firefox 162 needs the macOS 27.2 SDK or newer. macos-15
-        # (Xcode 16.4, SDK 15.5) and macos-26 (Xcode 26.6) are both
-        # too old, and mach bootstrap's Mozilla SDK download 403s,
-        # so use the xcode-27 image (macOS 27, Xcode 27.0-27.2+).
-            runner: xcode-27
+            # Firefox 162 needs the macOS 27.2 SDK or newer. The xcode-27
+            # image (which has it) repeatedly could not be acquired, so
+            # use macos-26 and fetch the 27.3 SDK from Apple in
+            # scripts/fetch-macos-sdk.sh (the 27.2 package Firefox pins
+            # was withdrawn by Apple and now returns HTTP 403).
+            runner: macos-26
             dist_dir: ".engine/firefox/obj-sherry-macos/dist"
           - os_name: linux
             runner: ubuntu-24.04
@@ -268,16 +269,16 @@ jobs:
             "$installDir\python3\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           }
 
-      # The xcode-27 image defaults to Xcode 27.1 (SDK 27.1), below
-      # Firefox 162's 27.2 minimum; select 27.2 explicitly. Fail
-      # loudly if the image stops shipping it instead of drifting.
-      - name: Select Xcode 27.2 (macOS SDK >= 27.2)
+      # macos-26's newest SDK is 26.5, below Firefox 162's 27.2 minimum,
+      # and the 27.2 package Firefox pins is gone from Apple (HTTP 403).
+      # Fetch Command Line Tools 27.3's SDK, verify its SHA-512, unpack it
+      # with Firefox's unpack-sdk.py and export MACOS_SDK_DIR, which
+      # configure reads as --with-macos-sdk (bootstrap then skips the
+      # withdrawn download).
+      - name: Fetch macOS 27.3 SDK
         if: matrix.os_name == 'macos'
         shell: bash
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
-          xcodebuild -version
-          xcrun --sdk macosx --show-sdk-version
+        run: bash scripts/fetch-macos-sdk.sh .engine/firefox
 
       # Via scripts/bootstrap-toolchain.sh: the macOS job died here on
       # the v0.2.0 release run (pip constraint conflict in the system-
