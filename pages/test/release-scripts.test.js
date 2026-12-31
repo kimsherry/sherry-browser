@@ -26,14 +26,20 @@ test("workflow and scripts invoke shell scripts through bash", () => {
 });
 
 // Firefox 162 needs the macOS 27.2 SDK. macos-15 (SDK 15.5) failed
-// bootstrap (Mozilla SDK download 403) and the configure gate; the
-// xcode-27 image ships Xcode 27.2 but defaults to 27.1, so both the
-// runner label and the explicit selection must stay.
-test("macOS job uses xcode-27 runner with Xcode 27.2 selected", () => {
+// bootstrap (the 27.2 SDK package Firefox pins was withdrawn by Apple and
+// returns 403) and the configure gate. The xcode-27 image ships Xcode
+// 27.2 but repeatedly could not be acquired, so the job runs on macos-26
+// and fetches the Command Line Tools 27.3 SDK itself, verified by SHA-512.
+test("macOS job runs on macos-26 with the 27.3 SDK fetched", () => {
   const workflow = readFileSync(path.join(root, ".github/workflows/build.yml"), "utf8");
-  expect(workflow).toContain("runner: xcode-27");
+  expect(workflow).toContain("runner: macos-26");
   expect(workflow).not.toContain("runner: macos-15");
-  expect(workflow).toContain("xcode-select -s /Applications/Xcode_27.2.app");
+  expect(workflow).toContain("bash scripts/fetch-macos-sdk.sh .engine/firefox");
+
+  const fetch = readFileSync(path.join(root, "scripts/fetch-macos-sdk.sh"), "utf8");
+  expect(fetch).toContain("https://swcdn.apple.com/content/downloads/08/36/142-28105-A_F0FG4R1Z8A/");
+  expect(fetch).toMatch(/sdk_sha512=[0-9a-f]{128}\n/);
+  expect(fetch).toContain('echo "MACOS_SDK_DIR=$out_dir" >> "$GITHUB_ENV"');
 });
 
 function stage(files, osName) {
